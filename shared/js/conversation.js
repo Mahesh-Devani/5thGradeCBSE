@@ -566,9 +566,11 @@
       if (!Array.isArray(options) || options.length === 0) return '';
       var letters = ['A', 'B', 'C', 'D'];
       var parts = options.map(function(opt, idx) {
-        return 'Option ' + (letters[idx] || String(idx + 1)) + ': ' + opt;
+        var cleanOpt = String(opt || '').trim();
+        var suffix = /[.!?]$/.test(cleanOpt) ? '' : '.';
+        return 'Option ' + (letters[idx] || String(idx + 1)) + ': ' + cleanOpt + suffix;
       });
-      return 'Your options are: ' + parts.join('. ') + '.';
+      return 'Your options are:\n' + parts.join('\n');
     }
 
     async function askCurrentItem(myToken) {
@@ -600,7 +602,7 @@
       var spokenTurn = leadIn + verbatimText;
       if (shouldReadOptions) {
         optionsRevealed = true;
-        spokenTurn += ' ' + formatSpokenOptions(item.options);
+        spokenTurn += '\n\n' + formatSpokenOptions(item.options);
       }
       var ok = await speakGuarded(spokenTurn, item.lang, myToken);
       if (!ok) return;
@@ -726,7 +728,7 @@
       if (intent === 'repeat') {
         var repeatText = getVerbatimQuestion(item);
         if (optionsRevealed && Array.isArray(item.options) && item.options.length > 0) {
-          repeatText += ' ' + formatSpokenOptions(item.options);
+          repeatText += '\n\n' + formatSpokenOptions(item.options);
         }
         await speakGuarded(repeatText, item.lang, myToken);
         return 'continue';

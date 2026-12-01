@@ -684,14 +684,17 @@ class TestConversationEngine(unittest.TestCase):
         for (var i = 0; i < 20; i++) flushTimers(30);
 
         var q1Speech = spoken.filter(function(s) { return s.indexOf('Which sentence is WRONG?') !== -1; })[0] || '';
-        if (q1Speech.indexOf('Option A:') === -1 || q1Speech.indexOf('An elephant is huge.') === -1) {
-            throw new Error('Choice question did NOT speak options upfront! Spoke: ' + q1Speech);
+        if (q1Speech.indexOf('\\nOption A: An elephant is huge.\\nOption B: I ate an egg.') === -1) {
+            throw new Error('Choice question did NOT format options on separate lines! Spoke: ' + JSON.stringify(q1Speech));
+        }
+        if (q1Speech.indexOf('..') !== -1) {
+            throw new Error('Double period found in spoken options: ' + q1Speech);
         }
         var q2Speech = spoken.filter(function(s) { return s.indexOf('She waited blank hour.') !== -1; })[0] || '';
         if (q2Speech.indexOf('Option A:') !== -1) {
             throw new Error('Fill question spoke options upfront when optionsPolicy=on_demand! Spoke: ' + q2Speech);
         }
-        var onDemandSpeech = spoken.some(function(s) { return s.indexOf('Option A: a') !== -1 && s.indexOf('Option B: an') !== -1; });
+        var onDemandSpeech = spoken.some(function(s) { return s.indexOf('\\nOption A: a.\\nOption B: an.') !== -1; });
         if (!onDemandSpeech) {
             throw new Error('Did not speak options when student asked "give me options"! Spoken: ' + JSON.stringify(spoken));
         }
