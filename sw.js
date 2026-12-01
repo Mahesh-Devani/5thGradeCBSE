@@ -27,6 +27,7 @@ const PRECACHE_ASSETS = [
   './shared/js/grader.js',
   './shared/js/voice.js',
   './shared/js/llm-providers.js',
+  './shared/js/conversation.js',
   './shared/vendor/web-llm-0.2.89.mjs',
   './shared/js/profile.js',
   './shared/js/auth.js',

@@ -647,6 +647,239 @@
   }
 
   /* ----------------------------------------------------------
+     Streaming Conversation Turn Interface (SSE + WebLLM)
+     ---------------------------------------------------------- */
+
+  function extractSSEToken(provider, jsonStr) {
+    if (!jsonStr || typeof jsonStr !== 'string') return '';
+    try {
+      var data = JSON.parse(jsonStr);
+      if (provider === 'openai' || provider === 'local') {
+        return (data.choices && data.choices[0] && data.choices[0].delta && data.choices[0].delta.content) || '';
+      }
+      if (provider === 'anthropic') {
+        if (data.type === 'content_block_delta' && data.delta && typeof data.delta.text === 'string') {
+          return data.delta.text;
+        }
+        return '';
+      }
+      if (provider === 'gemini') {
+        if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) {
+          var part = data.candidates[0].content.parts[0];
+          return (part && typeof part.text === 'string') ? part.text : '';
+        }
+        return '';
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  async function consumeSSEStream(res, provider, onToken) {
+    if (!res.body || typeof res.body.getReader !== 'function') {
+      var fallbackText = await res.text();
+      if (fallbackText && onToken) onToken(fallbackText);
+      return fallbackText;
+    }
+
+    var reader = res.body.getReader();
+    var decoder = new TextDecoder('utf-8');
+    var buffer = '';
+    var fullText = '';
+
+    while (true) {
+      var step = await reader.read();
+      if (step.done) break;
+      buffer += decoder.decode(step.value, { stream: true });
+
+      var lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (!line || line.indexOf('event:') === 0) continue;
+        if (line.indexOf('data:') === 0) {
+          var payloadStr = line.slice(5).trim();
+          if (!payloadStr || payloadStr === '[DONE]') continue;
+          var tok = extractSSEToken(provider, payloadStr);
+          if (tok) {
+            fullText += tok;
+            if (typeof onToken === 'function') onToken(tok);
+          }
+        }
+      }
+    }
+
+    if (buffer.trim().indexOf('data:') === 0) {
+      var tailPayload = buffer.trim().slice(5).trim();
+      if (tailPayload && tailPayload !== '[DONE]') {
+        var tailTok = extractSSEToken(provider, tailPayload);
+        if (tailTok) {
+          fullText += tailTok;
+          if (typeof onToken === 'function') onToken(tailTok);
+        }
+      }
+    }
+
+    return fullText;
+  }
+
+  async function streamTurn(options) {
+    options = options || {};
+    var settings = getSettings();
+    var provider = options.provider || settings.provider || 'off';
+    if (provider === 'off') {
+      throw new Error('Conversation AI provider is Off. Select Local WebLLM or a cloud provider in Voice & AI settings.');
+    }
+
+    var keys = getKeys();
+    var apiKey = options.apiKey !== undefined ? options.apiKey : (keys[provider] || '');
+    var modelId = options.modelId || (settings.models && settings.models[provider]) || DEFAULT_SETTINGS.models[provider];
+    var systemPrompt = options.system || '';
+    var messages = Array.isArray(options.messages) ? options.messages : [];
+    var onToken = typeof options.onToken === 'function' ? options.onToken : function() {};
+
+    var timeoutMs = options.timeoutMs || (provider === 'local' ? 45000 : 18000);
+    var controller = new AbortController();
+    var externalSignal = options.signal;
+
+    function onExternalAbort() { controller.abort(); }
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        controller.abort();
+      } else if (typeof externalSignal.addEventListener === 'function') {
+        externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+      }
+    }
+
+    var timer = setTimeout(function() { controller.abort(); }, timeoutMs);
+
+    try {
+      var fullText = '';
+
+      if (provider === 'local') {
+        var engine = await getWebLLMEngine(modelId, options.onProgress);
+        var webMessages = [{ role: 'system', content: systemPrompt }].concat(messages);
+        var chunks = await engine.chat.completions.create({
+          messages: webMessages,
+          stream: true,
+          max_tokens: 220,
+          temperature: 0.4
+        });
+        for await (const chunk of chunks) {
+          if (controller.signal.aborted) {
+            var abortErr = new Error('Conversation stream aborted');
+            abortErr.name = 'AbortError';
+            throw abortErr;
+          }
+          var delta = (chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content) || '';
+          if (delta) {
+            fullText += delta;
+            onToken(delta);
+          }
+        }
+        clearTimeout(timer);
+        return fullText;
+      }
+
+      if (provider === 'anthropic') {
+        if (!apiKey) throw new Error('Anthropic API key is not configured.');
+        var resA = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({
+            model: modelId,
+            max_tokens: 220,
+            stream: true,
+            system: systemPrompt,
+            messages: messages
+          }),
+          signal: controller.signal
+        });
+        if (!resA.ok) {
+          var errA = new Error('Anthropic API error: ' + resA.statusText);
+          errA.status = resA.status;
+          throw errA;
+        }
+        fullText = await consumeSSEStream(resA, 'anthropic', onToken);
+        clearTimeout(timer);
+        return fullText;
+      }
+
+      if (provider === 'openai') {
+        if (!apiKey) throw new Error('OpenAI API key is not configured.');
+        var openAiMsgs = [{ role: 'system', content: systemPrompt }].concat(messages);
+        var resO = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + apiKey
+          },
+          body: JSON.stringify({
+            model: modelId,
+            max_tokens: 220,
+            stream: true,
+            messages: openAiMsgs
+          }),
+          signal: controller.signal
+        });
+        if (!resO.ok) {
+          var errO = new Error('OpenAI API error: ' + resO.statusText);
+          errO.status = resO.status;
+          throw errO;
+        }
+        fullText = await consumeSSEStream(resO, 'openai', onToken);
+        clearTimeout(timer);
+        return fullText;
+      }
+
+      if (provider === 'gemini') {
+        if (!apiKey) throw new Error('Gemini API key is not configured.');
+        var gemUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelId) + ':streamGenerateContent?alt=sse&key=' + encodeURIComponent(apiKey);
+        var gemContents = messages.map(function(m) {
+          return {
+            role: m.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: String(m.content || '') }]
+          };
+        });
+        var resG = await fetch(gemUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: systemPrompt }] },
+            contents: gemContents,
+            generationConfig: { maxOutputTokens: 220, temperature: 0.4 }
+          }),
+          signal: controller.signal
+        });
+        if (!resG.ok) {
+          var errG = new Error('Gemini API error: ' + resG.statusText);
+          errG.status = resG.status;
+          throw errG;
+        }
+        fullText = await consumeSSEStream(resG, 'gemini', onToken);
+        clearTimeout(timer);
+        return fullText;
+      }
+
+      throw new Error('Unsupported streaming provider: ' + provider);
+    } catch (err) {
+      clearTimeout(timer);
+      if (externalSignal && typeof externalSignal.removeEventListener === 'function') {
+        externalSignal.removeEventListener('abort', onExternalAbort);
+      }
+      var wrapped = new Error(formatErrorMessage(err, (err && err.status) || 0));
+      wrapped.status = (err && err.status) || 0;
+      wrapped.name = (err && err.name) || 'Error';
+      throw wrapped;
+    }
+  }
+
+  /* ----------------------------------------------------------
      Export API Object
      ---------------------------------------------------------- */
 
@@ -664,15 +897,18 @@
     buildUserPrompt: buildUserPrompt,
     parseProviderResponse: parseProviderResponse,
     formatErrorMessage: formatErrorMessage,
+    extractSSEToken: extractSSEToken,
 
     // WebLLM Helpers
     isWebGPUSupported: isWebGPUSupported,
+    getWebLLMBundleUrl: getWebLLMBundleUrl,
     removeDownloadedModel: removeDownloadedModel,
     getStorageEstimate: getStorageEstimate,
 
     // Network / Evaluation
     testConnection: testConnection,
-    grade: grade
+    grade: grade,
+    streamTurn: streamTurn
   };
 
   root.LLMProviders = LLMProviders;
