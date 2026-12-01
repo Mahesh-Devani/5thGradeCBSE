@@ -441,7 +441,28 @@ interface CBSEVoiceSettings {
     gemini: string;    // Default: 'gemini-1.5-flash'
     local: string;     // Default: 'Llama-3.2-1B-Instruct-q4f32_1-MLC'
   };
+
+  /** Live Voice Conversation Tutor Settings */
+  conversation?: {
+    enabled: boolean;                 // Default: true
+    patience: 'normal' | 'extra';     // Default: 'normal' (2s/8s vs 3.2s/12s)
+    bargeIn: boolean;                 // Default: false
+    sessionCapItems: number;          // Default: 10 (8, 10, or 12)
+    handsFree: boolean;               // Default: true
+    keepTranscriptForParent: boolean; // Default: false
+  };
 }
+```
+
+### Local-Only Parent Review Transcripts Schema (`cbse5_conversation_parent_transcripts`)
+Written ONLY when `conversation.keepTranscriptForParent === true`. Zero audio stored. Strictly excluded from backup exports & cloud sync:
+```typescript
+type ConversationParentTranscripts = Array<{
+  topicId: string;
+  savedAt: number;
+  score: { correct: number; incorrect: number; skipped: number };
+  history: Array<{ role: 'user' | 'assistant'; content: string }>;
+}>;
 ```
 
 ### Sensitive AI Keys Schema (`cbse5_voice_ai_keys`)

@@ -547,6 +547,84 @@
           </div>
         </div>
 
+        <!-- Live Conversation Mode Section -->
+        <div class="voice-settings-section" style="margin-top: 14px;">
+          <h4 style="margin: 0 0 8px 0; font-size: 0.92rem; color: #f1f5f9;">💬 Live Conversation Tutor Settings</h4>
+
+          <div class="voice-setting-row">
+            <div class="voice-setting-label">
+              <strong>💬 Enable Conversation Mode</strong>
+              <small>Hands-free live voice tutoring (requires AI provider)</small>
+            </div>
+            <label class="switch-toggle" for="toggle-conv-enabled">
+              <input type="checkbox" id="toggle-conv-enabled" checked />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="voice-setting-row">
+            <div class="voice-setting-label">
+              <strong>⏳ Patience Level (Endpointing)</strong>
+              <small>How long to wait while student pauses to think</small>
+            </div>
+            <select id="select-conv-patience" class="form-input form-select" style="max-width: 170px; padding: 4px 8px;">
+              <option value="normal">Normal (2s / 8s)</option>
+              <option value="extra">Extra Patient (3.2s / 12s)</option>
+            </select>
+          </div>
+
+          <div class="voice-setting-row">
+            <div class="voice-setting-label">
+              <strong>🎙️ Interaction Style</strong>
+              <small>Automatic hands-free vs push-to-talk trigger</small>
+            </div>
+            <select id="select-conv-handsfree" class="form-input form-select" style="max-width: 170px; padding: 4px 8px;">
+              <option value="true">Hands-Free Auto</option>
+              <option value="false">Push-to-Talk</option>
+            </select>
+          </div>
+
+          <div class="voice-setting-row">
+            <div class="voice-setting-label">
+              <strong>📏 Session Question Cap</strong>
+              <small>Maximum items before friendly break reminder</small>
+            </div>
+            <select id="select-conv-cap" class="form-input form-select" style="max-width: 140px; padding: 4px 8px;">
+              <option value="8">8 Questions</option>
+              <option value="10" selected>10 Questions</option>
+              <option value="12">12 Questions</option>
+            </select>
+          </div>
+
+          <div class="voice-setting-row">
+            <div class="voice-setting-label">
+              <strong>⚡ Allow Voice Barge-In</strong>
+              <small>Interrupt tutor mid-sentence by speaking (off prevents echo)</small>
+            </div>
+            <label class="switch-toggle" for="toggle-conv-bargein">
+              <input type="checkbox" id="toggle-conv-bargein" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="voice-setting-row">
+            <div class="voice-setting-label">
+              <strong>📋 Keep Session Transcript for Parent Review</strong>
+              <small>Default Off. Saved only on this device, never synced to Drive/backups.</small>
+            </div>
+            <label class="switch-toggle" for="toggle-conv-keep-transcript">
+              <input type="checkbox" id="toggle-conv-keep-transcript" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+            <button type="button" class="btn-backup" id="btn-clear-conv-transcripts" style="font-size: 0.76rem; padding: 4px 10px; color: #fca5a5;">
+              🗑️ Clear Saved Parent Transcripts
+            </button>
+          </div>
+        </div>
+
         <!-- Privacy & Security Notice Card -->
         <div class="voice-privacy-notice" style="margin-top: 14px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 10px 12px;">
           <h5 style="margin: 0 0 6px 0; font-size: 0.8rem; color: #93c5fd;">🔒 Privacy, Keys &amp; Device Safety</h5>

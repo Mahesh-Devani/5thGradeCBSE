@@ -1,0 +1,454 @@
+/* ==========================================================
+   5th Grade CBSE — Live Voice Conversation Mode UI
+   Mobile-First Dark Glassmorphic Design | 390px Ready
+   ========================================================== */
+
+.conv-launch-btn {
+  border-color: rgba(139, 92, 246, 0.45);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(6, 182, 212, 0.14));
+  color: #e9d5ff;
+}
+
+.conv-launch-btn:hover {
+  border-color: rgba(139, 92, 246, 0.75);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(6, 182, 212, 0.22));
+}
+
+.conv-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: #0a0f1d;
+  color: #f8fafc;
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.conv-overlay.active {
+  display: flex;
+}
+
+/* Header Bar */
+.conv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.conv-header-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.conv-topic-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conv-progress-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  flex-wrap: wrap;
+}
+
+.conv-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  transition: transform 0.2s, background 0.2s;
+}
+
+.conv-dot.current {
+  background: #38bdf8;
+  transform: scale(1.25);
+}
+
+.conv-dot.correct {
+  background: #10b981;
+}
+
+.conv-dot.incorrect {
+  background: #f59e0b;
+}
+
+.conv-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.conv-hdr-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.conv-hdr-btn.danger {
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+/* Main Body (Chat Scroll) */
+.conv-chat-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.conv-notice-card {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 16px;
+  padding: 18px;
+  max-width: 480px;
+  margin: auto;
+  text-align: center;
+}
+
+.conv-notice-card h4 {
+  margin: 0 0 8px 0;
+  font-size: 1.08rem;
+  color: #fde047;
+}
+
+.conv-notice-card p {
+  margin: 0 0 14px 0;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.conv-notice-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Visual Question Card */
+.conv-visual-stage {
+  flex-shrink: 0;
+  padding: 8px 14px 0 14px;
+  max-width: 100%;
+}
+
+.conv-visual-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 14px;
+  padding: 10px;
+  text-align: center;
+  max-width: 100%;
+}
+
+.conv-visual-tap {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+.conv-visual-img {
+  max-width: 100%;
+  max-height: 165px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.conv-visual-zoom-hint {
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: #93c5fd;
+}
+
+.conv-visual-badge {
+  font-size: 2.2rem;
+}
+
+.conv-visual-caption {
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  margin-top: 4px;
+}
+
+/* Chat Bubbles */
+.conv-bubble-row {
+  display: flex;
+  width: 100%;
+}
+
+.conv-bubble-row.tutor {
+  justify-content: flex-start;
+}
+
+.conv-bubble-row.student {
+  justify-content: flex-end;
+}
+
+.conv-bubble {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 0.96rem;
+  line-height: 1.48;
+  word-wrap: break-word;
+}
+
+.conv-bubble.tutor {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom-left-radius: 4px;
+  color: #f1f5f9;
+}
+
+.conv-bubble.student {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.22));
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-bottom-right-radius: 4px;
+  color: #ecfdf5;
+}
+
+.conv-bubble.interim {
+  opacity: 0.8;
+  border-style: dashed;
+}
+
+.conv-word-active {
+  background: rgba(56, 189, 248, 0.32);
+  border-radius: 4px;
+  padding: 0 2px;
+}
+
+/* Bottom Control Dock */
+.conv-dock {
+  background: rgba(15, 23, 42, 0.95);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.conv-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.conv-status-pill {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #93c5fd;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(59, 130, 246, 0.15);
+}
+
+.conv-status-pill.listening {
+  color: #86efac;
+  background: rgba(16, 185, 129, 0.18);
+}
+
+.conv-status-pill.thinking {
+  color: #fde047;
+  background: rgba(245, 158, 11, 0.18);
+}
+
+.conv-status-pill.muted {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.18);
+}
+
+.conv-skip-speaking-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.14);
+  color: #bae6fd;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.conv-controls-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.conv-mic-btn {
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  min-height: 64px;
+  border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, 0.5);
+  background: rgba(30, 41, 59, 0.9);
+  color: #ffffff;
+  font-size: 1.6rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  transition: transform 0.18s, background 0.18s, border-color 0.18s;
+}
+
+.conv-mic-btn.listening {
+  background: #10b981;
+  border-color: #6ee7b7;
+  animation: convMicPulse 1.5s infinite ease-in-out;
+}
+
+.conv-mic-btn.speaking {
+  background: #3b82f6;
+  border-color: #93c5fd;
+}
+
+.conv-mic-btn.thinking {
+  background: #f59e0b;
+  border-color: #fde047;
+}
+
+.conv-mic-btn.muted {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: #ef4444;
+}
+
+.conv-action-chip {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.conv-text-form {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.conv-text-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  font-size: 0.92rem;
+}
+
+.conv-text-send {
+  min-height: 44px;
+  min-width: 64px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: none;
+  background: #10b981;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Visual Lightbox Modal */
+.conv-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 3200;
+  background: rgba(2, 6, 23, 0.92);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.conv-lightbox.active {
+  display: flex;
+}
+
+.conv-lightbox img {
+  max-width: 100%;
+  max-height: 78vh;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.conv-lightbox-close {
+  margin-top: 14px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(30, 41, 59, 0.9);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@keyframes convMicPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+  50% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conv-mic-btn.listening {
+    animation: none;
+  }
+  .conv-dot {
+    transition: none;
+  }
+}

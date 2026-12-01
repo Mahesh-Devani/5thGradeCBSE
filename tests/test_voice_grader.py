@@ -350,7 +350,13 @@ class TestVoiceGrader(unittest.TestCase):
             gemini: 'AIzaSyTest123'
         }));
 
-        // Verify exportData excludes the secret keys
+        // Store optional parent-review conversation transcripts
+        var secretTranscript = 'Child said secret practice transcript';
+        localStorage.setItem('cbse5_conversation_parent_transcripts', JSON.stringify([
+            { id: 'sess1', topic: 'articles', turns: [{ role: 'user', text: secretTranscript }] }
+        ]));
+
+        // Verify exportData excludes both secret keys AND parent transcripts
         var exported = AppStorage.exportData();
         var jsonStr = JSON.stringify(exported);
 
@@ -359,6 +365,9 @@ class TestVoiceGrader(unittest.TestCase):
         }
         if (jsonStr.indexOf('cbse5_voice_ai_keys') !== -1) {
             throw new Error('SECURITY VIOLATION: cbse5_voice_ai_keys found in AppStorage.exportData()!');
+        }
+        if (jsonStr.indexOf(secretTranscript) !== -1 || jsonStr.indexOf('cbse5_conversation_parent_transcripts') !== -1) {
+            throw new Error('PRIVACY VIOLATION: Conversation transcript leaked into AppStorage.exportData()!');
         }
 
         print('KEY_ISOLATION_OK');

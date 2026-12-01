@@ -2,7 +2,7 @@
    5th Grade CBSE — Service Worker (Offline & Auto-Update Engine)
    ========================================================== */
 
-const CACHE_NAME = 'cbse5-app-v2.9.1';
+const CACHE_NAME = 'cbse5-app-v2.10.0';
 
 // Core App Shell assets to pre-cache immediately on install
 const PRECACHE_ASSETS = [
@@ -30,6 +30,8 @@ const PRECACHE_ASSETS = [
   './shared/js/conversation.js',
   './shared/js/conversation-audio.js',
   './shared/js/visual-adapter.js',
+  './shared/js/conversation-ui.js',
+  './shared/css/conversation.css',
   './shared/vendor/web-llm-0.2.89.mjs',
   './shared/js/profile.js',
   './shared/js/auth.js',

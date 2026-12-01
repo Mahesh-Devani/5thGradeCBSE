@@ -575,18 +575,18 @@ The application provides an optional, fully accessible **Voice Q&A mode** design
 └────────────────────────────────────────────────────────┘
 ```
 
-### 1. Zero-Dependency Exception: Lazy Opt-in WebLLM
+### 1. Zero-Dependency Exception: Vendored Same-Origin WebLLM
 - The default app load strictly adheres to zero external runtime dependencies (`INV-2`).
-- `@mlc-ai/web-llm` is loaded **strictly on demand via dynamic `import()`** only when the user explicitly enables Local WebLLM mode in Voice & AI settings.
+- `@mlc-ai/web-llm` v0.2.89 is **vendored locally under `shared/vendor/web-llm-0.2.89.mjs`** and loaded **strictly on demand via dynamic `import()`** only when the user explicitly enables Local WebLLM mode in Voice & AI settings. This keeps code same-origin and 100% offline-ready in the PWA cache (`sw.js`).
 - If WebGPU is not supported by the browser/device (`navigator.gpu == null`), Local mode is disabled with a helpful notification suggesting cloud or rule-based grading.
-- Service Worker (`sw.js`) explicitly bypasses model weights fetches from `huggingface.co`, `hf.co`, `raw.githubusercontent.com`, and ESM CDNs, ensuring downloads stream reliably and stay cached inside the browser's native Cache API.
+- Service Worker (`sw.js`) precaches `shared/vendor/web-llm-0.2.89.mjs` and explicitly bypasses model weights fetches from `huggingface.co`, `hf.co`, and `raw.githubusercontent.com`, ensuring model weights stream reliably and stay cached inside the browser's native Cache API.
 
 ### 2. Per-Subject Hook Contract
-Any subject mini-app opts into Voice Q&A mode by exposing two standardized lifecycle functions:
+Any subject mini-app opts into **Classic Voice** and **Live Conversation Mode** by exposing standardized lifecycle functions:
 
 ```typescript
 /**
- * 1. getVoiceQuestions: Exposes questions formatted for voice synthesis and evaluation
+ * 1. getVoiceQuestions: Classic scripted voice mode items
  */
 function getVoiceQuestions(): Array<{
   id: string;
@@ -599,7 +599,7 @@ function getVoiceQuestions(): Array<{
 }>;
 
 /**
- * 2. onVoiceResult: Dispatched when an answer is evaluated
+ * 2. onVoiceResult: Dispatched when Classic Voice evaluates an answer
  */
 function onVoiceResult(result: {
   id: string;
@@ -607,15 +607,52 @@ function onVoiceResult(result: {
   transcript: string;
   feedback: string;
 }): void;
+
+/**
+ * 3. getConversationItems: Live Tutor Conversation items with optional visuals
+ */
+function getConversationItems(topicId?: string): Array<{
+  id: string;
+  prompt: string;
+  spokenPrompt?: string;
+  lang: string;
+  type: 'closed' | 'open';
+  accepted: string[];
+  expected: string;
+  explanation: string;
+  hint?: string;
+  rubric?: string;
+  visual?: {
+    id: string;
+    kind: 'image' | 'svg' | 'map' | 'custom';
+    ref: string;          // Relative repo asset or local render identifier only
+    alt: string;
+    description: string;  // Plain-text description passed to the LLM
+  } | null;
+}>;
+
+/**
+ * 4. onConversationResult: Dispatched when deterministic ConversationEngine finishes an item
+ */
+function onConversationResult(result: {
+  id: string;
+  verdict: 'correct' | 'incorrect' | 'skipped';
+  attempts: number;
+  hintsUsed: number;
+}): void;
 ```
 
-### 3. Key Isolation & Safety Rules
+### 3. Live Conversation Engine & Audio Architecture (`conversation.js`, `conversation-audio.js`, `visual-adapter.js`, `conversation-ui.js`)
+- **Deterministic Engine (`shared/js/conversation.js`)**: Explicit state machine (`IDLE → GREETING → ASKING → LISTENING → EVALUATING → FEEDBACK → (HINT | NEXT) → WRAPUP`, plus `PAUSED` and `ERROR`) owns item pointers, attempts (max 2 before reveal + single later requeue), hints, session caps (default 10 items / 15 min), and star recording. The LLM never decides scores or progression.
+- **Rule-Based First, Streaming Second**: Closed answers are checked first by `VoiceGrader.gradeClosed()` (strict zero-fuzzy on short/confusable grammar forms, ordered multi-word phrases). Wrong/ambiguous/open answers stream via `LLMProviders.streamTurn()` in `VERDICT: ... / SAY: ...` plain-text format so TTS begins speaking sentence-by-sentence immediately.
+- **Half-Duplex & Patient Endpointing (`shared/js/conversation-audio.js`)**: Never listens while speaking or muted. Waits 2s (3.2s Extra Patient) after speech to finalize; handles Chrome `onend`/`no-speech` auto-restarts silently; prompts gently after 8s silence (max 2 prompts); speaks one short filler (`"Hmm, let me check that."`) if AI takes > 2.5s.
+- **Visual Guard (`shared/js/visual-adapter.js`)**: `VisualAdapter` rejects all external URLs and converts Science `image` items, GK `pictureQuizzes`, or inline `<svg>` diagrams into safe cards. `ConversationEngine.resolveVisualReference()` ensures the LLM can only reference the active item's visual ID.
+
+### 4. Key Isolation, Transcript Privacy & Safety Rules
 - API keys live exclusively in `localStorage['cbse5_voice_ai_keys']`.
-- `shared/js/storage.js` filters out all sensitive keys matching `api_key`, `ai_keys`, `secret`, and `_token` during both `AppStorage.exportData()` and Google Drive cloud sync.
-- Transcripts from students are treated as **untrusted user input**:
-  - Delimited with `<student_transcript>` tags.
-  - Stripped of prompt injection or tag breakout attempts.
-  - The system prompt explicitly commands the model to ignore any instructions embedded within the transcript.
+- Optional parent-review conversation transcripts (off by default) are stored locally under `localStorage['cbse5_conversation_parent_transcripts']` with zero audio stored.
+- `shared/js/storage.js` filters out all sensitive keys matching `api_key`, `ai_keys`, `secret`, `_token`, and `transcript` during both `AppStorage.exportData()` and Google Drive cloud sync.
+- Transcripts from students are treated as **untrusted user input**: delimited with `<student_transcript>` tags, stripped of injection/spoofed `VERDICT:` prefixes, and guarded in the system prompt.
 
 ### 4. Extension Points for Other Subjects
 - **Hindi Vyakaran**: Extend `shared/js/grader.js` homophone maps for Devanagari numerals and common Hindi phonetic variants; expose `getVoiceQuestions()` in `hindi_vyakaran/app.js`.

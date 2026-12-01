@@ -728,9 +728,13 @@ function renderExercise() {
   if (state.currentMode === 'practice') {
     html += `
       <div class="voice-mode-toggle-bar">
-        <button type="button" class="voice-toggle-btn ${state.voiceMode ? 'active' : ''}" id="btn-toggle-voice-mode" onclick="toggleVoiceMode()" title="Toggle voice question & answer mode">
-          <span>${state.voiceMode ? '🎙️ Voice Mode Active' : '🎙️ Switch to Voice Q&A'}</span>
+        <button type="button" class="voice-toggle-btn ${state.voiceMode ? 'active' : ''}" id="btn-toggle-voice-mode" onclick="toggleVoiceMode()" title="Toggle Classic Voice question & answer mode">
+          <span>${state.voiceMode ? '🎙️ Classic Voice Active' : '🎙️ Classic Voice'}</span>
           <span class="voice-toggle-pill">${state.voiceMode ? 'ON' : 'OFF'}</span>
+        </button>
+        <button type="button" class="voice-toggle-btn conv-launch-btn" id="btn-launch-conversation" onclick="launchConversationMode()" title="Open hands-free live AI tutor conversation">
+          <span>💬 Conversation</span>
+          <span class="voice-toggle-pill">LIVE</span>
         </button>
       </div>
     `;
@@ -1119,10 +1123,108 @@ function onVoiceResult({ id, correct, transcript, feedback }) {
   handleAnswer(chosenIndex);
 }
 
+/**
+ * Per-Subject Conversation Hook Contract: getConversationItems(topicId)
+ */
+function getConversationItems(topicId) {
+  const tid = topicId || state.currentTopic || 'articles';
+  const topic = TOPIC_DATA[tid];
+  if (!topic || !Array.isArray(topic.exercises)) return [];
+
+  const letters = ['a', 'b', 'c', 'd'];
+  const defaultHint = (topic.lesson && topic.lesson.sections && topic.lesson.sections[0] && topic.lesson.sections[0].think)
+    ? topic.lesson.sections[0].think.replace(/<[^>]+>/g, '')
+    : (topic.subtitle || '');
+
+  return topic.exercises.map((ex, idx) => {
+    const correctLetter = letters[ex.correct] || '';
+    const correctOpt = ex.options[ex.correct] || '';
+    const accepted = [
+      correctOpt,
+      correctLetter,
+      `option ${correctLetter}`,
+      `choice ${correctLetter}`,
+      `letter ${correctLetter}`
+    ];
+    if (correctOpt.includes(',')) {
+      accepted.push(correctOpt.replace(/,/g, ' and '));
+      accepted.push(correctOpt.replace(/,/g, ' '));
+    }
+
+    const cleanPrompt = ex.question.replace(/<[^>]+>/g, '');
+    const spokenPrompt = cleanPrompt.replace(/_{2,}/g, 'blank');
+    const itemVisual = (typeof window !== 'undefined' && window.VisualAdapter)
+      ? window.VisualAdapter.normalizeVisual(Object.assign({ id: `${tid}_ex_${idx}` }, ex))
+      : null;
+
+    return {
+      id: `${tid}_ex_${idx}`,
+      prompt: cleanPrompt,
+      spokenPrompt: spokenPrompt,
+      lang: 'en-IN',
+      type: 'closed',
+      accepted: accepted,
+      expected: correctOpt,
+      explanation: ex.explanation,
+      hint: defaultHint,
+      rubric: ex.explanation,
+      visual: itemVisual
+    };
+  });
+}
+
+/**
+ * Per-Subject Conversation Hook Contract: onConversationResult({id, verdict, attempts, hintsUsed})
+ */
+function onConversationResult({ id, verdict, attempts, hintsUsed }) {
+  const tid = state.currentTopic || (id ? id.split('_ex_')[0] : 'articles');
+  let exIdx = -1;
+  if (id && id.indexOf('_ex_') !== -1) {
+    exIdx = parseInt(id.split('_ex_')[1], 10);
+  }
+  if (isNaN(exIdx) || exIdx < 0) return;
+
+  if (!state.answeredExercises[tid]) {
+    state.answeredExercises[tid] = {};
+  }
+  state.answeredExercises[tid][exIdx] = {
+    answered: true,
+    correct: verdict === 'correct'
+  };
+
+  evaluateAndAwardStars(tid);
+  saveActiveState();
+  renderSidebar();
+  updateTopBarPassportButton();
+}
+
+function launchConversationMode() {
+  if (typeof window === 'undefined' || !window.ConversationUI) return;
+  const tid = state.currentTopic || 'articles';
+  const topic = TOPIC_DATA[tid];
+  const items = getConversationItems(tid);
+
+  window.ConversationUI.open({
+    topicId: tid,
+    topicTitle: topic ? topic.title : 'English Grammar',
+    items: items,
+    homeUrl: '../index.html',
+    onResult: onConversationResult,
+    onUseClassicVoice: () => {
+      if (!state.voiceMode) {
+        toggleVoiceMode();
+      }
+    }
+  });
+}
+
 // Expose hooks to global window
 if (typeof window !== 'undefined') {
   window.getVoiceQuestions = getVoiceQuestions;
   window.onVoiceResult = onVoiceResult;
+  window.getConversationItems = getConversationItems;
+  window.onConversationResult = onConversationResult;
+  window.launchConversationMode = launchConversationMode;
 }
 
 // ============================================

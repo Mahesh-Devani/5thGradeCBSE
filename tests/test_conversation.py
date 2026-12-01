@@ -512,6 +512,94 @@ class TestConversationEngine(unittest.TestCase):
         res = run_jsc_simulation([self.llm_file], test_script)
         self.assertIn("STREAM_SSE_OK", res.stdout, f"SSE stream test failed:\n{res.stdout}\n{res.stderr}")
 
+    def test_conversation_settings_and_transcript_opt_in(self):
+        """Phase D: Verify conversation defaults, keepTranscriptForParent=false, and local-only storage."""
+        test_script = """
+        if (typeof LLMProviders === 'undefined') throw new Error('LLMProviders not defined');
+        if (typeof ConversationEngine === 'undefined') throw new Error('ConversationEngine not defined');
+
+        var settings = LLMProviders.getSettings();
+        if (!settings.conversation) throw new Error('Missing conversation settings object');
+        if (settings.conversation.bargeIn !== false) throw new Error('bargeIn must default to false');
+        if (settings.conversation.keepTranscriptForParent !== false) throw new Error('keepTranscriptForParent must default to false');
+        if (settings.conversation.patience !== 'normal') throw new Error('patience must default to normal');
+        if (settings.conversation.sessionCapItems !== 10) throw new Error('sessionCapItems must default to 10');
+
+        // When keepTranscriptForParent is false (default), saveTranscriptForParent does nothing
+        var saved1 = ConversationEngine.saveTranscriptForParent({ topicId: 'articles', history: [{ role: 'user', content: 'an' }] }, false);
+        if (saved1 !== false) throw new Error('Saved transcript when opt-in disabled!');
+        if (localStorage.getItem('cbse5_conversation_parent_transcripts') !== null) {
+            throw new Error('Transcript written to localStorage without consent!');
+        }
+
+        // When enabled, saves locally only
+        var saved2 = ConversationEngine.saveTranscriptForParent({ topicId: 'articles', history: [{ role: 'user', content: 'an' }] }, true);
+        if (saved2 !== true) throw new Error('Failed saving opt-in transcript');
+        var list = ConversationEngine.getParentTranscripts();
+        if (!Array.isArray(list) || list.length !== 1 || list[0].topicId !== 'articles') {
+            throw new Error('Unexpected parent transcripts list: ' + JSON.stringify(list));
+        }
+
+        print('CONV_SETTINGS_TRANSCRIPT_OK');
+        """
+        res = run_jsc_simulation([self.grader_file, self.llm_file, self.conv_file], test_script)
+        self.assertIn("CONV_SETTINGS_TRANSCRIPT_OK", res.stdout, f"Conversation settings failed:\n{res.stdout}\n{res.stderr}")
+
+    def test_english_grammar_conversation_hook_contract(self):
+        """Phase D: Verify English Grammar exposes getConversationItems(topicId) & onConversationResult."""
+        eg_topics = PROJECT_ROOT / 'english_grammer' / 'data' / 'topics.js'
+        eg_milestones = PROJECT_ROOT / 'english_grammer' / 'data' / 'milestones.js'
+        eg_app = PROJECT_ROOT / 'english_grammer' / 'app.js'
+
+        dom_stub = tempfile.NamedTemporaryFile(suffix='_dom.js', mode='w', delete=False)
+        dom_stub.write("""
+        var document = {
+            getElementById: function() { return null; },
+            querySelectorAll: function() { return []; },
+            addEventListener: function() {}
+        };
+        """)
+        dom_stub.close()
+
+        verify_script = """
+        if (typeof getConversationItems !== 'function') throw new Error('getConversationItems not defined on window');
+        if (typeof onConversationResult !== 'function') throw new Error('onConversationResult not defined on window');
+
+        var items = getConversationItems('articles');
+        if (!Array.isArray(items) || items.length < 5) {
+            throw new Error('Expected >= 5 items for articles, got ' + (items && items.length));
+        }
+        var first = items[0];
+        if (!first.id || !first.prompt || !first.expected || !Array.isArray(first.accepted) || !first.explanation || !first.lang) {
+            throw new Error('Invalid conversation item schema: ' + JSON.stringify(first));
+        }
+
+        // Verify onConversationResult updates answeredExercises & state deterministically
+        state.currentTopic = 'articles';
+        onConversationResult({ id: first.id, verdict: 'correct', attempts: 1, hintsUsed: 0 });
+        var recorded = state.answeredExercises['articles'];
+        if (!recorded || Object.keys(recorded).length === 0) {
+            throw new Error('onConversationResult did not update answeredExercises!');
+        }
+
+        print('EG_HOOK_OK');
+        """
+        f_mock = tempfile.NamedTemporaryFile(suffix='_mock.js', mode='w', delete=False)
+        f_mock.write(BROWSER_MOCK_JS)
+        f_mock.close()
+        f_test = tempfile.NamedTemporaryFile(suffix='_test.js', mode='w', delete=False)
+        f_test.write(verify_script)
+        f_test.close()
+
+        cmd = [str(JSC_BIN), f_mock.name, dom_stub.name, str(self.grader_file), str(self.llm_file), str(self.conv_file), str(eg_topics), str(eg_milestones), str(eg_app), f_test.name]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+
+        Path(dom_stub.name).unlink(missing_ok=True)
+        Path(f_mock.name).unlink(missing_ok=True)
+        Path(f_test.name).unlink(missing_ok=True)
+
+        self.assertIn("EG_HOOK_OK", res.stdout, f"English Grammar hook failed:\n{res.stdout}\n{res.stderr}")
+
 
 if __name__ == '__main__':
     unittest.main()

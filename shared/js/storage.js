@@ -16,8 +16,8 @@
   // Pluggable remote sync provider
   let activeSyncProvider = null;
 
-  // Sensitive keys (API keys, provider secrets) must NEVER be exported or cloud synced
-  const SENSITIVE_KEY_SUBSTRINGS = ['api_key', 'ai_keys', 'secret', '_token'];
+  // Sensitive keys (API keys, provider secrets, parent transcripts) must NEVER be exported or cloud synced
+  const SENSITIVE_KEY_SUBSTRINGS = ['api_key', 'ai_keys', 'secret', '_token', 'transcript'];
 
   function isSensitiveKey(key) {
     if (!key || typeof key !== 'string') return false;

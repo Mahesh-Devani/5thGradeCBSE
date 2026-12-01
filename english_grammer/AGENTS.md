@@ -232,16 +232,15 @@ playFanfare();      // Celebratory multi-tone fanfare for 3-star challenge victo
 
 ---
 
-## 8. Voice Q&A Mode Architecture
+## 8. Voice Q&A & Live Conversation Architecture
 
-English Grammar Master serves as the pilot subject for **Voice Q&A Mode**:
+English Grammar Master serves as the pilot subject for **Classic Voice Q&A** and **Live Conversation Mode**:
 
 ### Core Flow
-1. **Mode Activation**: A dedicated "🎙️ Switch to Voice Q&A" toggle in Practice Mode turns on voice read-aloud and microphone input.
-2. **Audio Question Playback**: When a question loads or when tapping "🔊 Listen / Repeat Question", `VoiceIO.speak(spokenPrompt, 'en-IN')` speaks the question aloud (replacing blank lines `___` with the word `"blank"`).
-3. **Voice Answer Capture**: Tapping the large 44px+ microphone button triggers `VoiceIO.listen({ lang: 'en-IN', maxMs: 8000 })`. The live interim and final transcript populates an editable input box so students can correct any misheard word before submission.
-4. **Grading & Evaluation**:
-   - `VoiceGrader.gradeClosed()` strictly evaluates the spoken transcript against acceptable answers and option letters (`Option B`, `Choice B`, `an`, etc.).
-   - If rule-based grading is not matched and the user has enabled an active AI provider in Voice & AI settings, `LLMProviders.grade()` provides a nuanced second opinion for open-ended answers.
-5. **Spoken Feedback**: `VoiceIO.speak()` reads out the encouraging praise or the specific correction, while on-screen cards visually reinforce the learning point.
-6. **State Persistence**: Active voice toggle is persisted within `grammar-master-active-state.practiceSession.voiceMode` across browser refreshes.
+1. **Classic Voice Mode (`#btn-toggle-voice-mode`)**: Kept intact as the scripted practice voice toggle ("🎙️ Classic Voice"). Reads questions aloud via `VoiceIO.speak()`, captures transcripts via `VoiceIO.listen()`, grades via `VoiceGrader.gradeClosed()`, and falls back to `LLMProviders.grade()` when an AI provider is active.
+2. **Live Conversation Mode (`#btn-launch-conversation`)**: Opens the full-screen `ConversationUI` tutor overlay (`#conv-overlay`) powered by `ConversationEngine` (`shared/js/conversation.js`) and `ConversationAudio` (`shared/js/conversation-audio.js`).
+   - Requires an active AI engine (`local`, `anthropic`, `openai`, or `gemini`); if the provider is `off`, displays a friendly notice with one-tap fallback to **Classic Voice**.
+   - **Subject Hooks Exposed on `window`**:
+     - `getConversationItems(topicId)`: Maps active topic exercises to `{ id, prompt, spokenPrompt, lang, type, accepted, expected, explanation, hint, rubric, visual }`.
+     - `onConversationResult({ id, verdict, attempts, hintsUsed })`: Deterministically records completion in `state.answeredExercises[topicId]` and updates 10-star topic milestones.
+3. **State Persistence**: Active Classic Voice toggle is persisted within `grammar-master-active-state.practiceSession.voiceMode` across browser refreshes.

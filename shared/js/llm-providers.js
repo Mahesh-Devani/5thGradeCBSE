@@ -33,6 +33,14 @@
       openai: 'gpt-4o-mini',
       gemini: 'gemini-1.5-flash',
       local: 'Llama-3.2-1B-Instruct-q4f32_1-MLC'
+    },
+    conversation: {
+      enabled: true,
+      patience: 'normal',
+      bargeIn: false,
+      sessionCapItems: 10,
+      handsFree: true,
+      keepTranscriptForParent: false
     }
   };
 
@@ -61,7 +69,8 @@
         speechRate: typeof parsed.speechRate === 'number' ? parsed.speechRate : DEFAULT_SETTINGS.speechRate,
         lang: parsed.lang || DEFAULT_SETTINGS.lang,
         provider: parsed.provider || DEFAULT_SETTINGS.provider,
-        models: Object.assign({}, DEFAULT_SETTINGS.models, parsed.models || {})
+        models: Object.assign({}, DEFAULT_SETTINGS.models, parsed.models || {}),
+        conversation: Object.assign({}, DEFAULT_SETTINGS.conversation, parsed.conversation || {})
       };
     } catch (e) {
       return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -75,7 +84,8 @@
       speechRate: typeof settings.speechRate === 'number' ? settings.speechRate : current.speechRate,
       lang: settings.lang || current.lang,
       provider: settings.provider || current.provider,
-      models: Object.assign({}, current.models, settings.models || {})
+      models: Object.assign({}, current.models, settings.models || {}),
+      conversation: Object.assign({}, current.conversation, settings.conversation || {})
     };
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(merged));

@@ -962,6 +962,14 @@
     const storageInfoEl = document.getElementById('webllm-storage-info');
     const btnRemoveModel = document.getElementById('btn-remove-webllm-model');
 
+    const toggleConvEnabled = document.getElementById('toggle-conv-enabled');
+    const selectConvPatience = document.getElementById('select-conv-patience');
+    const selectConvHandsFree = document.getElementById('select-conv-handsfree');
+    const selectConvCap = document.getElementById('select-conv-cap');
+    const toggleConvBargeIn = document.getElementById('toggle-conv-bargein');
+    const toggleConvKeepTranscript = document.getElementById('toggle-conv-keep-transcript');
+    const btnClearTranscripts = document.getElementById('btn-clear-conv-transcripts');
+
     let keyVisible = false;
 
     // Populate WebLLM options
@@ -1027,6 +1035,13 @@
       }
       if (selectLang) selectLang.value = s.lang;
       if (selectProvider) selectProvider.value = s.provider;
+      const conv = s.conversation || {};
+      if (toggleConvEnabled) toggleConvEnabled.checked = conv.enabled !== false;
+      if (selectConvPatience) selectConvPatience.value = conv.patience || 'normal';
+      if (selectConvHandsFree) selectConvHandsFree.value = String(conv.handsFree !== false);
+      if (selectConvCap) selectConvCap.value = String(conv.sessionCapItems || 10);
+      if (toggleConvBargeIn) toggleConvBargeIn.checked = Boolean(conv.bargeIn);
+      if (toggleConvKeepTranscript) toggleConvKeepTranscript.checked = Boolean(conv.keepTranscriptForParent);
       syncProviderPanels();
     }
 
@@ -1104,6 +1119,15 @@
       });
     }
 
+    if (btnClearTranscripts) {
+      btnClearTranscripts.addEventListener('click', () => {
+        try { localStorage.removeItem('cbse5_conversation_parent_transcripts'); } catch (e) {}
+        if (typeof showFeedback === 'function') {
+          showFeedback('🗑️ Saved conversation transcripts cleared from this device.');
+        }
+      });
+    }
+
     if (btnSave && window.LLMProviders) {
       btnSave.addEventListener('click', () => {
         const p = selectProvider ? selectProvider.value : 'off';
@@ -1132,7 +1156,15 @@
           speechRate: rate,
           lang: lang,
           provider: p,
-          models: currentModels
+          models: currentModels,
+          conversation: {
+            enabled: toggleConvEnabled ? toggleConvEnabled.checked : true,
+            patience: selectConvPatience ? selectConvPatience.value : 'normal',
+            handsFree: selectConvHandsFree ? (selectConvHandsFree.value === 'true') : true,
+            sessionCapItems: selectConvCap ? parseInt(selectConvCap.value, 10) || 10 : 10,
+            bargeIn: toggleConvBargeIn ? toggleConvBargeIn.checked : false,
+            keepTranscriptForParent: toggleConvKeepTranscript ? toggleConvKeepTranscript.checked : false
+          }
         });
 
         closeModal();

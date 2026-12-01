@@ -970,6 +970,41 @@
     };
   }
 
+  var PARENT_TRANSCRIPT_KEY = 'cbse5_conversation_parent_transcripts';
+
+  function saveTranscriptForParent(sessionData, optInEnabled) {
+    if (!optInEnabled || !sessionData || typeof localStorage === 'undefined') return false;
+    try {
+      var existing = getParentTranscripts();
+      existing.unshift({
+        topicId: sessionData.topicId || 'general',
+        savedAt: Date.now(),
+        score: sessionData.score || { correct: 0, incorrect: 0, skipped: 0 },
+        history: Array.isArray(sessionData.history) ? sessionData.history.slice(-40) : []
+      });
+      localStorage.setItem(PARENT_TRANSCRIPT_KEY, JSON.stringify(existing.slice(0, 10)));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getParentTranscripts() {
+    if (typeof localStorage === 'undefined') return [];
+    try {
+      var raw = localStorage.getItem(PARENT_TRANSCRIPT_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function clearParentTranscripts() {
+    if (typeof localStorage === 'undefined') return;
+    try { localStorage.removeItem(PARENT_TRANSCRIPT_KEY); } catch (e) {}
+  }
+
   var ConversationEngine = {
     STATES: STATES,
     STATE_TRANSITIONS: STATE_TRANSITIONS,
@@ -980,6 +1015,9 @@
     buildConversationMessages: buildConversationMessages,
     createStreamTurnParser: createStreamTurnParser,
     parseTurnText: parseTurnText,
+    saveTranscriptForParent: saveTranscriptForParent,
+    getParentTranscripts: getParentTranscripts,
+    clearParentTranscripts: clearParentTranscripts,
     createEngine: createEngine
   };
 
