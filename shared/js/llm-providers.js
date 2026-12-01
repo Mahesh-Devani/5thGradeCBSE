@@ -400,6 +400,18 @@
      Local WebLLM Engine (Zero-backend WebGPU)
      ---------------------------------------------------------- */
 
+  var CURRENT_SCRIPT_SRC = (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) ? document.currentScript.src : '';
+  var VENDOR_WEBLLM_REL = '../vendor/web-llm-0.2.89.mjs';
+
+  function getWebLLMBundleUrl() {
+    if (CURRENT_SCRIPT_SRC) {
+      try {
+        return new URL(VENDOR_WEBLLM_REL, CURRENT_SCRIPT_SRC).href;
+      } catch (e) {}
+    }
+    return './shared/vendor/web-llm-0.2.89.mjs';
+  }
+
   function isWebGPUSupported() {
     return typeof navigator !== 'undefined' && Boolean(navigator.gpu);
   }
@@ -413,12 +425,13 @@
       return webLlmEngine;
     }
 
-    // Lazy dynamic import of @mlc-ai/web-llm from ESM CDN (opt-in exception to zero-runtime-dep)
+    // Lazy dynamic import of pinned, vendored @mlc-ai/web-llm@0.2.89 (same-origin, offline PWA compatible)
     var webllm;
+    var bundleUrl = getWebLLMBundleUrl();
     try {
-      webllm = await import('https://esm.run/@mlc-ai/web-llm');
+      webllm = await import(bundleUrl);
     } catch (e) {
-      throw new Error('Could not load WebLLM from CDN: ' + e.message);
+      throw new Error('Could not load local WebLLM module (' + bundleUrl + '): ' + e.message);
     }
 
     if (!webllm || !webllm.CreateMLCEngine) {

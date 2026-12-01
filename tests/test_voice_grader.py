@@ -219,6 +219,120 @@ class TestVoiceGrader(unittest.TestCase):
         res = run_jsc_simulation([self.grader_file], test_script)
         self.assertIn("FUZZY_LONG_ANSWERS_OK", res.stdout, f"Fuzzy long answers failed:\n{res.stdout}\n{res.stderr}")
 
+    def test_word_order_preserved_in_multiword_answers(self):
+        """Phase 0.2: Multi-word grammar answers must preserve word order ('had eaten' != 'eaten had')."""
+        test_script = """
+        if (typeof VoiceGrader === 'undefined') throw new Error('VoiceGrader not defined');
+
+        // Reversed word order must NOT match
+        var r1 = VoiceGrader.gradeClosed({
+            transcript: 'eaten had',
+            accepted: ['had eaten'],
+            lang: 'en-IN'
+        });
+        if (r1.correct) throw new Error('Reversed word order accepted: eaten had for had eaten');
+
+        var r2 = VoiceGrader.gradeClosed({
+            transcript: 'the answer is eaten had',
+            accepted: ['had eaten'],
+            lang: 'en-IN'
+        });
+        if (r2.correct) throw new Error('Reversed phrase with filler accepted: eaten had for had eaten');
+
+        var r3 = VoiceGrader.gradeClosed({
+            transcript: 'go will',
+            accepted: ['will go'],
+            lang: 'en-IN'
+        });
+        if (r3.correct) throw new Error('Reversed word order accepted: go will for will go');
+
+        // Exact & filler-prefixed ordered multi-word should still succeed
+        var r4 = VoiceGrader.gradeClosed({
+            transcript: 'I think the answer is had eaten',
+            accepted: ['had eaten'],
+            lang: 'en-IN'
+        });
+        if (!r4.correct) throw new Error('Valid ordered multi-word failed: ' + JSON.stringify(r4));
+
+        // Partial word substring inside another word must NOT match
+        var r5 = VoiceGrader.gradeClosed({
+            transcript: 'cat nap',
+            accepted: ['at n'],
+            lang: 'en-IN'
+        });
+        if (r5.correct) throw new Error('Sub-word substring matched improperly');
+
+        print('WORD_ORDER_OK');
+        """
+        res = run_jsc_simulation([self.grader_file], test_script)
+        self.assertIn("WORD_ORDER_OK", res.stdout, f"Word order test failed:\n{res.stdout}\n{res.stderr}")
+
+    def test_homophone_and_grammar_mishearing_guards(self):
+        """Phase 0.3: Wrong grammar forms and STT homophones must NOT pass fuzzy threshold."""
+        test_script = """
+        if (typeof VoiceGrader === 'undefined') throw new Error('VoiceGrader not defined');
+
+        var pairs = [
+            ['where', 'were'],
+            ['were', 'where'],
+            ['there', 'their'],
+            ['their', 'there'],
+            ['and', 'an'],
+            ['an', 'and'],
+            ['had', 'has'],
+            ['has', 'had'],
+            ['was', 'were'],
+            ['were', 'was'],
+            ['then', 'than'],
+            ['than', 'then'],
+            ['two', 'too'],
+            ['walks', 'walk'],
+            ['played', 'plays']
+        ];
+
+        for (var i = 0; i < pairs.length; i++) {
+            var spoken = pairs[i][0];
+            var target = pairs[i][1];
+            var r = VoiceGrader.gradeClosed({
+                transcript: spoken,
+                accepted: [target],
+                lang: 'en-IN'
+            });
+            if (r.correct) {
+                throw new Error('Grammar mishearing false positive: spoken="' + spoken + '" accepted=["' + target + '"] reason=' + r.reason);
+            }
+            var rWrapped = VoiceGrader.gradeClosed({
+                transcript: 'the answer is ' + spoken,
+                accepted: [target],
+                lang: 'en-IN'
+            });
+            if (rWrapped.correct) {
+                throw new Error('Wrapped grammar false positive: spoken="' + spoken + '" accepted=["' + target + '"] reason=' + rWrapped.reason);
+            }
+        }
+
+        print('HOMOPHONE_GUARDS_OK');
+        """
+        res = run_jsc_simulation([self.grader_file], test_script)
+        self.assertIn("HOMOPHONE_GUARDS_OK", res.stdout, f"Homophone guards failed:\n{res.stdout}\n{res.stderr}")
+
+    def test_webllm_vendored_and_origin_note(self):
+        """Phase 0.1 & 0.4: WebLLM is vendored locally (no unpinned esm.run) and origin spend-cap note exists."""
+        vendor_path = PROJECT_ROOT / 'shared' / 'vendor' / 'web-llm-0.2.89.mjs'
+        if not vendor_path.exists():
+            self.fail(f'Vendored WebLLM missing at {vendor_path}')
+
+        llm_src = self.llm_file.read_text(encoding='utf-8')
+        self.assertNotIn('https://esm.run/@mlc-ai/web-llm', llm_src, 'Unpinned esm.run URL must be replaced with local vendor path')
+        self.assertIn('web-llm-0.2.89.mjs', llm_src, 'llm-providers.js must reference vendored web-llm-0.2.89.mjs')
+
+        sw_src = (PROJECT_ROOT / 'sw.js').read_text(encoding='utf-8')
+        self.assertIn('web-llm-0.2.89.mjs', sw_src, 'sw.js must include vendored web-llm-0.2.89.mjs')
+
+        idx_src = (PROJECT_ROOT / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('mahesh-devani.github.io', idx_src, 'Origin sharing note missing from index.html Voice & AI privacy card')
+        self.assertIn('spend-capped', idx_src.lower(), 'Spend-capped API key recommendation missing from privacy card')
+
     def test_api_keys_isolated_from_export_and_sync(self):
         """Verify API keys and AI credentials are strictly excluded from backup export & cloud sync."""
         test_script = """

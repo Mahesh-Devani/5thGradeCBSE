@@ -2,7 +2,7 @@
    5th Grade CBSE — Service Worker (Offline & Auto-Update Engine)
    ========================================================== */
 
-const CACHE_NAME = 'cbse5-app-v2.9.0';
+const CACHE_NAME = 'cbse5-app-v2.9.1';
 
 // Core App Shell assets to pre-cache immediately on install
 const PRECACHE_ASSETS = [
@@ -27,6 +27,7 @@ const PRECACHE_ASSETS = [
   './shared/js/grader.js',
   './shared/js/voice.js',
   './shared/js/llm-providers.js',
+  './shared/vendor/web-llm-0.2.89.mjs',
   './shared/js/profile.js',
   './shared/js/auth.js',
   './shared/js/curriculum.js',
@@ -169,8 +170,8 @@ self.addEventListener('fetch', (event) => {
     }
   } catch (e) {}
 
-  // 1. Navigation (HTML) & Scripts (JS): Network-First
-  const isCodeScript = request.url.endsWith('.js') || request.url.includes('.js?');
+  // 1. Navigation (HTML) & Scripts (JS / MJS): Network-First
+  const isCodeScript = request.url.endsWith('.js') || request.url.includes('.js?') || request.url.endsWith('.mjs') || request.url.includes('.mjs?');
   if (request.mode === 'navigate' || isCodeScript) {
     event.respondWith(
       fetch(request)

@@ -148,10 +148,21 @@ def check_zero_external_runtime_deps():
         if '"dependencies"' in content:
             violations.append("package.json contains runtime 'dependencies' (zero runtime deps allowed)")
 
+    # Check shared/js for unapproved CDN runtime imports (only same-origin shared/vendor/web-llm-*.mjs allowed)
+    ALLOWED_JS_EXTERNAL = (
+        'https://accounts.google.com/gsi/client',
+    )
+    for js_file in sorted((PROJECT_ROOT / 'shared' / 'js').glob('*.js')):
+        js_txt = js_file.read_text(encoding='utf-8', errors='ignore')
+        dyn_imports = re.findall(r'''import\s*\(\s*['"]([^'"]+)['"]\s*\)''', js_txt)
+        for imp in dyn_imports:
+            if imp.startswith(('http://', 'https://', '//')) and imp not in ALLOWED_JS_EXTERNAL:
+                violations.append(f"shared/js/{js_file.name}: Unapproved dynamic CDN import '{imp}'; vendor under shared/vendor/ instead")
+
     return InvariantResult(
         name="Zero External Runtime Dependencies (Static Pure Vanilla)",
         passed=len(violations) == 0,
-        details=violations if violations else [f"Verified {len(html_files)} HTML files (zero external runtime scripts, fonts whitelisted)"],
+        details=violations if violations else [f"Verified {len(html_files)} HTML files & shared/js (zero unapproved external runtime scripts; vendored WebLLM pinned same-origin)"],
         rule_id='INV-2'
     )
 

@@ -157,6 +157,41 @@
   }
 
   /**
+   * Check whether candidate tokens appear contiguously in exact order inside transcript tokens
+   */
+  function tokensContainSequence(haystackTokens, needleTokens) {
+    if (!needleTokens.length || needleTokens.length > haystackTokens.length) return false;
+    for (var i = 0; i <= haystackTokens.length - needleTokens.length; i++) {
+      var match = true;
+      for (var j = 0; j < needleTokens.length; j++) {
+        if (haystackTokens[i + j] !== needleTokens[j]) {
+          match = false;
+          break;
+        }
+      }
+      if (match) return true;
+    }
+    return false;
+  }
+
+  // Grammar forms and STT homophones that must never fuzzy-match one another
+  const GRAMMAR_CONFUSABLE_WORDS = new Set([
+    'a', 'an', 'and', 'the',
+    'in', 'on', 'at', 'to', 'too', 'two', 'of', 'off', 'for', 'from', 'by', 'with',
+    'is', 'am', 'are', 'was', 'were', 'where', 'be', 'been', 'being',
+    'has', 'have', 'had',
+    'do', 'does', 'did',
+    'will', 'would', 'shall', 'should', 'can', 'could', 'may', 'might',
+    'there', 'their', 'theyre', 'here', 'hear',
+    'then', 'than', 'that', 'this', 'these', 'those',
+    'its', 'it', 'his', 'her', 'hers', 'our', 'ours', 'your', 'yours',
+    'walk', 'walks', 'walked', 'play', 'plays', 'played',
+    'go', 'goes', 'went', 'gone', 'eat', 'eats', 'ate', 'eaten',
+    'see', 'sees', 'saw', 'seen', 'write', 'writes', 'wrote', 'written',
+    'no', 'not', 'know', 'now'
+  ]);
+
+  /**
    * Rule-based grader for closed Q&A answers.
    *
    * @param {Object} params
@@ -189,13 +224,12 @@
       }
     }
 
-    // 2. Token & Sub-Phrase Match
-    // Matches e.g. "Option B" when accepted includes "b", or "an university" when accepted is "a university"
+    // 2. Token & Ordered Sub-Phrase Match
+    // Matches e.g. "Option B" when accepted includes "b", or "the answer is had eaten" when accepted is "had eaten"
     for (const cand of accepted) {
       const normCand = normalize(cand, lang);
       const candTokens = normCand.split(/\s+/).filter(Boolean);
 
-      // Single token match (e.g. accepted = "b", transcript = "option b")
       if (candTokens.length === 1) {
         const targetToken = candTokens[0];
         // If target is single letter A, B, C, D: look for "option X", "choice X", or exact token
@@ -213,7 +247,7 @@
               reason: 'Option token match'
             };
           }
-        } else if (normCand.length > 3 && transcriptTokens.includes(targetToken)) {
+        } else if (normCand.length > 3 && !GRAMMAR_CONFUSABLE_WORDS.has(targetToken) && transcriptTokens.includes(targetToken)) {
           return {
             correct: true,
             score: 1.0,
@@ -221,38 +255,59 @@
             reason: 'Keyword token match'
           };
         }
-      } else {
-        // Multi-word phrase contained in transcript
-        if (normTranscript.includes(normCand)) {
+      } else if (candTokens.length > 1) {
+        // Multi-word phrase must preserve word boundaries AND exact word order
+        if (tokensContainSequence(transcriptTokens, candTokens)) {
           return {
             correct: true,
             score: 1.0,
             matched: cand,
-            reason: 'Sub-phrase match'
+            reason: 'Ordered sub-phrase match'
           };
         }
       }
     }
 
     // 3. Fuzzy Match with length-scaled Levenshtein threshold
-    // STRICT RULE: For short answers (length <= 3, e.g. "a", "an", "the", "in", "on", "at"),
-    // fuzzy threshold is strictly 0. Never mark "a" correct for "an" or vice versa!
+    // STRICT RULES:
+    // - Short answers (length <= 5, e.g. "a", "an", "the", "were", "where", "there", "their", "walks")
+    //   and known grammar confusable forms have ZERO fuzzy tolerance.
     let bestMatch = null;
     let lowestDistance = Infinity;
 
+    const transcriptWords = normTranscript.split(/\s+/).filter(Boolean);
+    const hasConfusable = transcriptWords.some(w => GRAMMAR_CONFUSABLE_WORDS.has(w));
+
     for (const cand of accepted) {
       const normCand = normalize(cand, lang);
+      const candWords = normCand.split(/\s+/).filter(Boolean);
 
-      // Short answers require strict exact equality (already evaluated above)
-      if (normCand.length <= 3) {
+      // Strict check for short words or grammar confusable words
+      if (normCand.length <= 5) {
         continue;
+      }
+      if (candWords.length === 1 && GRAMMAR_CONFUSABLE_WORDS.has(candWords[0])) {
+        continue;
+      }
+      // If both sides are single short/confusable words, never fuzzy-match grammar inflections
+      if (candWords.length === 1 && transcriptWords.length === 1 && hasConfusable) {
+        continue;
+      }
+      // Do not allow multi-word answers to match scrambled token orders via fuzziness
+      if (candWords.length > 1 && transcriptWords.length === candWords.length) {
+        // Check token-level mismatch: if words are just reordered, reject
+        const sortedCand = candWords.slice().sort().join(' ');
+        const sortedTrans = transcriptWords.slice().sort().join(' ');
+        if (sortedCand === sortedTrans && normTranscript !== normCand) {
+          continue;
+        }
       }
 
       // Max allowed edit distance based on target length
       let maxAllowed = 0;
-      if (normCand.length >= 8) {
+      if (normCand.length >= 10) {
         maxAllowed = Math.min(3, Math.floor(normCand.length * 0.2));
-      } else if (normCand.length >= 4) {
+      } else if (normCand.length >= 6) {
         maxAllowed = 1;
       }
 
