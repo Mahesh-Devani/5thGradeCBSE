@@ -169,7 +169,11 @@ class TestConversationEngine(unittest.TestCase):
             ['thoda ruko', 'pause'],
             ['resume please', 'resume'],
             ['speak slower please', 'slower'],
-            ['dheere bolo', 'slower']
+            ['dheere bolo', 'slower'],
+            ['give me options', 'options'],
+            ['what are the options', 'options'],
+            ['read choices', 'options'],
+            ['options batao', 'options']
         ];
 
         for (var i = 0; i < cases.length; i++) {
@@ -179,8 +183,8 @@ class TestConversationEngine(unittest.TestCase):
             }
         }
 
-        // Actual answers must return null
-        var nonIntents = ['an', 'a university', 'the dog barked loudly', 'had eaten', 'she plays cricket'];
+        // Actual answers (including "option b"!) must return null
+        var nonIntents = ['an', 'a university', 'the dog barked loudly', 'had eaten', 'she plays cricket', 'option b', 'choice c'];
         for (var j = 0; j < nonIntents.length; j++) {
             var res2 = ConversationEngine.matchIntent(nonIntents[j]);
             if (res2 !== null) {
@@ -582,6 +586,16 @@ class TestConversationEngine(unittest.TestCase):
             throw new Error('onConversationResult did not update answeredExercises!');
         }
 
+        // Check requiresOptions tagging & options payload
+        var wrongSentenceQ = items[6]; // "Which sentence is WRONG?"
+        if (!wrongSentenceQ.requiresOptions || !Array.isArray(wrongSentenceQ.options) || wrongSentenceQ.options.length !== 4) {
+            throw new Error('Choice question missing requiresOptions/options: ' + JSON.stringify(wrongSentenceQ));
+        }
+        var fillQ = items[2]; // "Please give me ___ orange..."
+        if (fillQ.requiresOptions !== false || !Array.isArray(fillQ.options) || fillQ.options.length !== 4) {
+            throw new Error('Fill question should have requiresOptions=false with 4 options: ' + JSON.stringify(fillQ));
+        }
+
         print('EG_HOOK_OK');
         """
         f_mock = tempfile.NamedTemporaryFile(suffix='_mock.js', mode='w', delete=False)
@@ -599,6 +613,139 @@ class TestConversationEngine(unittest.TestCase):
         Path(f_test.name).unlink(missing_ok=True)
 
         self.assertIn("EG_HOOK_OK", res.stdout, f"English Grammar hook failed:\n{res.stdout}\n{res.stderr}")
+
+    def test_options_speaking_requires_options_and_policy(self):
+        """Verify sentence-choice items speak options upfront, and on_demand vs off policy on fill items."""
+        test_script = """
+        if (typeof ConversationEngine === 'undefined') throw new Error('ConversationEngine not defined');
+
+        var spoken = [];
+        var sttQueue = [];
+        var fakeTts = {
+            speak: function(text) {
+                spoken.push(text);
+                return new Promise(function(resolve) { setTimeout(function() { resolve(true); }, 10); });
+            },
+            stopSpeaking: function() {}
+        };
+        var fakeStt = {
+            startListening: function() {
+                return new Promise(function(resolve) {
+                    setTimeout(function() {
+                        resolve(sttQueue.shift() || { transcript: '', isFinal: false });
+                    }, 10);
+                });
+            },
+            stopListening: function() {}
+        };
+        var fakeLlm = { streamTurn: function() { return Promise.resolve('VERDICT: incorrect\\nSAY: Try again.'); } };
+
+        var choiceItem = {
+            id: 'q_choice',
+            prompt: 'Which sentence is WRONG?',
+            spokenPrompt: 'Which sentence is WRONG?',
+            options: ['An elephant is huge.', 'I ate an egg.', 'He is an honest boy.', 'She has an umbrella and a university.'],
+            requiresOptions: true,
+            accepted: ['a', 'option a'],
+            expected: 'An elephant is huge.',
+            explanation: 'Explanation here.',
+            lang: 'en-IN',
+            type: 'closed'
+        };
+        var fillItem = {
+            id: 'q_fill',
+            prompt: 'She waited ___ hour.',
+            spokenPrompt: 'She waited blank hour.',
+            options: ['a', 'an', 'the', 'no article'],
+            requiresOptions: false,
+            accepted: ['an', 'b', 'option b'],
+            expected: 'an',
+            explanation: 'Silent h.',
+            lang: 'en-IN',
+            type: 'closed'
+        };
+
+        // 1. optionsPolicy = 'on_demand': choiceItem speaks options upfront; fillItem waits until asked!
+        spoken = [];
+        sttQueue = [
+            { transcript: 'option a', isFinal: true },          // answer choiceItem
+            { transcript: 'give me options', isFinal: true },   // ask options on fillItem
+            { transcript: 'an', isFinal: true }                 // answer fillItem
+        ];
+        var eng1 = ConversationEngine.createEngine({
+            items: [choiceItem, fillItem],
+            provider: 'openai',
+            optionsPolicy: 'on_demand',
+            tts: fakeTts,
+            stt: fakeStt,
+            llm: fakeLlm
+        });
+        eng1.start();
+        for (var i = 0; i < 20; i++) flushTimers(30);
+
+        var q1Speech = spoken.filter(function(s) { return s.indexOf('Which sentence is WRONG?') !== -1; })[0] || '';
+        if (q1Speech.indexOf('Option A:') === -1 || q1Speech.indexOf('An elephant is huge.') === -1) {
+            throw new Error('Choice question did NOT speak options upfront! Spoke: ' + q1Speech);
+        }
+        var q2Speech = spoken.filter(function(s) { return s.indexOf('She waited blank hour.') !== -1; })[0] || '';
+        if (q2Speech.indexOf('Option A:') !== -1) {
+            throw new Error('Fill question spoke options upfront when optionsPolicy=on_demand! Spoke: ' + q2Speech);
+        }
+        var onDemandSpeech = spoken.some(function(s) { return s.indexOf('Option A: a') !== -1 && s.indexOf('Option B: an') !== -1; });
+        if (!onDemandSpeech) {
+            throw new Error('Did not speak options when student asked "give me options"! Spoken: ' + JSON.stringify(spoken));
+        }
+
+        // 2. optionsPolicy = 'off': fillItem refuses on-demand options request
+        spoken = [];
+        sttQueue = [
+            { transcript: 'give me options', isFinal: true },
+            { transcript: 'an', isFinal: true }
+        ];
+        var eng2 = ConversationEngine.createEngine({
+            items: [fillItem],
+            provider: 'openai',
+            optionsPolicy: 'off',
+            tts: fakeTts,
+            stt: fakeStt,
+            llm: fakeLlm
+        });
+        eng2.start();
+        for (var j = 0; j < 20; j++) flushTimers(30);
+        var leakedOptions = spoken.some(function(s) { return s.indexOf('Option B: an') !== -1; });
+        if (leakedOptions) {
+            throw new Error('Options leaked when optionsPolicy=off!');
+        }
+
+        // 3. optionsPolicy = 'always': fillItem ALSO speaks options upfront
+        spoken = [];
+        sttQueue = [{ transcript: 'an', isFinal: true }];
+        var eng3 = ConversationEngine.createEngine({
+            items: [fillItem],
+            provider: 'openai',
+            optionsPolicy: 'always',
+            tts: fakeTts,
+            stt: fakeStt,
+            llm: fakeLlm
+        });
+        eng3.start();
+        for (var k = 0; k < 20; k++) flushTimers(30);
+        var fillAlwaysSpeech = spoken.filter(function(s) { return s.indexOf('She waited blank hour.') !== -1; })[0] || '';
+        if (fillAlwaysSpeech.indexOf('Option B: an') === -1) {
+            throw new Error('Fill question did not speak options when optionsPolicy=always! Spoke: ' + fillAlwaysSpeech);
+        }
+
+        // 4. Custom sessionCapItems setting persistence
+        LLMProviders.saveSettings({ conversation: { sessionCapItems: 17, optionsPolicy: 'off' } });
+        var loaded = LLMProviders.getSettings();
+        if (loaded.conversation.sessionCapItems !== 17 || loaded.conversation.optionsPolicy !== 'off') {
+            throw new Error('Custom sessionCapItems or optionsPolicy did not persist: ' + JSON.stringify(loaded.conversation));
+        }
+
+        print('OPTIONS_POLICY_AND_CUSTOM_CAP_OK');
+        """
+        res = run_jsc_simulation([self.grader_file, self.llm_file, self.conv_file], test_script)
+        self.assertIn("OPTIONS_POLICY_AND_CUSTOM_CAP_OK", res.stdout, f"Options policy test failed:\n{res.stdout}\n{res.stderr}")
 
 
 if __name__ == '__main__':

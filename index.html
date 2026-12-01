@@ -589,10 +589,26 @@
               <strong>📏 Session Question Cap</strong>
               <small>Maximum items before friendly break reminder</small>
             </div>
-            <select id="select-conv-cap" class="form-input form-select" style="max-width: 140px; padding: 4px 8px;">
-              <option value="8">8 Questions</option>
-              <option value="10" selected>10 Questions</option>
-              <option value="12">12 Questions</option>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <select id="select-conv-cap" class="form-input form-select" style="max-width: 140px; padding: 4px 8px;">
+                <option value="8">8 Questions</option>
+                <option value="10" selected>10 Questions</option>
+                <option value="12">12 Questions</option>
+                <option value="custom">Custom...</option>
+              </select>
+              <input type="number" id="input-conv-cap-custom" class="form-input" min="1" max="50" value="15" style="max-width: 72px; padding: 4px 8px; display: none;" aria-label="Custom question cap" />
+            </div>
+          </div>
+
+          <div class="voice-setting-row">
+            <div class="voice-setting-label">
+              <strong>📋 Reading Answer Options</strong>
+              <small>Sentence-choice questions always read choices; control other questions</small>
+            </div>
+            <select id="select-conv-options-policy" class="form-input form-select" style="max-width: 190px; padding: 4px 8px;">
+              <option value="on_demand" selected>Only If Asked ("options")</option>
+              <option value="off">Off (Think Without Options)</option>
+              <option value="always">Always Read Options</option>
             </select>
           </div>
 

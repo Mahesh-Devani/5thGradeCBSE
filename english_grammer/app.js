@@ -1126,6 +1126,13 @@ function onVoiceResult({ id, correct, transcript, feedback }) {
 /**
  * Per-Subject Conversation Hook Contract: getConversationItems(topicId)
  */
+function isChoiceRequiredQuestion(ex) {
+  if (!ex || !Array.isArray(ex.options) || ex.options.length === 0) return false;
+  const q = String(ex.question || '').replace(/<[^>]+>/g, '');
+  // Questions comparing candidate sentences or asking "which signal word / is NOT / is wrong / is hyperbole / put events in order"
+  return /which\s+(?:sentence|one\b|of\s+the\s+following|is\s+wrong|is\s+correct(?!\s*:)|is\s+not\b|has\s+the\s+best|uses\s+.+\s+correctly|signal\s+word|is\s+hyperbole|fits\b)|put\s+the\s+events\s+in\s+order/i.test(q);
+}
+
 function getConversationItems(topicId) {
   const tid = topicId || state.currentTopic || 'articles';
   const topic = TOPIC_DATA[tid];
@@ -1163,6 +1170,8 @@ function getConversationItems(topicId) {
       spokenPrompt: spokenPrompt,
       lang: 'en-IN',
       type: 'closed',
+      options: Array.isArray(ex.options) ? ex.options.slice() : [],
+      requiresOptions: isChoiceRequiredQuestion(ex),
       accepted: accepted,
       expected: correctOpt,
       explanation: ex.explanation,

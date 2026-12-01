@@ -114,6 +114,18 @@
         /\bslower\b/i, /\bslow down\b/i, /\btoo fast\b/i,
         /\bdheere bolo\b/i, /\baahista\b/i, /\bslow bolo\b/i
       ]
+    },
+    {
+      intent: 'options',
+      patterns: [
+        /^(?:read\s+|give\s+me\s+|show\s+me\s+|tell\s+me\s+|what\s+are\s+(?:the\s+)?)?options(?:\s+(?:please|do|batao|bataiye))?$/i,
+        /^(?:read\s+|give\s+me\s+|show\s+me\s+|tell\s+me\s+|what\s+are\s+(?:the\s+)?)?choices(?:\s+(?:please|do|batao|bataiye))?$/i,
+        /\bgive\s+me\s+(?:the\s+)?(?:options|choices)\b/i,
+        /\bread\s+(?:the\s+|out\s+the\s+)?(?:options|choices)\b/i,
+        /\bwhat\s+are\s+(?:the\s+)?(?:options|choices)\b/i,
+        /\boptions\s+(?:do|batao|bataiye)\b/i,
+        /\bvikalp\b/i
+      ]
     }
   ];
 
@@ -213,6 +225,12 @@
       'Hint: ' + (item.hint || item.explanation || ''),
       'Explanation / Rubric: ' + (item.rubric || item.explanation || '')
     ];
+
+    if (Array.isArray(item.options) && item.options.length > 0) {
+      var optsLetters = ['A', 'B', 'C', 'D'];
+      var optsLine = item.options.map(function(o, i) { return (optsLetters[i] || String(i + 1)) + ') ' + o; }).join(' | ');
+      itemBlock.push('Options: ' + optsLine);
+    }
 
     if (item.visual && item.visual.description) {
       itemBlock.push('Visual (' + (item.visual.id || 'picture') + '): ' + item.visual.description);
@@ -415,6 +433,7 @@
     var maxAttemptsPerPresentation = config.maxAttempts || 2;
     var maxUnclearPerAttempt = config.maxUnclear || 2;
     var bargeIn = Boolean(config.bargeIn);
+    var optionsPolicy = config.optionsPolicy || 'on_demand'; // 'on_demand' | 'off' | 'always'
 
     var queue = (Array.isArray(config.items) ? config.items.slice(0, maxItems) : []);
     var currentIndex = 0;
@@ -430,6 +449,7 @@
     var attempts = 0;
     var hintsUsed = 0;
     var unclearCount = 0;
+    var optionsRevealed = false;
     var requeuedIds = {};
     var completedResults = [];
     var score = { correct: 0, incorrect: 0, skipped: 0 };
@@ -542,6 +562,15 @@
       return String(item.spokenPrompt || item.prompt || '').replace(/_{2,}/g, 'blank').replace(/<[^>]+>/g, '');
     }
 
+    function formatSpokenOptions(options) {
+      if (!Array.isArray(options) || options.length === 0) return '';
+      var letters = ['A', 'B', 'C', 'D'];
+      var parts = options.map(function(opt, idx) {
+        return 'Option ' + (letters[idx] || String(idx + 1)) + ': ' + opt;
+      });
+      return 'Your options are: ' + parts.join('. ') + '.';
+    }
+
     async function askCurrentItem(myToken) {
       if (myToken !== runToken) return;
       if (currentIndex >= queue.length || (clock.now() - sessionStartMs) >= maxDurationMs) {
@@ -556,6 +585,7 @@
       attempts = 0;
       hintsUsed = 0;
       unclearCount = 0;
+      optionsRevealed = false;
 
       if (state !== STATES.ASKING) {
         transition(STATES.ASKING);
@@ -566,7 +596,13 @@
       // Rule 2: Question wording from data is spoken VERBATIM
       var verbatimText = getVerbatimQuestion(item);
       var leadIn = currentIndex === 0 ? 'Question 1: ' : ('Question ' + (currentIndex + 1) + ': ');
-      var ok = await speakGuarded(leadIn + verbatimText, item.lang, myToken);
+      var shouldReadOptions = Array.isArray(item.options) && item.options.length > 0 && (Boolean(item.requiresOptions) || optionsPolicy === 'always');
+      var spokenTurn = leadIn + verbatimText;
+      if (shouldReadOptions) {
+        optionsRevealed = true;
+        spokenTurn += ' ' + formatSpokenOptions(item.options);
+      }
+      var ok = await speakGuarded(spokenTurn, item.lang, myToken);
       if (!ok) return;
 
       await listenAndEvaluateLoop(item, myToken);
@@ -688,7 +724,22 @@
 
     async function handleIntent(intent, item, myToken) {
       if (intent === 'repeat') {
-        await speakGuarded(getVerbatimQuestion(item), item.lang, myToken);
+        var repeatText = getVerbatimQuestion(item);
+        if (optionsRevealed && Array.isArray(item.options) && item.options.length > 0) {
+          repeatText += ' ' + formatSpokenOptions(item.options);
+        }
+        await speakGuarded(repeatText, item.lang, myToken);
+        return 'continue';
+      }
+      if (intent === 'options') {
+        if (!Array.isArray(item.options) || item.options.length === 0) {
+          await speakGuarded('There are no multiple-choice options for this question. Give it your best try!', item.lang, myToken);
+        } else if (optionsPolicy === 'off' && !item.requiresOptions) {
+          await speakGuarded('Options are turned off in Voice & AI settings so you can practice thinking first! Say hint if you need a clue.', item.lang, myToken);
+        } else {
+          optionsRevealed = true;
+          await speakGuarded(formatSpokenOptions(item.options), item.lang, myToken);
+        }
         return 'continue';
       }
       if (intent === 'hint') {
@@ -945,6 +996,7 @@
 
     function triggerRepeat() { return submitText('repeat'); }
     function triggerHint() { return submitText('hint'); }
+    function triggerOptions() { return submitText('give me options'); }
     function triggerSkip() { return submitText('skip'); }
 
     return {
@@ -961,6 +1013,7 @@
       skipSpeaking: skipSpeaking,
       triggerRepeat: triggerRepeat,
       triggerHint: triggerHint,
+      triggerOptions: triggerOptions,
       triggerSkip: triggerSkip,
       transition: transition,
       getState: function() { return state; },

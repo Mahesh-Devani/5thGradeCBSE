@@ -966,9 +966,16 @@
     const selectConvPatience = document.getElementById('select-conv-patience');
     const selectConvHandsFree = document.getElementById('select-conv-handsfree');
     const selectConvCap = document.getElementById('select-conv-cap');
+    const inputConvCapCustom = document.getElementById('input-conv-cap-custom');
+    const selectConvOptionsPolicy = document.getElementById('select-conv-options-policy');
     const toggleConvBargeIn = document.getElementById('toggle-conv-bargein');
     const toggleConvKeepTranscript = document.getElementById('toggle-conv-keep-transcript');
     const btnClearTranscripts = document.getElementById('btn-clear-conv-transcripts');
+
+    function syncCapCustomInput() {
+      if (!selectConvCap || !inputConvCapCustom) return;
+      inputConvCapCustom.style.display = selectConvCap.value === 'custom' ? 'inline-block' : 'none';
+    }
 
     let keyVisible = false;
 
@@ -1039,7 +1046,17 @@
       if (toggleConvEnabled) toggleConvEnabled.checked = conv.enabled !== false;
       if (selectConvPatience) selectConvPatience.value = conv.patience || 'normal';
       if (selectConvHandsFree) selectConvHandsFree.value = String(conv.handsFree !== false);
-      if (selectConvCap) selectConvCap.value = String(conv.sessionCapItems || 10);
+      const savedCap = conv.sessionCapItems || 10;
+      if (selectConvCap) {
+        if (savedCap === 8 || savedCap === 10 || savedCap === 12) {
+          selectConvCap.value = String(savedCap);
+        } else {
+          selectConvCap.value = 'custom';
+          if (inputConvCapCustom) inputConvCapCustom.value = String(savedCap);
+        }
+        syncCapCustomInput();
+      }
+      if (selectConvOptionsPolicy) selectConvOptionsPolicy.value = conv.optionsPolicy || 'on_demand';
       if (toggleConvBargeIn) toggleConvBargeIn.checked = Boolean(conv.bargeIn);
       if (toggleConvKeepTranscript) toggleConvKeepTranscript.checked = Boolean(conv.keepTranscriptForParent);
       syncProviderPanels();
@@ -1074,6 +1091,10 @@
 
     if (selectProvider) {
       selectProvider.addEventListener('change', syncProviderPanels);
+    }
+
+    if (selectConvCap) {
+      selectConvCap.addEventListener('change', syncCapCustomInput);
     }
 
     if (btnToggleKey && inputApiKey) {
@@ -1151,6 +1172,16 @@
           }
         }
 
+        let resolvedCap = 10;
+        if (selectConvCap) {
+          if (selectConvCap.value === 'custom' && inputConvCapCustom) {
+            const rawNum = parseInt(inputConvCapCustom.value, 10);
+            resolvedCap = (!isNaN(rawNum) && rawNum >= 1) ? Math.min(50, rawNum) : 10;
+          } else {
+            resolvedCap = parseInt(selectConvCap.value, 10) || 10;
+          }
+        }
+
         LLMProviders.saveSettings({
           voiceEnabled: enabled,
           speechRate: rate,
@@ -1161,7 +1192,8 @@
             enabled: toggleConvEnabled ? toggleConvEnabled.checked : true,
             patience: selectConvPatience ? selectConvPatience.value : 'normal',
             handsFree: selectConvHandsFree ? (selectConvHandsFree.value === 'true') : true,
-            sessionCapItems: selectConvCap ? parseInt(selectConvCap.value, 10) || 10 : 10,
+            sessionCapItems: resolvedCap,
+            optionsPolicy: selectConvOptionsPolicy ? selectConvOptionsPolicy.value : 'on_demand',
             bargeIn: toggleConvBargeIn ? toggleConvBargeIn.checked : false,
             keepTranscriptForParent: toggleConvKeepTranscript ? toggleConvKeepTranscript.checked : false
           }

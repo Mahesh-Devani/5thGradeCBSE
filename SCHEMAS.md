@@ -444,12 +444,13 @@ interface CBSEVoiceSettings {
 
   /** Live Voice Conversation Tutor Settings */
   conversation?: {
-    enabled: boolean;                 // Default: true
-    patience: 'normal' | 'extra';     // Default: 'normal' (2s/8s vs 3.2s/12s)
-    bargeIn: boolean;                 // Default: false
-    sessionCapItems: number;          // Default: 10 (8, 10, or 12)
-    handsFree: boolean;               // Default: true
-    keepTranscriptForParent: boolean; // Default: false
+    enabled: boolean;                           // Default: true
+    patience: 'normal' | 'extra';               // Default: 'normal' (2s/8s vs 3.2s/12s)
+    bargeIn: boolean;                           // Default: false
+    sessionCapItems: number;                    // Default: 10 (8, 10, 12, or custom 1–50)
+    handsFree: boolean;                         // Default: true
+    optionsPolicy: 'on_demand' | 'off' | 'always'; // Default: 'on_demand' (always spoken when item.requiresOptions)
+    keepTranscriptForParent: boolean;           // Default: false
   };
 }
 ```

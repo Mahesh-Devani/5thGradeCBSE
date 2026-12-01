@@ -80,6 +80,7 @@
           '<button type="button" class="conv-action-chip" id="conv-btn-mute">🔊 Mic On</button>' +
           '<button type="button" class="conv-action-chip" id="conv-btn-repeat">🔁 Repeat</button>' +
           '<button type="button" class="conv-mic-btn" id="conv-btn-mic" aria-label="Conversation Microphone">🎤</button>' +
+          '<button type="button" class="conv-action-chip" id="conv-btn-options" style="display:none;">📋 Options</button>' +
           '<button type="button" class="conv-action-chip" id="conv-btn-hint">💡 Hint</button>' +
           '<button type="button" class="conv-action-chip" id="conv-btn-skip">⏭️ Skip</button>' +
         '</div>' +
@@ -109,6 +110,7 @@
     var btnMute = document.getElementById('conv-btn-mute');
     var btnMic = document.getElementById('conv-btn-mic');
     var btnRepeat = document.getElementById('conv-btn-repeat');
+    var btnOptions = document.getElementById('conv-btn-options');
     var btnHint = document.getElementById('conv-btn-hint');
     var btnSkip = document.getElementById('conv-btn-skip');
     var textForm = document.getElementById('conv-text-form');
@@ -164,12 +166,16 @@
 
     function renderDots(activeIdx) {
       var html = '';
-      for (var i = 0; i < dotStatuses.length; i++) {
-        var cls = 'conv-dot';
-        if (i === activeIdx) cls += ' current';
-        else if (dotStatuses[i] === 'correct') cls += ' correct';
-        else if (dotStatuses[i] === 'incorrect') cls += ' incorrect';
-        html += '<span class="' + cls + '"></span>';
+      if (dotStatuses.length <= 14) {
+        for (var i = 0; i < dotStatuses.length; i++) {
+          var cls = 'conv-dot';
+          if (i === activeIdx) cls += ' current';
+          else if (dotStatuses[i] === 'correct') cls += ' correct';
+          else if (dotStatuses[i] === 'incorrect') cls += ' incorrect';
+          html += '<span class="' + cls + '"></span>';
+        }
+      } else {
+        html = '<span style="font-size:0.78rem; color:#93c5fd; font-weight:600;">Question ' + (Math.min(activeIdx + 1, dotStatuses.length)) + ' / ' + dotStatuses.length + '</span>';
       }
       dotsEl.innerHTML = html;
     }
@@ -299,11 +305,13 @@
     };
 
     var currentItemIdx = 0;
+    var optionsPolicy = convCfg.optionsPolicy || 'on_demand';
     var engine = root.ConversationEngine.createEngine({
       items: items,
       provider: provider,
       maxItems: cappedCount,
       bargeIn: Boolean(convCfg.bargeIn),
+      optionsPolicy: optionsPolicy,
       speechRate: settings.speechRate || 1.0,
       tts: audioTtsAdapter,
       stt: audioSttAdapter,
@@ -343,6 +351,10 @@
         } else if (ev.type === 'item') {
           currentItemIdx = ev.index;
           renderDots(ev.index);
+          if (btnOptions) {
+            var showOptBtn = ev.item && Array.isArray(ev.item.options) && ev.item.options.length > 0 && (optionsPolicy !== 'off' || ev.item.requiresOptions);
+            btnOptions.style.display = showOptBtn ? 'inline-flex' : 'none';
+          }
           if (ev.item && ev.item.visual && root.VisualAdapter) {
             visualStage.innerHTML = root.VisualAdapter.renderVisualCardHtml(ev.item.visual);
             visualStage.style.display = 'block';
@@ -407,6 +419,7 @@
     });
 
     btnRepeat.addEventListener('click', function() { engine.triggerRepeat(); });
+    if (btnOptions) btnOptions.addEventListener('click', function() { engine.triggerOptions(); });
     btnHint.addEventListener('click', function() { engine.triggerHint(); });
     btnSkip.addEventListener('click', function() { engine.triggerSkip(); });
 

@@ -40,6 +40,7 @@
       bargeIn: false,
       sessionCapItems: 10,
       handsFree: true,
+      optionsPolicy: 'on_demand',
       keepTranscriptForParent: false
     }
   };
