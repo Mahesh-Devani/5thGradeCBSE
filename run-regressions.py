@@ -36,8 +36,8 @@ RESET = '\033[0m'
 
 # Mapping from source file patterns to test modules
 FILE_TO_TESTS_MAP = {
-    'check-invariants.py': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio'],
-    'tests/': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio'],
+    'check-invariants.py': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio', 'tests.test_visual_adapter'],
+    'tests/': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio', 'tests.test_visual_adapter'],
     'styles.css': ['tests.test_invariants'],
     'maths/': ['tests.test_invariants', 'tests.test_milestones'],
     'science/': ['tests.test_invariants', 'tests.test_milestones'],
@@ -46,7 +46,7 @@ FILE_TO_TESTS_MAP = {
     'hindi_vyakaran/': ['tests.test_invariants'],
     'general_knowledge/': ['tests.test_invariants'],
     'social_sicence_maps/': ['tests.test_invariants'],
-    'shared/': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio'],
+    'shared/': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio', 'tests.test_visual_adapter'],
     'index.html': ['tests.test_invariants', 'tests.test_voice_grader'],
     'hub.js': ['tests.test_invariants', 'tests.test_voice_grader'],
 }
@@ -57,6 +57,7 @@ ALL_TEST_MODULES = [
     'tests.test_voice_grader',
     'tests.test_conversation',
     'tests.test_conversation_audio',
+    'tests.test_visual_adapter',
 ]
 
 

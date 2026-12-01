@@ -29,6 +29,7 @@ const PRECACHE_ASSETS = [
   './shared/js/llm-providers.js',
   './shared/js/conversation.js',
   './shared/js/conversation-audio.js',
+  './shared/js/visual-adapter.js',
   './shared/vendor/web-llm-0.2.89.mjs',
   './shared/js/profile.js',
   './shared/js/auth.js',
