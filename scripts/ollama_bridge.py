@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+"""
+5th Grade CBSE — Local & Wi-Fi LAN Ollama Bridge
+================================================
+Zero external dependencies (Python 3 standard library only).
+
+Runs on a powerful host machine (such as a Mac Studio M-series) so any browser
+on localhost or your local Wi-Fi network (iPad, phone, laptop) can connect
+instantly to local Ollama models without waiting for WebLLM browser downloads.
+
+Features:
+  1. Ensures `ollama serve` is running (auto-starts on localhost if installed).
+  2. Optionally verifies/pulls a target model (e.g., --model llama3.2:3b --pull).
+  3. Starts a streaming CORS + Private-Network-Access proxy (default port 11435)
+     forwarding /api/* and /v1/* to Ollama with real-time chunked streaming.
+  4. Serves the 5thGradeCBSE static web app over LAN Wi-Fi (default port 8089)
+     so tablets/phones avoid HTTPS Mixed-Content blocks when calling LAN HTTP.
+  5. Optional --auth-token (Bearer) and --https (self-signed cert) for future
+     remote / reverse-proxy setups.
+
+Usage:
+  python3 scripts/ollama_bridge.py
+  python3 scripts/ollama_bridge.py --model qwen2.5:3b --pull
+  python3 scripts/ollama_bridge.py --https --auth-token my-family-secret
+"""
+
+import argparse
+import functools
+import json
+import os
+import shutil
+import socket
+import ssl
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+def get_lan_ip():
+    """Detect local Wi-Fi/Ethernet IP address cleanly without external calls."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(('8.8.8.8', 80))
+        return s.getsockname()[0]
+    except Exception:
+        return '127.0.0.1'
+    finally:
+        s.close()
+
+
+def check_ollama_tags(ollama_url, timeout=3):
+    """Query Ollama /api/tags and return list of model names, or None if unreachable."""
+    req = urllib.request.Request(ollama_url.rstrip('/') + '/api/tags')
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+            return [m.get('name') for m in data.get('models', []) if m.get('name')]
+    except Exception:
+        return None
+
+
+def ensure_ollama_ready(ollama_url, model=None, auto_pull=False):
+    """Ensure local Ollama daemon is running and optionally verify/pull model."""
+    models = check_ollama_tags(ollama_url)
+    if models is None:
+        is_local = '127.0.0.1' in ollama_url or 'localhost' in ollama_url
+        ollama_bin = shutil.which('ollama')
+        if is_local and ollama_bin:
+            print(f'[Ollama] Not running yet. Starting `{ollama_bin} serve`...')
+            env = os.environ.copy()
+            env.setdefault('OLLAMA_HOST', '0.0.0.0:11434')
+            env.setdefault('OLLAMA_ORIGINS', '*')
+            subprocess.Popen(
+                [ollama_bin, 'serve'],
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            for _ in range(20):
+                time.sleep(0.5)
+                models = check_ollama_tags(ollama_url)
+                if models is not None:
+                    break
+        if models is None:
+            print(
+                f'[Warning] Could not reach Ollama at {ollama_url}.\n'
+                '          Install Ollama from https://ollama.com and run: ollama serve'
+            )
+            return []
+
+    if model and model not in models:
+        # Check prefix match (e.g. "llama3.2:latest" vs "llama3.2")
+        has_prefix = any(m == model or m.startswith(model + ':') for m in models)
+        if not has_prefix:
+            if auto_pull and shutil.which('ollama'):
+                print(f'[Ollama] Pulling model `{model}` (this runs once)...')
+                subprocess.run(['ollama', 'pull', model], check=False)
+                models = check_ollama_tags(ollama_url) or models
+            else:
+                print(f'[Note] Model `{model}` not yet pulled. Run: ollama pull {model}')
+    return models or []
+
+
+def create_bridge_server(
+    bind_host='0.0.0.0',
+    port=11435,
+    ollama_url='http://127.0.0.1:11434',
+    auth_token=None,
+    serve_static_dir=None,
+):
+    """Create a multi-threaded HTTP bridge server with CORS, PNA, streaming proxy & optional static files."""
+    upstream_base = ollama_url.rstrip('/')
+    static_root = str(serve_static_dir) if serve_static_dir else None
+
+    class OllamaBridgeHandler(SimpleHTTPRequestHandler):
+        protocol_version = 'HTTP/1.1'
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=static_root, **kwargs)
+
+        def log_message(self, format, *args):
+            # Keep terminal output quiet on normal asset hits, log API errors
+            if args and str(args[0]).startswith(('POST /api', 'GET /api')):
+                print(f'[Ollama Proxy] {args[0]} -> {args[1]}')
+
+        def _write_cors_headers(self):
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With')
+            self.send_header('Access-Control-Allow-Private-Network', 'true')
+            self.send_header('Cache-Control', 'no-store')
+
+        def _check_auth(self):
+            if not auth_token:
+                return True
+            hdr = self.headers.get('Authorization', '')
+            if hdr == f'Bearer {auth_token}':
+                return True
+            msg = json.dumps({'error': 'Unauthorized: Invalid or missing Bearer token.'}).encode('utf-8')
+            self.send_response(401)
+            self._write_cors_headers()
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(msg)))
+            self.end_headers()
+            self.wfile.write(msg)
+            return False
+
+        def _is_ollama_path(self):
+            return self.path.startswith('/api/') or self.path.startswith('/v1/')
+
+        def _proxy_request(self, method):
+            if not self._check_auth():
+                return
+
+            target_url = upstream_base + self.path
+            req_body = None
+            if method == 'POST':
+                length = int(self.headers.get('Content-Length', 0))
+                req_body = self.rfile.read(length) if length > 0 else b''
+
+            headers = {}
+            ctype = self.headers.get('Content-Type')
+            if ctype:
+                headers['Content-Type'] = ctype
+
+            req = urllib.request.Request(target_url, data=req_body, headers=headers, method=method)
+            try:
+                resp = urllib.request.urlopen(req, timeout=120)
+                status = resp.status
+                resp_ctype = resp.headers.get('Content-Type', 'application/json')
+                upstream_len = resp.headers.get('Content-Length')
+
+                self.send_response(status)
+                self._write_cors_headers()
+                self.send_header('Content-Type', resp_ctype)
+
+                if upstream_len is not None:
+                    data = resp.read()
+                    self.send_header('Content-Length', str(len(data)))
+                    self.end_headers()
+                    self.wfile.write(data)
+                    self.wfile.flush()
+                else:
+                    # Stream line-by-line / chunk-by-chunk cleanly using HTTP/1.1 chunked encoding
+                    self.send_header('Transfer-Encoding', 'chunked')
+                    self.end_headers()
+                    while True:
+                        chunk = resp.read(256)
+                        if not chunk:
+                            break
+                        self.wfile.write(f'{len(chunk):X}\r\n'.encode('ascii'))
+                        self.wfile.write(chunk)
+                        self.wfile.write(b'\r\n')
+                        self.wfile.flush()
+                    self.wfile.write(b'0\r\n\r\n')
+                    self.wfile.flush()
+                resp.close()
+            except urllib.error.HTTPError as e:
+                err_bytes = e.read() or json.dumps({'error': str(e)}).encode('utf-8')
+                self.send_response(e.code)
+                self._write_cors_headers()
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(err_bytes)))
+                self.end_headers()
+                self.wfile.write(err_bytes)
+            except Exception as e:
+                err_bytes = json.dumps({'error': f'Ollama upstream error: {e}'}).encode('utf-8')
+                self.send_response(502)
+                self._write_cors_headers()
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(err_bytes)))
+                self.end_headers()
+                self.wfile.write(err_bytes)
+
+        def do_OPTIONS(self):
+            self.send_response(204)
+            self._write_cors_headers()
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+
+        def do_GET(self):
+            if self._is_ollama_path():
+                self._proxy_request('GET')
+            elif static_root:
+                super().do_GET()
+            else:
+                self.send_response(404)
+                self._write_cors_headers()
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+
+        def do_POST(self):
+            if self._is_ollama_path():
+                self._proxy_request('POST')
+            else:
+                self.send_response(405)
+                self._write_cors_headers()
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+
+    return ThreadingHTTPServer((bind_host, port), OllamaBridgeHandler)
+
+
+def ensure_self_signed_cert(cert_path, key_path, lan_ip):
+    """Generate a local self-signed TLS certificate if openssl is available."""
+    if Path(cert_path).exists() and Path(key_path).exists():
+        return True
+    openssl_bin = shutil.which('openssl')
+    if not openssl_bin:
+        print('[Warning] openssl not found; cannot generate self-signed TLS cert.')
+        return False
+    cmd = [
+        openssl_bin, 'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
+        '-keyout', str(key_path), '-out', str(cert_path), '-days', '365',
+        '-subj', f'/CN={lan_ip}',
+        '-addext', f'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:{lan_ip}',
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    return res.returncode == 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description='5thGradeCBSE Local & LAN Wi-Fi Ollama Bridge')
+    parser.add_argument('--ollama-url', default='http://127.0.0.1:11434', help='Upstream Ollama URL (default: http://127.0.0.1:11434)')
+    parser.add_argument('--port', type=int, default=11435, help='CORS Proxy listen port (default: 11435)')
+    parser.add_argument('--app-port', type=int, default=8089, help='Static app HTTP port over LAN Wi-Fi (default: 8089)')
+    parser.add_argument('--no-app', action='store_true', help='Do not serve static 5thGradeCBSE files')
+    parser.add_argument('--model', default='llama3.2:3b', help='Preferred model to verify/report (default: llama3.2:3b)')
+    parser.add_argument('--pull', action='store_true', help='Automatically pull --model if missing')
+    parser.add_argument('--auth-token', default=None, help='Optional Bearer token required to access proxy endpoints')
+    parser.add_argument('--https', action='store_true', help='Serve Ollama bridge over HTTPS (self-signed cert)')
+    args = parser.parse_args()
+
+    lan_ip = get_lan_ip()
+    installed_models = ensure_ollama_ready(args.ollama_url, model=args.model, auto_pull=args.pull)
+
+    bridge = create_bridge_server(
+        bind_host='0.0.0.0',
+        port=args.port,
+        ollama_url=args.ollama_url,
+        auth_token=args.auth_token,
+        serve_static_dir=None,
+    )
+
+    proto = 'http'
+    if args.https:
+        cert_path = Path.home() / '.cbse5_bridge_cert.pem'
+        key_path = Path.home() / '.cbse5_bridge_key.pem'
+        if ensure_self_signed_cert(cert_path, key_path, lan_ip):
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            ctx.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
+            bridge.socket = ctx.wrap_socket(bridge.socket, server_side=True)
+            proto = 'https'
+
+    app_server = None
+    if not args.no_app:
+        handler_cls = functools.partial(SimpleHTTPRequestHandler, directory=str(PROJECT_ROOT))
+        try:
+            app_server = ThreadingHTTPServer(('0.0.0.0', args.app_port), handler_cls)
+            threading.Thread(target=app_server.serve_forever, daemon=True).start()
+        except OSError as e:
+            print(f'[Note] Could not bind static app port {args.app_port}: {e}')
+
+    print('\n' + '=' * 66)
+    print('  5thGradeCBSE — Local & Wi-Fi LAN Ollama Bridge Ready!')
+    print('=' * 66)
+    print(f'  Ollama Bridge (Proxy) : {proto}://{lan_ip}:{args.port}')
+    print(f'  Localhost Bridge      : {proto}://localhost:{args.port}')
+    if app_server:
+        print(f'  Web App (Wi-Fi LAN)   : http://{lan_ip}:{args.app_port}/')
+        print(f'  Web App (This Mac)    : http://localhost:{args.app_port}/')
+    print(f'  Installed Models      : {", ".join(installed_models) if installed_models else "(none found yet)"}')
+    if args.auth_token:
+        print('  Bearer Auth           : ENABLED (enter token in Voice & AI settings)')
+    if proto == 'https':
+        print(f'  TLS Note              : Accept self-signed cert once at {proto}://{lan_ip}:{args.port}/api/tags')
+    print('-' * 66)
+    print('  In Voice & AI Settings -> Provider = Ollama -> Server URL:')
+    print(f'    Enter: {proto}://{lan_ip}:{args.port}')
+    print('  Press Ctrl+C to stop.\n')
+
+    try:
+        bridge.serve_forever()
+    except KeyboardInterrupt:
+        print('\nShutting down Ollama bridge...')
+        bridge.shutdown()
+        bridge.server_close()
+        if app_server:
+            app_server.shutdown()
+            app_server.server_close()
+
+
+if __name__ == '__main__':
+    main()

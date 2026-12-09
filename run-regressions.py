@@ -36,8 +36,9 @@ RESET = '\033[0m'
 
 # Mapping from source file patterns to test modules
 FILE_TO_TESTS_MAP = {
-    'check-invariants.py': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio', 'tests.test_visual_adapter'],
-    'tests/': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio', 'tests.test_visual_adapter'],
+    'check-invariants.py': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio', 'tests.test_visual_adapter', 'tests.test_ollama_bridge'],
+    'tests/': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio', 'tests.test_visual_adapter', 'tests.test_ollama_bridge'],
+    'scripts/': ['tests.test_invariants', 'tests.test_ollama_bridge'],
     'styles.css': ['tests.test_invariants'],
     'maths/': ['tests.test_invariants', 'tests.test_milestones'],
     'science/': ['tests.test_invariants', 'tests.test_milestones'],
@@ -58,6 +59,7 @@ ALL_TEST_MODULES = [
     'tests.test_conversation',
     'tests.test_conversation_audio',
     'tests.test_visual_adapter',
+    'tests.test_ollama_bridge',
 ]
 
 

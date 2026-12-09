@@ -494,11 +494,59 @@
             <label for="select-ai-provider" style="font-size: 0.8rem;">Select Grading Provider</label>
             <select id="select-ai-provider" class="form-input form-select">
               <option value="off">Off (Rule-Based Only — Recommended for Kids) 🛡️</option>
-              <option value="local">Local WebLLM (In-Browser WebGPU, Zero Cloud Data) 💻</option>
+              <option value="ollama">Local / Wi-Fi Ollama Server (Mac Studio / PC, Zero Download) 🦙</option>
+              <option value="local">Local WebLLM (In-Browser WebGPU, Downloads Model) 💻</option>
               <option value="anthropic">Anthropic Claude (Direct Browser Call — Claude 3.5 Haiku) ⚡</option>
               <option value="openai">OpenAI (Direct Browser Call — GPT-4o-mini) 🤖</option>
               <option value="gemini">Google Gemini (Generative Language API — Gemini 1.5 Flash) ✨</option>
             </select>
+          </div>
+
+          <!-- Dynamic Panel for Local / Wi-Fi Ollama Server -->
+          <div id="panel-ollama-provider" style="display: none;">
+            <div style="background: rgba(30, 41, 59, 0.65); padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 10px;">
+              <p style="font-size: 0.76rem; color: #86efac; margin: 0 0 8px 0; line-height: 1.4;">
+                ⚡ <strong>Instant Startup:</strong> Connect to Ollama on this Mac/PC or another powerhouse machine (like a Mac Studio) over your home Wi-Fi — zero browser downloads!
+              </p>
+
+              <div class="form-group" style="margin-bottom: 8px;">
+                <label for="input-ollama-url" style="font-size: 0.78rem;">Ollama Server URL (Local, Wi-Fi LAN, or Future Remote HTTPS)</label>
+                <input type="url" id="input-ollama-url" class="form-input" style="font-family: monospace; font-size: 0.8rem;" placeholder="http://localhost:11434 or http://192.168.1.x:11435" />
+              </div>
+
+              <div id="ollama-mixed-content-warn" style="display: none; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 6px; padding: 7px 9px; margin-bottom: 8px; font-size: 0.74rem; color: #fde047; line-height: 1.4;">
+                ⚠️ <strong>HTTPS Browser Notice:</strong> Browsers block plain <code>http://192.168...</code> LAN calls from an <code>https://</code> page. On Wi-Fi devices, either open the app URL printed by <code>python3 scripts/ollama_bridge.py</code>, or start the bridge with <code>--https</code>.
+              </div>
+
+              <div class="form-group" style="margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                  <label for="input-ollama-model" style="font-size: 0.78rem;">Ollama Model ID</label>
+                  <button type="button" class="btn-text-toggle" id="btn-ollama-fetch" style="font-size: 0.75rem;">🔄 Fetch Installed Models</button>
+                </div>
+                <input type="text" id="input-ollama-model" class="form-input" style="font-family: monospace; font-size: 0.8rem;" placeholder="llama3.2:3b" />
+                <select id="select-ollama-models" class="form-input form-select" style="font-size: 0.8rem; margin-top: 6px; display: none;" aria-label="Discovered Ollama models"></select>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                  <label for="input-ollama-token" style="font-size: 0.76rem;">Optional Access Token <span style="color: var(--text-muted);">(for remote proxy / tunnel)</span></label>
+                  <button type="button" class="btn-text-toggle" id="btn-toggle-ollama-token" style="font-size: 0.75rem;">👁️ Show</button>
+                </div>
+                <input type="password" id="input-ollama-token" class="form-input" style="font-family: monospace; font-size: 0.8rem;" placeholder="Leave blank for local / home Wi-Fi" autocomplete="off" />
+              </div>
+
+              <div style="display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap;">
+                <button type="button" class="btn-backup" id="btn-test-ollama" style="font-size: 0.8rem; padding: 6px 12px;">
+                  🧪 Test Ollama Connection
+                </button>
+                <span id="test-ollama-status" style="font-size: 0.76rem; color: var(--text-muted);"></span>
+              </div>
+
+              <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.1); font-size: 0.73rem; color: var(--text-muted); line-height: 1.45;">
+                💻 <strong>Mac Studio / Host Launch Helper:</strong> Run on the computer hosting Ollama:<br/>
+                <code style="display: inline-block; margin-top: 3px; padding: 2px 6px; background: rgba(15,23,42,0.85); border-radius: 4px; color: #93c5fd;">python3 scripts/ollama_bridge.py</code>
+              </div>
+            </div>
           </div>
 
           <!-- Dynamic Panel for Cloud Providers -->
@@ -646,7 +694,7 @@
           <h5 style="margin: 0 0 6px 0; font-size: 0.8rem; color: #93c5fd;">🔒 Privacy, Keys &amp; Device Safety</h5>
           <ul style="margin: 0; padding-left: 18px; font-size: 0.74rem; color: var(--text-muted); line-height: 1.45;">
             <li><strong>Audio &amp; Voice:</strong> Speech recognition processes audio via the browser. No audio recordings are saved or stored.</li>
-            <li><strong>Cloud AI Data:</strong> Only question text and transcribed answers are sent to the chosen AI provider. Off &amp; Local modes send zero data to AI clouds.</li>
+            <li><strong>Cloud AI Data:</strong> Only question text and transcribed answers are sent to the chosen AI provider. Off, Local WebLLM, and local/LAN Ollama send zero data to external AI clouds.</li>
             <li><strong>Key Storage:</strong> API keys stay exclusively in this browser's local storage. They are <em>never</em> synced to Google Drive or included in backup file exports.</li>
             <li><strong>Security Warning &amp; Shared Origin:</strong> API keys stored on <code>mahesh-devani.github.io</code> are readable by any app on that same origin and by anyone using this browser profile. We strongly recommend using a <strong>spend-capped API key</strong> with a low monthly dollar limit.</li>
             <li><strong>Device-Level Setting:</strong> Engine choice and keys apply to this browser/device, not per child profile.</li>
@@ -667,8 +715,8 @@
   <script src="shared/js/auth.js"></script>
   <script src="shared/js/curriculum.js"></script>
   <script src="shared/js/google-drive-sync.js"></script>
-  <script src="shared/js/llm-providers.js?v=2.9.0"></script>
-  <script src="hub.js?v=2.9.0"></script>
-  <script src="pwa.js?v=2.9.0"></script>
+  <script src="shared/js/llm-providers.js?v=2.11.0"></script>
+  <script src="hub.js?v=2.11.0"></script>
+  <script src="pwa.js?v=2.11.0"></script>
 </body>
 </html>

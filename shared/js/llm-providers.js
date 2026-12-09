@@ -32,7 +32,11 @@
       anthropic: 'claude-3-5-haiku-20241022',
       openai: 'gpt-4o-mini',
       gemini: 'gemini-1.5-flash',
-      local: 'Llama-3.2-1B-Instruct-q4f32_1-MLC'
+      local: 'Llama-3.2-1B-Instruct-q4f32_1-MLC',
+      ollama: 'llama3.2:3b'
+    },
+    endpoints: {
+      ollama: 'http://localhost:11434'
     },
     conversation: {
       enabled: true,
@@ -71,6 +75,7 @@
         lang: parsed.lang || DEFAULT_SETTINGS.lang,
         provider: parsed.provider || DEFAULT_SETTINGS.provider,
         models: Object.assign({}, DEFAULT_SETTINGS.models, parsed.models || {}),
+        endpoints: Object.assign({}, DEFAULT_SETTINGS.endpoints, parsed.endpoints || {}),
         conversation: Object.assign({}, DEFAULT_SETTINGS.conversation, parsed.conversation || {})
       };
     } catch (e) {
@@ -86,6 +91,7 @@
       lang: settings.lang || current.lang,
       provider: settings.provider || current.provider,
       models: Object.assign({}, current.models, settings.models || {}),
+      endpoints: Object.assign({}, current.endpoints, settings.endpoints || {}),
       conversation: Object.assign({}, current.conversation, settings.conversation || {})
     };
     if (typeof localStorage !== 'undefined') {
@@ -102,23 +108,26 @@
   function getKeys() {
     try {
       var raw = (typeof localStorage !== 'undefined') ? localStorage.getItem(STORAGE_KEY_KEYS) : null;
-      if (!raw) return { anthropic: '', openai: '', gemini: '' };
+      if (!raw) return { anthropic: '', openai: '', gemini: '', ollama: '' };
       var parsed = JSON.parse(raw);
       return {
         anthropic: parsed.anthropic || '',
         openai: parsed.openai || '',
-        gemini: parsed.gemini || ''
+        gemini: parsed.gemini || '',
+        ollama: parsed.ollama || ''
       };
     } catch (e) {
-      return { anthropic: '', openai: '', gemini: '' };
+      return { anthropic: '', openai: '', gemini: '', ollama: '' };
     }
   }
 
   function saveKeys(keys) {
+    var prev = getKeys();
     var clean = {
-      anthropic: (keys.anthropic || '').trim(),
-      openai: (keys.openai || '').trim(),
-      gemini: (keys.gemini || '').trim()
+      anthropic: keys.anthropic !== undefined ? String(keys.anthropic || '').trim() : prev.anthropic,
+      openai: keys.openai !== undefined ? String(keys.openai || '').trim() : prev.openai,
+      gemini: keys.gemini !== undefined ? String(keys.gemini || '').trim() : prev.gemini,
+      ollama: keys.ollama !== undefined ? String(keys.ollama || '').trim() : prev.ollama
     };
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(STORAGE_KEY_KEYS, JSON.stringify(clean));
@@ -523,10 +532,168 @@
   }
 
   /* ----------------------------------------------------------
+     Ollama Local / Wi-Fi LAN & Future Remote Endpoint Support
+     ---------------------------------------------------------- */
+
+  function normalizeEndpointUrl(url) {
+    var s = String(url || '').trim();
+    if (!s) return DEFAULT_SETTINGS.endpoints.ollama;
+    if (!/^https?:\/\//i.test(s)) {
+      s = 'http://' + s;
+    }
+    // Strip trailing slashes and accidental /api/chat or /v1 suffixes
+    s = s.replace(/\/+$/, '');
+    s = s.replace(/\/(api\/chat|api\/generate|api\/tags|v1\/chat\/completions|v1)$/i, '');
+    return s.replace(/\/+$/, '');
+  }
+
+  function isMixedContentRisk(endpointUrl) {
+    if (typeof window === 'undefined' || !window.location) return false;
+    if (window.location.protocol !== 'https:') return false;
+    var norm = normalizeEndpointUrl(endpointUrl);
+    if (!/^http:\/\//i.test(norm)) return false;
+    return !/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(norm);
+  }
+
+  function extractOllamaToken(line) {
+    if (!line || typeof line !== 'string') return '';
+    try {
+      var parsed = JSON.parse(line);
+      if (parsed.done && !parsed.message) return '';
+      if (parsed.message && typeof parsed.message.content === 'string') {
+        return parsed.message.content;
+      }
+      if (typeof parsed.response === 'string') {
+        return parsed.response;
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  async function consumeNDJSONStream(res, onToken) {
+    if (!res.body || typeof res.body.getReader !== 'function') {
+      var fallbackText = await res.text();
+      var full = '';
+      var lines = fallbackText.split('\n');
+      for (var k = 0; k < lines.length; k++) {
+        var ln = lines[k].trim();
+        if (!ln) continue;
+        var tok = extractOllamaToken(ln);
+        if (tok) {
+          full += tok;
+          if (typeof onToken === 'function') onToken(tok);
+        }
+      }
+      return full;
+    }
+
+    var reader = res.body.getReader();
+    var decoder = new TextDecoder('utf-8');
+    var buffer = '';
+    var fullText = '';
+
+    while (true) {
+      var step = await reader.read();
+      if (step.done) break;
+      buffer += decoder.decode(step.value, { stream: true });
+
+      var lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+      for (var i = 0; i < lines.length; i++) {
+        var trimmed = lines[i].trim();
+        if (!trimmed) continue;
+        var delta = extractOllamaToken(trimmed);
+        if (delta) {
+          fullText += delta;
+          if (typeof onToken === 'function') onToken(delta);
+        }
+      }
+    }
+
+    if (buffer.trim()) {
+      var tailTok = extractOllamaToken(buffer.trim());
+      if (tailTok) {
+        fullText += tailTok;
+        if (typeof onToken === 'function') onToken(tailTok);
+      }
+    }
+    return fullText;
+  }
+
+  async function fetchOllamaModels(endpointUrl, apiKey) {
+    var baseUrl = normalizeEndpointUrl(endpointUrl || getSettings().endpoints.ollama);
+    var controller = new AbortController();
+    var timer = setTimeout(function() { controller.abort(); }, 6000);
+    var headers = {};
+    if (apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
+
+    try {
+      var res = await fetch(baseUrl + '/api/tags', {
+        method: 'GET',
+        headers: headers,
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) {
+        var err = new Error('Ollama /api/tags HTTP ' + res.status);
+        err.status = res.status;
+        throw err;
+      }
+      var data = await res.json();
+      return Array.isArray(data.models) ? data.models : [];
+    } catch (e) {
+      clearTimeout(timer);
+      throw e;
+    }
+  }
+
+  async function callOllama(options) {
+    var baseUrl = normalizeEndpointUrl(options.endpointUrl || getSettings().endpoints.ollama);
+    var modelId = options.modelId || DEFAULT_SETTINGS.models.ollama;
+    var apiKey = options.apiKey || '';
+    var headers = { 'Content-Type': 'application/json' };
+    if (apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
+
+    var res = await fetch(baseUrl + '/api/chat', {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        model: modelId,
+        stream: false,
+        format: 'json',
+        keep_alive: '10m',
+        messages: [
+          { role: 'system', content: options.systemPrompt },
+          { role: 'user', content: options.userPrompt }
+        ]
+      }),
+      signal: options.signal
+    });
+
+    if (!res.ok) {
+      var msg = res.statusText;
+      try {
+        var errJson = await res.json();
+        if (errJson && errJson.error) msg = errJson.error;
+      } catch (e) {}
+      var err = new Error('Ollama error (' + res.status + '): ' + msg);
+      err.status = res.status;
+      throw err;
+    }
+
+    var data = await res.json();
+    var text = (data.message && data.message.content) || data.response || '';
+    if (!text) {
+      throw new Error('Empty response from Ollama model ' + modelId);
+    }
+    return parseProviderResponse(text);
+  }
+
+  /* ----------------------------------------------------------
      Connection Testing Utility
      ---------------------------------------------------------- */
 
-  async function testConnection(provider, apiKey, modelId) {
+  async function testConnection(provider, apiKey, modelId, endpointUrl) {
     provider = provider || getActiveProvider();
     if (provider === 'off') {
       return { success: true, message: 'Grading engine is in rule-based mode (no AI credentials required).' };
@@ -553,6 +720,20 @@
         result = await callOpenAI({ apiKey: apiKey, modelId: modelId, systemPrompt: testSys, userPrompt: testUser, signal: controller.signal });
       } else if (provider === 'gemini') {
         result = await callGemini({ apiKey: apiKey, modelId: modelId, systemPrompt: testSys, userPrompt: testUser, signal: controller.signal });
+      } else if (provider === 'ollama') {
+        var ep = normalizeEndpointUrl(endpointUrl || getSettings().endpoints.ollama);
+        if (isMixedContentRisk(ep)) {
+          throw new Error('HTTPS Mixed Content: From https:// pages, browsers block http:// LAN IPs. Open the app via `python3 scripts/ollama_bridge.py` HTTP LAN URL or use `--https`.');
+        }
+        var installed = await fetchOllamaModels(ep, apiKey);
+        var chosenModel = modelId || getSettings().models.ollama || DEFAULT_SETTINGS.models.ollama;
+        result = await callOllama({ endpointUrl: ep, apiKey: apiKey, modelId: chosenModel, systemPrompt: testSys, userPrompt: testUser, signal: controller.signal });
+        clearTimeout(timeoutId);
+        return {
+          success: true,
+          message: 'Connected to Ollama (' + installed.length + ' models)! Response: ' + (result.feedback || 'Ready'),
+          models: installed
+        };
       } else if (provider === 'local') {
         if (!isWebGPUSupported()) {
           throw new Error('WebGPU is not supported in this browser.');
@@ -624,6 +805,9 @@
           res = await callOpenAI({ apiKey: keys.openai, modelId: modelId, systemPrompt: sysPrompt, userPrompt: userPrompt, signal: controller.signal });
         } else if (provider === 'gemini') {
           res = await callGemini({ apiKey: keys.gemini, modelId: modelId, systemPrompt: sysPrompt, userPrompt: userPrompt, signal: controller.signal });
+        } else if (provider === 'ollama') {
+          var ollamaUrl = (settings.endpoints && settings.endpoints.ollama) || DEFAULT_SETTINGS.endpoints.ollama;
+          res = await callOllama({ endpointUrl: ollamaUrl, apiKey: keys.ollama, modelId: modelId, systemPrompt: sysPrompt, userPrompt: userPrompt, signal: controller.signal });
         } else if (provider === 'local') {
           res = await callWebLLM({ modelId: modelId, systemPrompt: sysPrompt, userPrompt: userPrompt, onProgress: options.onProgress });
         } else {
@@ -877,6 +1061,38 @@
         return fullText;
       }
 
+      if (provider === 'ollama') {
+        var ollamaEndpoint = normalizeEndpointUrl(options.endpointUrl || (settings.endpoints && settings.endpoints.ollama) || DEFAULT_SETTINGS.endpoints.ollama);
+        var ollamaHeaders = { 'Content-Type': 'application/json' };
+        if (apiKey) ollamaHeaders['Authorization'] = 'Bearer ' + apiKey;
+        var ollamaMsgs = [{ role: 'system', content: systemPrompt }].concat(messages);
+        var resOl = await fetch(ollamaEndpoint + '/api/chat', {
+          method: 'POST',
+          headers: ollamaHeaders,
+          body: JSON.stringify({
+            model: modelId || DEFAULT_SETTINGS.models.ollama,
+            stream: true,
+            keep_alive: '10m',
+            options: { temperature: 0.4, num_predict: 220 },
+            messages: ollamaMsgs
+          }),
+          signal: controller.signal
+        });
+        if (!resOl.ok) {
+          var errOlMsg = resOl.statusText;
+          try {
+            var errOlJson = await resOl.json();
+            if (errOlJson && errOlJson.error) errOlMsg = errOlJson.error;
+          } catch (e) {}
+          var errOl = new Error('Ollama API error: ' + errOlMsg);
+          errOl.status = resOl.status;
+          throw errOl;
+        }
+        fullText = await consumeNDJSONStream(resOl, onToken);
+        clearTimeout(timer);
+        return fullText;
+      }
+
       throw new Error('Unsupported streaming provider: ' + provider);
     } catch (err) {
       clearTimeout(timer);
@@ -909,12 +1125,16 @@
     parseProviderResponse: parseProviderResponse,
     formatErrorMessage: formatErrorMessage,
     extractSSEToken: extractSSEToken,
+    extractOllamaToken: extractOllamaToken,
+    normalizeEndpointUrl: normalizeEndpointUrl,
+    isMixedContentRisk: isMixedContentRisk,
 
-    // WebLLM Helpers
+    // WebLLM & Ollama Helpers
     isWebGPUSupported: isWebGPUSupported,
     getWebLLMBundleUrl: getWebLLMBundleUrl,
     removeDownloadedModel: removeDownloadedModel,
     getStorageEstimate: getStorageEstimate,
+    fetchOllamaModels: fetchOllamaModels,
 
     // Network / Evaluation
     testConnection: testConnection,

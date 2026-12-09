@@ -568,6 +568,7 @@ The application provides an optional, fully accessible **Voice Q&A mode** design
 │  │                                                     │
 │  └── Pluggable AI Grader (shared/js/llm-providers.js)  │
 │       ├── Off: 100% rule-based (default)               │
+│       ├── Ollama (Local / Wi-Fi LAN / Future Remote)   │
 │       ├── Local WebLLM: in-browser WebGPU (no cloud)   │
 │       ├── Anthropic Claude: direct browser call        │
 │       ├── OpenAI: direct browser call (JSON mode)      │
@@ -575,11 +576,15 @@ The application provides an optional, fully accessible **Voice Q&A mode** design
 └────────────────────────────────────────────────────────┘
 ```
 
-### 1. Zero-Dependency Exception: Vendored Same-Origin WebLLM
-- The default app load strictly adheres to zero external runtime dependencies (`INV-2`).
+### 1. Local / Wi-Fi Ollama Bridge (`scripts/ollama_bridge.py`) & Zero-Dependency WebLLM
+- **Local & Wi-Fi Ollama (`provider: 'ollama'`)**:
+  - Eliminates per-refresh browser WebGPU weight loading by connecting directly to `/api/chat` and `/api/tags` on an Ollama host (`http://localhost:11434` or a powerhouse Mac Studio over LAN Wi-Fi).
+  - Run `python3 scripts/ollama_bridge.py` (100% Python 3 stdlib) on the Ollama host machine to auto-start Ollama if needed, inject CORS + Private Network Access headers (`Access-Control-Allow-Private-Network: true`), stream NDJSON chunks in real time, and optionally host the static PWA on LAN HTTP (`8089`) so tablets/phones avoid HTTPS Mixed-Content blocks.
+  - Designed cleanly for **future remote access**: editable endpoint URL (`endpoints.ollama`), optional Bearer token (`cbse5_voice_ai_keys.ollama`), and `--https` / `--auth-token` support in `ollama_bridge.py`.
+- **In-Browser WebLLM**: The default app load strictly adheres to zero external runtime dependencies (`INV-2`).
 - `@mlc-ai/web-llm` v0.2.89 is **vendored locally under `shared/vendor/web-llm-0.2.89.mjs`** and loaded **strictly on demand via dynamic `import()`** only when the user explicitly enables Local WebLLM mode in Voice & AI settings. This keeps code same-origin and 100% offline-ready in the PWA cache (`sw.js`).
-- If WebGPU is not supported by the browser/device (`navigator.gpu == null`), Local mode is disabled with a helpful notification suggesting cloud or rule-based grading.
-- Service Worker (`sw.js`) precaches `shared/vendor/web-llm-0.2.89.mjs` and explicitly bypasses model weights fetches from `huggingface.co`, `hf.co`, and `raw.githubusercontent.com`, ensuring model weights stream reliably and stay cached inside the browser's native Cache API.
+- If WebGPU is not supported by the browser/device (`navigator.gpu == null`), Local mode is disabled with a helpful notification suggesting Ollama, cloud, or rule-based grading.
+- Service Worker (`sw.js`) precaches `shared/vendor/web-llm-0.2.89.mjs` and bypasses all cross-origin requests (Ollama localhost/LAN/remote, AI APIs, HuggingFace model weights) except Google Fonts, ensuring model downloads and LAN API calls never hit SW cache.
 
 ### 2. Per-Subject Hook Contract
 Any subject mini-app opts into **Classic Voice** and **Live Conversation Mode** by exposing standardized lifecycle functions:

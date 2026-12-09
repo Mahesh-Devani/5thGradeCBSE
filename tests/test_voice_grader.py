@@ -347,7 +347,8 @@ class TestVoiceGrader(unittest.TestCase):
         localStorage.setItem('cbse5_voice_ai_keys', JSON.stringify({
             anthropic: secretKey,
             openai: 'sk-proj-test987',
-            gemini: 'AIzaSyTest123'
+            gemini: 'AIzaSyTest123',
+            ollama: 'ollama-bearer-secret-777'
         }));
 
         // Store optional parent-review conversation transcripts
@@ -524,6 +525,117 @@ class TestVoiceGrader(unittest.TestCase):
         """
         res = run_jsc_simulation([self.llm_file], test_script)
         self.assertIn("LLM_ERR_FORMAT_OK", res.stdout, f"LLM error format failed:\n{res.stdout}\n{res.stderr}")
+
+    def test_ollama_provider_urls_tokens_and_mock_calls(self):
+        """Verify Ollama URL normalization, NDJSON token parsing, model discovery, and streaming."""
+        test_script = """
+        if (typeof LLMProviders === 'undefined') throw new Error('LLMProviders not defined');
+        if (typeof LLMProviders.normalizeEndpointUrl !== 'function') throw new Error('normalizeEndpointUrl missing');
+        if (typeof LLMProviders.extractOllamaToken !== 'function') throw new Error('extractOllamaToken missing');
+        if (typeof LLMProviders.fetchOllamaModels !== 'function') throw new Error('fetchOllamaModels missing');
+
+        // 1. Default settings include ollama model & localhost:11434 endpoint
+        var defaults = LLMProviders.getSettings();
+        if (!defaults.endpoints || defaults.endpoints.ollama !== 'http://localhost:11434') {
+            throw new Error('Default ollama endpoint missing: ' + JSON.stringify(defaults));
+        }
+        if (!defaults.models || !defaults.models.ollama) {
+            throw new Error('Default ollama model missing: ' + JSON.stringify(defaults.models));
+        }
+
+        // 2. Endpoint URL normalization handles LAN IPs, trailing slashes, and /api paths
+        if (LLMProviders.normalizeEndpointUrl('http://192.168.1.50:11435/') !== 'http://192.168.1.50:11435') {
+            throw new Error('Trailing slash trim failed');
+        }
+        if (LLMProviders.normalizeEndpointUrl('192.168.1.50:11434/api/chat') !== 'http://192.168.1.50:11434') {
+            throw new Error('Scheme/path normalize failed: ' + LLMProviders.normalizeEndpointUrl('192.168.1.50:11434/api/chat'));
+        }
+        if (LLMProviders.normalizeEndpointUrl('https://mac-studio.ts.net/v1/') !== 'https://mac-studio.ts.net') {
+            throw new Error('HTTPS tunnel normalize failed: ' + LLMProviders.normalizeEndpointUrl('https://mac-studio.ts.net/v1/'));
+        }
+
+        // 3. Ollama NDJSON token extraction
+        var tok1 = LLMProviders.extractOllamaToken('{"model":"llama3.2:3b","message":{"role":"assistant","content":"VERDICT: correct\\\\n"},"done":false}');
+        if (tok1 !== 'VERDICT: correct\\n') throw new Error('Ollama token extract failed: ' + JSON.stringify(tok1));
+        var tokDone = LLMProviders.extractOllamaToken('{"model":"llama3.2:3b","done":true}');
+        if (tokDone !== '') throw new Error('Done frame should return empty token, got: ' + tokDone);
+
+        // 4. Mock AbortController, timers, and fetch for fetchOllamaModels & streamTurn
+        var AbortController = function() {
+            this.signal = { aborted: false, addEventListener: function(){}, removeEventListener: function(){} };
+            this.abort = function() { this.signal.aborted = true; };
+        };
+        var setTimeout = function() { return 1; };
+        var clearTimeout = function() {};
+
+        var requestedUrls = [];
+        var authHeadersSeen = [];
+        var fetch = function(url, init) {
+            requestedUrls.push(url);
+            if (init && init.headers && init.headers.Authorization) {
+                authHeadersSeen.push(init.headers.Authorization);
+            }
+            if (url.indexOf('/api/tags') !== -1) {
+                return Promise.resolve({
+                    ok: true,
+                    status: 200,
+                    json: function() {
+                        return Promise.resolve({
+                            models: [{ name: 'llama3.2:3b', size: 2019377664 }, { name: 'qwen2.5:7b', size: 4683075271 }]
+                        });
+                    }
+                });
+            }
+            if (url.indexOf('/api/chat') !== -1) {
+                return Promise.resolve({
+                    ok: true,
+                    status: 200,
+                    text: function() {
+                        return Promise.resolve(
+                            '{"message":{"content":"VERDICT: correct\\\\n"},"done":false}\\n' +
+                            '{"message":{"content":"SAY: Great job!"},"done":false}\\n' +
+                            '{"done":true}\\n'
+                        );
+                    }
+                });
+            }
+            return Promise.reject(new Error('Unexpected URL: ' + url));
+        };
+
+        LLMProviders.saveSettings({ provider: 'ollama', endpoints: { ollama: 'http://192.168.1.99:11435' }, models: { ollama: 'llama3.2:3b' } });
+        LLMProviders.saveKeys({ ollama: 'remote-secret-123' });
+
+        var testDone = false;
+        var testErr = null;
+        LLMProviders.fetchOllamaModels('http://192.168.1.99:11435', 'remote-secret-123').then(function(models) {
+            if (!Array.isArray(models) || models.length !== 2 || models[0].name !== 'llama3.2:3b') {
+                throw new Error('fetchOllamaModels unexpected output: ' + JSON.stringify(models));
+            }
+            return LLMProviders.streamTurn({
+                provider: 'ollama',
+                system: 'Tutor',
+                messages: [{ role: 'user', content: 'an' }]
+            });
+        }).then(function(streamed) {
+            if (streamed.indexOf('VERDICT: correct') === -1 || streamed.indexOf('SAY: Great job!') === -1) {
+                throw new Error('Ollama streamTurn unexpected text: ' + streamed);
+            }
+            if (authHeadersSeen.indexOf('Bearer remote-secret-123') === -1) {
+                throw new Error('Optional Bearer token not forwarded to remote/LAN Ollama endpoint!');
+            }
+            testDone = true;
+        }).catch(function(err) {
+            testErr = err;
+        });
+
+        if (typeof drainMicrotasks === 'function') drainMicrotasks();
+        if (testErr) throw testErr;
+        if (!testDone) throw new Error('Async Ollama test did not complete');
+
+        print('OLLAMA_PROVIDER_OK');
+        """
+        res = run_jsc_simulation([self.llm_file], test_script)
+        self.assertIn("OLLAMA_PROVIDER_OK", res.stdout, f"Ollama provider test failed:\n{res.stdout}\n{res.stderr}")
 
 
 if __name__ == '__main__':

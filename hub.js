@@ -951,6 +951,17 @@
 
     const panelCloud = document.getElementById('panel-cloud-provider');
     const panelLocal = document.getElementById('panel-local-webllm');
+    const panelOllama = document.getElementById('panel-ollama-provider');
+    const inputOllamaUrl = document.getElementById('input-ollama-url');
+    const ollamaMixedWarn = document.getElementById('ollama-mixed-content-warn');
+    const inputOllamaModel = document.getElementById('input-ollama-model');
+    const btnOllamaFetch = document.getElementById('btn-ollama-fetch');
+    const selectOllamaModels = document.getElementById('select-ollama-models');
+    const inputOllamaToken = document.getElementById('input-ollama-token');
+    const btnToggleOllamaToken = document.getElementById('btn-toggle-ollama-token');
+    const btnTestOllama = document.getElementById('btn-test-ollama');
+    const testOllamaStatus = document.getElementById('test-ollama-status');
+
     const inputApiKey = document.getElementById('input-api-key');
     const btnToggleKey = document.getElementById('btn-toggle-key-visibility');
     const inputModelId = document.getElementById('input-model-id');
@@ -978,6 +989,13 @@
     }
 
     let keyVisible = false;
+    let ollamaTokenVisible = false;
+
+    function updateOllamaMixedWarning() {
+      if (!ollamaMixedWarn || !inputOllamaUrl || !window.LLMProviders) return;
+      const risky = LLMProviders.isMixedContentRisk(inputOllamaUrl.value);
+      ollamaMixedWarn.style.display = risky ? 'block' : 'none';
+    }
 
     // Populate WebLLM options
     if (selectWebLlmModel && window.LLMProviders && LLMProviders.PREBUILT_LOCAL_MODELS) {
@@ -1005,9 +1023,21 @@
       const p = selectProvider ? selectProvider.value : 'off';
       const isCloud = p === 'anthropic' || p === 'openai' || p === 'gemini';
       const isLocal = p === 'local';
+      const isOllama = p === 'ollama';
 
       if (panelCloud) panelCloud.style.display = isCloud ? 'block' : 'none';
       if (panelLocal) panelLocal.style.display = isLocal ? 'block' : 'none';
+      if (panelOllama) panelOllama.style.display = isOllama ? 'block' : 'none';
+
+      if (isOllama && window.LLMProviders) {
+        const settings = LLMProviders.getSettings();
+        const keys = LLMProviders.getKeys();
+        if (inputOllamaUrl) inputOllamaUrl.value = (settings.endpoints && settings.endpoints.ollama) || 'http://localhost:11434';
+        if (inputOllamaModel) inputOllamaModel.value = (settings.models && settings.models.ollama) || 'llama3.2:3b';
+        if (inputOllamaToken) inputOllamaToken.value = keys.ollama || '';
+        if (testOllamaStatus) testOllamaStatus.textContent = '';
+        updateOllamaMixedWarning();
+      }
 
       if (isCloud && window.LLMProviders) {
         const settings = LLMProviders.getSettings();
@@ -1097,6 +1127,94 @@
       selectConvCap.addEventListener('change', syncCapCustomInput);
     }
 
+    if (inputOllamaUrl) {
+      inputOllamaUrl.addEventListener('input', updateOllamaMixedWarning);
+    }
+
+    if (btnToggleOllamaToken && inputOllamaToken) {
+      btnToggleOllamaToken.addEventListener('click', () => {
+        ollamaTokenVisible = !ollamaTokenVisible;
+        inputOllamaToken.type = ollamaTokenVisible ? 'text' : 'password';
+        btnToggleOllamaToken.textContent = ollamaTokenVisible ? '🙈 Hide' : '👁️ Show';
+      });
+    }
+
+    if (selectOllamaModels && inputOllamaModel) {
+      selectOllamaModels.addEventListener('change', () => {
+        if (selectOllamaModels.value) {
+          inputOllamaModel.value = selectOllamaModels.value;
+        }
+      });
+    }
+
+    if (btnOllamaFetch && window.LLMProviders) {
+      btnOllamaFetch.addEventListener('click', async () => {
+        const url = inputOllamaUrl ? inputOllamaUrl.value.trim() : '';
+        const tok = inputOllamaToken ? inputOllamaToken.value.trim() : '';
+        if (testOllamaStatus) {
+          testOllamaStatus.textContent = 'Fetching models...';
+          testOllamaStatus.style.color = '#93c5fd';
+        }
+        btnOllamaFetch.disabled = true;
+        try {
+          const models = await LLMProviders.fetchOllamaModels(url, tok);
+          if (selectOllamaModels) {
+            selectOllamaModels.innerHTML = '';
+            models.forEach(m => {
+              const opt = document.createElement('option');
+              opt.value = m.name;
+              const sizeGb = m.size ? ` (${(m.size / (1024 * 1024 * 1024)).toFixed(1)} GB)` : '';
+              opt.textContent = `${m.name}${sizeGb}`;
+              selectOllamaModels.appendChild(opt);
+            });
+            selectOllamaModels.style.display = models.length > 0 ? 'block' : 'none';
+            if (models.length > 0 && inputOllamaModel) {
+              const currentVal = inputOllamaModel.value.trim();
+              const hasCurrent = models.some(m => m.name === currentVal);
+              if (!hasCurrent) {
+                inputOllamaModel.value = models[0].name;
+              }
+              selectOllamaModels.value = inputOllamaModel.value;
+            }
+          }
+          if (testOllamaStatus) {
+            testOllamaStatus.textContent = models.length > 0
+              ? `✅ Found ${models.length} installed model(s)`
+              : '⚠️ Connected, but no models installed yet (run: ollama pull llama3.2:3b)';
+            testOllamaStatus.style.color = models.length > 0 ? '#86efac' : '#fde047';
+          }
+        } catch (err) {
+          if (testOllamaStatus) {
+            testOllamaStatus.textContent = `❌ ${LLMProviders.formatErrorMessage(err, err.status || 0)}`;
+            testOllamaStatus.style.color = '#fca5a5';
+          }
+        } finally {
+          btnOllamaFetch.disabled = false;
+        }
+      });
+    }
+
+    if (btnTestOllama && testOllamaStatus && window.LLMProviders) {
+      btnTestOllama.addEventListener('click', async () => {
+        const url = inputOllamaUrl ? inputOllamaUrl.value.trim() : '';
+        const modelId = inputOllamaModel ? inputOllamaModel.value.trim() : '';
+        const tok = inputOllamaToken ? inputOllamaToken.value.trim() : '';
+        testOllamaStatus.textContent = 'Testing Ollama connection...';
+        testOllamaStatus.style.color = '#93c5fd';
+        btnTestOllama.disabled = true;
+
+        const res = await LLMProviders.testConnection('ollama', tok, modelId, url);
+        btnTestOllama.disabled = false;
+        if (res.success) {
+          testOllamaStatus.textContent = `✅ ${res.message}`;
+          testOllamaStatus.style.color = '#86efac';
+        } else {
+          testOllamaStatus.textContent = `❌ ${res.error}`;
+          testOllamaStatus.style.color = '#fca5a5';
+        }
+      });
+    }
+
     if (btnToggleKey && inputApiKey) {
       btnToggleKey.addEventListener('click', () => {
         keyVisible = !keyVisible;
@@ -1158,6 +1276,7 @@
 
         const currentSettings = LLMProviders.getSettings();
         const currentModels = Object.assign({}, currentSettings.models);
+        const currentEndpoints = Object.assign({}, currentSettings.endpoints || {});
 
         if (p === 'anthropic' || p === 'openai' || p === 'gemini') {
           if (inputModelId && inputModelId.value.trim()) {
@@ -1170,6 +1289,16 @@
           if (selectWebLlmModel && selectWebLlmModel.value) {
             currentModels.local = selectWebLlmModel.value;
           }
+        } else if (p === 'ollama') {
+          if (inputOllamaUrl && inputOllamaUrl.value.trim()) {
+            currentEndpoints.ollama = LLMProviders.normalizeEndpointUrl(inputOllamaUrl.value.trim());
+          }
+          if (inputOllamaModel && inputOllamaModel.value.trim()) {
+            currentModels.ollama = inputOllamaModel.value.trim();
+          }
+          const keys = LLMProviders.getKeys();
+          keys.ollama = inputOllamaToken ? inputOllamaToken.value.trim() : '';
+          LLMProviders.saveKeys(keys);
         }
 
         let resolvedCap = 10;
@@ -1188,6 +1317,7 @@
           lang: lang,
           provider: p,
           models: currentModels,
+          endpoints: currentEndpoints,
           conversation: {
             enabled: toggleConvEnabled ? toggleConvEnabled.checked : true,
             patience: selectConvPatience ? selectConvPatience.value : 'normal',

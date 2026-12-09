@@ -2,7 +2,7 @@
    5th Grade CBSE — Service Worker (Offline & Auto-Update Engine)
    ========================================================== */
 
-const CACHE_NAME = 'cbse5-app-v2.10.2';
+const CACHE_NAME = 'cbse5-app-v2.11.0';
 
 // Core App Shell assets to pre-cache immediately on install
 const PRECACHE_ASSETS = [
@@ -157,20 +157,13 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   if (!request.url.startsWith('http')) return;
 
-  // Exclude external CDNs, model hosts, and AI API endpoints from service worker caching
-  // (Preserves WebLLM model download streaming and browser cache isolation)
+  // Exclude external APIs, Ollama localhost/LAN endpoints, and model CDNs from service worker caching.
+  // Only cache same-origin app shell assets and Google Fonts.
   try {
     const reqUrl = new URL(request.url);
-    if (
-      reqUrl.hostname.includes('huggingface.co') ||
-      reqUrl.hostname.includes('hf.co') ||
-      reqUrl.hostname.includes('raw.githubusercontent.com') ||
-      reqUrl.hostname.includes('esm.run') ||
-      reqUrl.hostname.includes('jsdelivr.net') ||
-      reqUrl.hostname.includes('anthropic.com') ||
-      reqUrl.hostname.includes('openai.com') ||
-      reqUrl.hostname.includes('googleapis.com')
-    ) {
+    const isSameOrigin = reqUrl.origin === self.location.origin;
+    const isGoogleFonts = reqUrl.hostname.includes('fonts.googleapis.com') || reqUrl.hostname.includes('fonts.gstatic.com');
+    if (!isSameOrigin && !isGoogleFonts) {
       return; // Direct browser network fetch without SW interception
     }
   } catch (e) {}

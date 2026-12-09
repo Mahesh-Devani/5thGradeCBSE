@@ -432,7 +432,7 @@ interface CBSEVoiceSettings {
   lang: string;
 
   /** Active AI grading engine for open-ended answers */
-  provider: 'off' | 'local' | 'anthropic' | 'openai' | 'gemini';
+  provider: 'off' | 'ollama' | 'local' | 'anthropic' | 'openai' | 'gemini';
 
   /** Configured model IDs per provider */
   models: {
@@ -440,6 +440,12 @@ interface CBSEVoiceSettings {
     openai: string;    // Default: 'gpt-4o-mini'
     gemini: string;    // Default: 'gemini-1.5-flash'
     local: string;     // Default: 'Llama-3.2-1B-Instruct-q4f32_1-MLC'
+    ollama: string;    // Default: 'llama3.2:3b'
+  };
+
+  /** Server endpoints (e.g. Local / Wi-Fi LAN / Future Remote Ollama) */
+  endpoints?: {
+    ollama: string;    // Default: 'http://localhost:11434'
   };
 
   /** Live Voice Conversation Tutor Settings */
@@ -479,6 +485,9 @@ interface CBSEVoiceAIKeys {
 
   /** Google Gemini API Key (AIzaSy...) */
   gemini: string;
+
+  /** Optional Ollama Bearer Token (for remote proxy / tunnel auth) */
+  ollama?: string;
 }
 ```
 
