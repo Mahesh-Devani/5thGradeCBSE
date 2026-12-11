@@ -1,6 +1,6 @@
 # Community 114
 
-> 17 nodes
+> 15 nodes
 
 ## Key Concepts
 
@@ -12,9 +12,7 @@
 - **RD()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **JE()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **KE()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **ki()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **qi()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **aD()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **KC()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **mD()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **Pi()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
@@ -24,12 +22,13 @@
 
 ## Relationships
 
-- [Community 28](Community_28.md) (17 shared connections)
-- [Community 113](Community_113.md) (3 shared connections)
+- [Community 28](Community_28.md) (18 shared connections)
 - [Community 118](Community_118.md) (3 shared connections)
-- [Community 88](Community_88.md) (2 shared connections)
+- [Community 136](Community_136.md) (1 shared connections)
 - [Community 87](Community_87.md) (1 shared connections)
-- [Community 119](Community_119.md) (1 shared connections)
+- [Community 113](Community_113.md) (1 shared connections)
+- [Community 115](Community_115.md) (1 shared connections)
+- [Community 130](Community_130.md) (1 shared connections)
 
 ## Source Files
 
@@ -37,7 +36,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 49 (92%)
+- EXTRACTED: 45 (92%)
 - INFERRED: 4 (8%)
 - AMBIGUOUS: 0 (0%)
 

@@ -1,13 +1,13 @@
 # Community 10
 
-> 34 nodes
+> 36 nodes
 
 ## Key Concepts
 
 - **check-invariants.py** (23 connections) — `check-invariants.py`
 - **InvariantResult** (14 connections) — `check-invariants.py`
+- **re** (14 connections)
 - **main()** (13 connections) — `check-invariants.py`
-- **re** (13 connections)
 - **check_js_syntax_integrity()** (6 connections) — `check-invariants.py`
 - **check_css_brace_balance()** (5 connections) — `check-invariants.py`
 - **check_git_hygiene_and_compliance()** (5 connections) — `check-invariants.py`
@@ -19,6 +19,7 @@
 - **check_zero_external_runtime_deps()** (5 connections) — `check-invariants.py`
 - **check_learn_mode_checkpoints()** (4 connections) — `check-invariants.py`
 - **check_mobile_drawer_contract()** (4 connections) — `check-invariants.py`
+- **extract_trycloudflare_url()** (4 connections) — `scripts/ollama_bridge.py`
 - **format_remediation_box()** (4 connections) — `tests/invariant_metadata.py`
 - **invariant_metadata.py** (3 connections) — `tests/invariant_metadata.py`
 - **.__str__()** (2 connections) — `check-invariants.py`
@@ -28,22 +29,22 @@
 - **check-invariants.py — Automated Architectural Invariant Verifier for…** (1 connections) — `check-invariants.py`
 - **Verify every image referenced in JS or HTML actually exists on disk.** (1 connections) — `check-invariants.py`
 - **Verify that question items in topic/chapter data have unique IDs and required…** (1 connections) — `check-invariants.py`
-- **Verify milestone evaluators implement progressive fallbacks (e.g. ||…** (1 connections) — `check-invariants.py`
-- *... and 9 more nodes in this community*
+- *... and 11 more nodes in this community*
 
 ## Relationships
 
-- [Community 29](Community_29.md) (8 shared connections)
-- [Community 49](Community_49.md) (4 shared connections)
+- [Community 49](Community_49.md) (10 shared connections)
+- [Community 29](Community_29.md) (4 shared connections)
 
 ## Source Files
 
 - `check-invariants.py`
+- `scripts/ollama_bridge.py`
 - `tests/invariant_metadata.py`
 
 ## Audit Trail
 
-- EXTRACTED: 66 (86%)
+- EXTRACTED: 70 (86%)
 - INFERRED: 11 (14%)
 - AMBIGUOUS: 0 (0%)
 

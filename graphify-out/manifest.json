@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1797015911.839039,
-    "seen": 1797015949.499182,
-    "ast_hash": "429c89a1a167a18ca75a53264cd63485",
+    "mtime": 1797019525.4377992,
+    "seen": 1797019537.043589,
+    "ast_hash": "5db777d5b4390f05c6b2b39d27020af8",
     "semantic_hash": ""
   },
   "tests/__init__.py": {
@@ -240,15 +240,15 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1797015911.817894,
-    "seen": 1797015949.499189,
-    "ast_hash": "bd41a6b6557deb45642b42f2abc238a8",
+    "mtime": 1797019525.4238338,
+    "seen": 1797019537.043596,
+    "ast_hash": "225cd58118d08beeb2d9a5855f457c7e",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797015911.8293715,
-    "seen": 1797015949.499189,
-    "ast_hash": "03e3eac6dc50d22d6ab82c32bef39db2",
+    "mtime": 1797019525.409279,
+    "seen": 1797019537.043597,
+    "ast_hash": "139c4ebbc2374f3e08ab0a455448fb58",
     "semantic_hash": ""
   },
   "SCHEMAS.md": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797009647.1378396,
-    "seen": 1797011105.534901,
-    "ast_hash": "c66f712aad280965f92b110861f40866",
+    "mtime": 1797019511.339438,
+    "seen": 1797019537.043604,
+    "ast_hash": "f880c66bd0038ca9e269c44cd375bc05",
     "semantic_hash": ""
   },
   "maths/AGENTS.md": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "scripts/ollama_bridge.py": {
-    "mtime": 1797009616.7303798,
-    "seen": 1797011105.534862,
-    "ast_hash": "b4438bac1ba2e8b38b64f0e96f48647c",
+    "mtime": 1797019479.8242762,
+    "seen": 1797019537.0435698,
+    "ast_hash": "b639bb1684d8a88c0f9e6587e18cfb31",
     "semantic_hash": ""
   },
   "shared/js/classic-voice.js": {
@@ -1092,9 +1092,9 @@
     "semantic_hash": ""
   },
   "tests/test_ollama_bridge.py": {
-    "mtime": 1797009542.6436994,
-    "seen": 1797011105.534889,
-    "ast_hash": "ace9134335a8f50f1fb8a57398101158",
+    "mtime": 1797019455.8041768,
+    "seen": 1797019537.043593,
+    "ast_hash": "25c96fd10940e70132e1892ae5c50af7",
     "semantic_hash": ""
   },
   "tests/test_subject_voice_hooks.py": {

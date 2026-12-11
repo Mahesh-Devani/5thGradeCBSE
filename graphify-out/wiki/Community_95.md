@@ -1,6 +1,6 @@
 # Community 95
 
-> 52 nodes
+> 48 nodes
 
 ## Key Concepts
 
@@ -19,30 +19,32 @@
 - **tA()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **oB()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **LA()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **wC()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **MI()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **o()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **KB()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **og()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **PI()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **TI()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **VB()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **CA()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **dI()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **eA()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **WB()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- *... and 27 more nodes in this community*
+- **AC()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- *... and 23 more nodes in this community*
 
 ## Relationships
 
-- [Community 94](Community_94.md) (29 shared connections)
-- [Community 87](Community_87.md) (20 shared connections)
-- [Community 90](Community_90.md) (19 shared connections)
+- [Community 94](Community_94.md) (25 shared connections)
+- [Community 87](Community_87.md) (22 shared connections)
+- [Community 142](Community_142.md) (10 shared connections)
+- [Community 90](Community_90.md) (9 shared connections)
 - [Community 106](Community_106.md) (9 shared connections)
-- [Community 88](Community_88.md) (8 shared connections)
+- [Community 130](Community_130.md) (5 shared connections)
 - [Community 108](Community_108.md) (3 shared connections)
 - [Community 104](Community_104.md) (3 shared connections)
-- [Community 28](Community_28.md) (2 shared connections)
+- [Community 88](Community_88.md) (2 shared connections)
 - [Community 109](Community_109.md) (1 shared connections)
 - [Community 47](Community_47.md) (1 shared connections)
+- [Community 115](Community_115.md) (1 shared connections)
 
 ## Source Files
 
@@ -50,8 +52,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 122 (67%)
-- INFERRED: 60 (33%)
+- EXTRACTED: 117 (66%)
+- INFERRED: 60 (34%)
 - AMBIGUOUS: 0 (0%)
 
 ---

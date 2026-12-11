@@ -88,6 +88,30 @@ xdg-open index.html
    https://<your-username>.github.io/5thGradeCBSE/
    ```
 
+### 3. Connect Your Own Ollama / Mac Studio Host (Wi-Fi LAN & Remote HTTPS)
+Use **Live Conversation Mode** and **natural Mac Studio TTS (`/api/tts`)** from any phone, tablet, or laptop without waiting for in-browser WebLLM downloads:
+
+1. **Same Machine / Home Wi-Fi LAN:**
+   ```bash
+   python3 scripts/ollama_bridge.py --model llama3.2:3b --pull
+   ```
+   Open the local or LAN URL printed by the script (port `11435`) — or pass `--https` for microphone/mixed-content access from HTTPS pages.
+
+2. **Outside Home Wi-Fi (Cellular 4G/5G, School, Travel — Recommended HTTPS Tunnel):**
+   - **Option 1 — Instant Zero-Account URL (Cloudflare Quick Tunnel):**
+     ```bash
+     brew install cloudflared            # one-time install on macOS
+     python3 scripts/ollama_bridge.py --remote
+     ```
+     *Note: Quick Tunnel URLs rotate on restart (for a permanent Cloudflare URL, create a Named Tunnel in Cloudflare Zero Trust).*
+   - **Option 2 — Permanent Fixed URL (Tailscale Funnel, never changes across reboots):**
+     ```bash
+     brew install --cask tailscale     # sign in once + enable Funnel in Tailscale admin
+     python3 scripts/ollama_bridge.py --remote tailscale
+     ```
+   - `--remote` automatically generates a strong Bearer **Access Token** (unless you pass `--auth-token <secret>`) so `/api/chat`, `/api/tags`, and `/api/tts` reject unauthenticated requests (`401`).
+   - Open the Hub (`index.html`) → **🎙️ Voice & AI Settings** → Provider: **Ollama** → paste the printed **`https://...`** URL and **Access Token**, then click **🧪 Test Ollama Connection**. Access tokens stay in device-local `localStorage` only (`cbse5_voice_ai_keys`) and are excluded from backups and Google Drive sync.
+
 ---
 
 ## 📁 Repository Architecture

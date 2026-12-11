@@ -200,6 +200,30 @@ class TestOllamaBridge(unittest.TestCase):
             proxy.shutdown()
             proxy.server_close()
 
+    def test_remote_tunnel_helpers_and_auth_token_generation(self):
+        """Option B remote helpers generate auth tokens when --remote is used and parse cloudflared/tailscale URLs."""
+        import ollama_bridge
+
+        # 1. Explicit token is preserved; --remote auto-generates strong token when omitted
+        self.assertEqual(ollama_bridge.resolve_remote_auth_token('cloudflare', 'my-token'), 'my-token')
+        self.assertIsNone(ollama_bridge.resolve_remote_auth_token('none', None))
+        generated = ollama_bridge.resolve_remote_auth_token('auto', None)
+        self.assertIsInstance(generated, str)
+        self.assertGreaterEqual(len(generated), 20)
+
+        # 2. Extract live trycloudflare HTTPS URL cleanly from stderr log line
+        sample_log = '2026-12-12T01:35:00Z INF +------------------------------------------------------------+\n2026-12-12T01:35:00Z INF |  https://kind-panda-42a9.trycloudflare.com                 |'
+        self.assertEqual(
+            ollama_bridge.extract_trycloudflare_url(sample_log),
+            'https://kind-panda-42a9.trycloudflare.com',
+        )
+        self.assertIsNone(ollama_bridge.extract_trycloudflare_url('starting tunnel...'))
+
+        # 3. Verify cloudflared binary discovery works when installed on host
+        detected = ollama_bridge.detect_remote_tunnel_tool('cloudflare')
+        if ollama_bridge.find_tunnel_binary('cloudflared'):
+            self.assertEqual(detected[0], 'cloudflare')
+
 
 if __name__ == '__main__':
     unittest.main()

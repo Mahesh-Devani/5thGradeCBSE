@@ -2,7 +2,7 @@
 
 > God node · 179 connections · `shared/vendor/web-llm-0.2.89.mjs`
 
-**Community:** [Community 92](Community_92.md)
+**Community:** [Community 98](Community_98.md)
 
 ## Connections by Relation
 

@@ -22,6 +22,7 @@ Usage:
   python3 scripts/ollama_bridge.py
   python3 scripts/ollama_bridge.py --model qwen2.5:3b --pull
   python3 scripts/ollama_bridge.py --https --auth-token my-family-secret
+  python3 scripts/ollama_bridge.py --remote
 """
 
 import argparse
@@ -29,6 +30,7 @@ import functools
 import json
 import os
 import re
+import secrets
 import shutil
 import socket
 import ssl
@@ -464,6 +466,170 @@ def ensure_self_signed_cert(cert_path, key_path, lan_ip):
     return res.returncode == 0
 
 
+def find_tunnel_binary(tool_name):
+    """Locate cloudflared or tailscale CLI across PATH and standard macOS paths."""
+    found = shutil.which(tool_name)
+    if found:
+        return found
+    extra_paths = {
+        'cloudflared': ['/opt/homebrew/bin/cloudflared', '/usr/local/bin/cloudflared'],
+        'tailscale': [
+            '/opt/homebrew/bin/tailscale',
+            '/usr/local/bin/tailscale',
+            '/Applications/Tailscale.app/Contents/MacOS/Tailscale',
+        ],
+    }
+    for candidate in extra_paths.get(tool_name, []):
+        if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
+def resolve_remote_auth_token(remote_mode, explicit_token):
+    """Ensure remote public tunnels always enforce Bearer auth unless already provided."""
+    if explicit_token:
+        return explicit_token
+    if remote_mode and remote_mode != 'none':
+        return secrets.token_urlsafe(18)
+    return None
+
+
+def detect_remote_tunnel_tool(preferred='auto'):
+    """Detect installed remote HTTPS tunnel CLI ('tailscale' or 'cloudflared')."""
+    if preferred in ('cloudflare', 'tailscale'):
+        bin_name = 'cloudflared' if preferred == 'cloudflare' else 'tailscale'
+        bin_path = find_tunnel_binary(bin_name)
+        return (preferred, bin_path) if bin_path else (None, None)
+
+    ts_bin = find_tunnel_binary('tailscale')
+    if ts_bin:
+        # Prefer Tailscale only if the daemon is actively logged in
+        try:
+            chk = subprocess.run([ts_bin, 'status', '--json'], capture_output=True, text=True, timeout=3)
+            if chk.returncode == 0:
+                info = json.loads(chk.stdout or '{}')
+                if info.get('BackendState') == 'Running':
+                    return ('tailscale', ts_bin)
+        except Exception:
+            pass
+
+    cf_bin = find_tunnel_binary('cloudflared')
+    if cf_bin:
+        return ('cloudflare', cf_bin)
+    if ts_bin:
+        return ('tailscale', ts_bin)
+    return (None, None)
+
+
+def extract_trycloudflare_url(text):
+    """Extract live *.trycloudflare.com HTTPS URL from cloudflared output."""
+    if not text:
+        return None
+    m = re.search(r'https://[a-zA-Z0-9-]+\.trycloudflare\.com\b', str(text))
+    return m.group(0) if m else None
+
+
+def start_remote_tunnel(remote_mode, port, auth_token):
+    """Start Option B remote HTTPS tunnel (Cloudflare Quick Tunnel or Tailscale Funnel)."""
+    tool, bin_path = detect_remote_tunnel_tool(remote_mode)
+    if not tool or not bin_path:
+        print('\n[Remote Tunnel] Neither `cloudflared` nor `tailscale` was found.')
+        print('  Install Cloudflare Tunnel : brew install cloudflared')
+        print('  Or install Tailscale    : brew install --cask tailscale')
+        return None
+
+    if tool == 'cloudflare':
+        print(f'\n[Remote Tunnel] Launching Cloudflare Quick Tunnel via {bin_path}...')
+        proc = subprocess.Popen(
+            [bin_path, 'tunnel', '--no-autoupdate', '--url', f'http://127.0.0.1:{port}'],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+        )
+        public_url = None
+        deadline = time.time() + 18
+        recent_lines = []
+        while time.time() < deadline and proc.poll() is None:
+            line = proc.stdout.readline() if proc.stdout else ''
+            if not line:
+                time.sleep(0.1)
+                continue
+            recent_lines.append(line.strip())
+            found_url = extract_trycloudflare_url(line)
+            if found_url:
+                public_url = found_url
+                break
+
+        def _drain():
+            if proc.stdout:
+                for _ in proc.stdout:
+                    pass
+
+        threading.Thread(target=_drain, daemon=True).start()
+
+        def _stop():
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=3)
+                except Exception:
+                    proc.kill()
+
+        if not public_url:
+            print('[Remote Tunnel] Timed out waiting for *.trycloudflare.com URL. Output:')
+            for l in recent_lines[-5:]:
+                print('   ', l)
+            return {'tool': 'cloudflare', 'url': None, 'stop': _stop}
+
+        print('\n' + '=' * 66)
+        print('  REMOTE HTTPS TUNNEL READY (Option B — Outside Home Wi-Fi)')
+        print('=' * 66)
+        print('  1. Open on any device  : https://mahesh-devani.github.io/5thGradeCBSE/')
+        print(f'  2. Ollama Server URL   : {public_url}')
+        print(f'  3. Access Token        : {auth_token}')
+        print('  Note: Quick Tunnel URLs change on restart. For a fixed URL,')
+        print('        use Tailscale Funnel (`--remote tailscale`) or Named Tunnel.')
+        print('=' * 66 + '\n')
+        return {'tool': 'cloudflare', 'url': public_url, 'stop': _stop}
+
+    # Tailscale Funnel
+    print(f'\n[Remote Tunnel] Enabling Tailscale Funnel for local port {port}...')
+    funnel_url = None
+    try:
+        st = subprocess.run([bin_path, 'status', '--json'], capture_output=True, text=True, timeout=5)
+        if st.returncode == 0:
+            data = json.loads(st.stdout or '{}')
+            dns = ((data.get('Self') or {}).get('DNSName') or '').rstrip('.')
+            if dns:
+                funnel_url = f'https://{dns}'
+    except Exception:
+        pass
+
+    res = subprocess.run([bin_path, 'funnel', '--bg', str(port)], capture_output=True, text=True)
+    if res.returncode != 0:
+        print('[Remote Tunnel] Could not enable Tailscale Funnel automatically:')
+        print('   ', (res.stderr or res.stdout or '').strip())
+        print(f'  Check Tailscale login + Funnel ACL, then run: {bin_path} funnel {port}')
+        return None
+
+    def _stop_ts():
+        try:
+            subprocess.run([bin_path, 'funnel', '--https=443', 'off'], capture_output=True, timeout=4)
+        except Exception:
+            pass
+
+    print('\n' + '=' * 66)
+    print('  REMOTE HTTPS TUNNEL READY (Tailscale Funnel — Permanent URL)')
+    print('=' * 66)
+    print('  1. Open on any device  : https://mahesh-devani.github.io/5thGradeCBSE/')
+    if funnel_url:
+        print(f'  2. Ollama Server URL   : {funnel_url}')
+    print(f'  3. Access Token        : {auth_token}')
+    print('=' * 66 + '\n')
+    return {'tool': 'tailscale', 'url': funnel_url, 'stop': _stop_ts}
+
+
 def main():
     parser = argparse.ArgumentParser(description='5thGradeCBSE Local & LAN Wi-Fi Ollama Bridge')
     parser.add_argument('--ollama-url', default='http://127.0.0.1:11434', help='Upstream Ollama URL (default: http://127.0.0.1:11434)')
@@ -474,8 +640,17 @@ def main():
     parser.add_argument('--pull', action='store_true', help='Automatically pull --model if missing')
     parser.add_argument('--auth-token', default=None, help='Optional Bearer token required to access proxy endpoints')
     parser.add_argument('--https', action='store_true', help='Serve Ollama bridge over HTTPS (self-signed cert)')
+    parser.add_argument(
+        '--remote',
+        nargs='?',
+        const='auto',
+        default='none',
+        choices=['none', 'auto', 'cloudflare', 'tailscale'],
+        help='Expose local bridge remotely over HTTPS via Cloudflare Tunnel or Tailscale Funnel (auto-generates auth token)',
+    )
     args = parser.parse_args()
 
+    effective_token = resolve_remote_auth_token(args.remote, args.auth_token)
     lan_ip = get_lan_ip()
     installed_models = ensure_ollama_ready(args.ollama_url, model=args.model, auto_pull=args.pull)
 
@@ -483,7 +658,7 @@ def main():
         bind_host='0.0.0.0',
         port=args.port,
         ollama_url=args.ollama_url,
-        auth_token=args.auth_token,
+        auth_token=effective_token,
         serve_static_dir=None if args.no_app else PROJECT_ROOT,
     )
 
@@ -518,21 +693,31 @@ def main():
     if app_server:
         print(f'  Extra App Port (HTTP) : http://{lan_ip}:{bound_app_port}/')
     print(f'  Installed Models      : {", ".join(installed_models) if installed_models else "(none found yet)"}')
-    if args.auth_token:
+    if effective_token:
         print('  Bearer Auth           : ENABLED (enter token in Voice & AI settings)')
     if proto == 'https':
         print(f'  TLS Note              : On your phone/iPad, visit {proto}://{lan_ip}:{args.port}/ once and accept the local cert.')
     else:
-        print('  Tip for GitHub Pages / Mobile Mic: Pass --https to enable HTTPS LAN + mic on iPads/phones.')
+        print('  Tip for GitHub Pages / Mobile Mic: Pass --https (LAN) or --remote (Cloudflare / Tailscale HTTPS).')
     print('-' * 66)
     print('  In Voice & AI Settings -> Provider = Ollama -> Server URL:')
     print(f'    Enter: {proto}://{lan_ip}:{args.port}')
     print('  Press Ctrl+C to stop.\n')
 
+    tunnel_handle = None
+    if args.remote != 'none':
+        # Note: tunnel forwards plain HTTP 127.0.0.1:{port} unless --https wasn't set
+        if args.https:
+            print('[Remote Tunnel] Note: Omit --https when pairing with --remote; the tunnel provides public TLS.')
+        else:
+            tunnel_handle = start_remote_tunnel(args.remote, args.port, effective_token)
+
     try:
         bridge.serve_forever()
     except KeyboardInterrupt:
         print('\nShutting down Ollama bridge...')
+        if tunnel_handle and callable(tunnel_handle.get('stop')):
+            tunnel_handle['stop']()
         bridge.shutdown()
         bridge.server_close()
         if app_server:

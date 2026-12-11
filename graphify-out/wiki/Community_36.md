@@ -1,13 +1,14 @@
 # Community 36
 
-> 10 nodes
+> 11 nodes
 
 ## Key Concepts
 
 - **📚 5th Grade CBSE — Interactive Learning Hub** (8 connections) — `README.md`
-- **🚀 Quick Start** (3 connections) — `README.md`
+- **🚀 Quick Start** (4 connections) — `README.md`
 - **1. View Locally** (1 connections) — `README.md`
 - **2. Host on GitHub Pages** (1 connections) — `README.md`
+- **3. Connect Your Own Ollama / Mac Studio Host (Wi-Fi LAN & Remote HTTPS)** (1 connections) — `README.md`
 - **🛠️ Architecture & Development Standards** (1 connections) — `README.md`
 - **📋 Available Subjects & Roadmap** (1 connections) — `README.md`
 - **🤝 Contributing** (1 connections) — `README.md`
@@ -25,7 +26,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 10 (100%)
+- EXTRACTED: 11 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

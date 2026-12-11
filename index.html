@@ -535,12 +535,12 @@
               </p>
 
               <div class="form-group" style="margin-bottom: 8px;">
-                <label for="input-ollama-url" style="font-size: 0.78rem;">Ollama Server URL (Local, Wi-Fi LAN, or Future Remote HTTPS)</label>
-                <input type="url" id="input-ollama-url" class="form-input" style="font-family: monospace; font-size: 0.8rem;" placeholder="http://localhost:11434 or http://192.168.1.x:11435" />
+                <label for="input-ollama-url" style="font-size: 0.78rem;">Ollama Server URL (Local, Wi-Fi LAN, or Remote HTTPS Tunnel)</label>
+                <input type="url" id="input-ollama-url" class="form-input" style="font-family: monospace; font-size: 0.8rem;" placeholder="https://your-tunnel.trycloudflare.com or http://localhost:11434" />
               </div>
 
               <div id="ollama-mixed-content-warn" style="display: none; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 6px; padding: 7px 9px; margin-bottom: 8px; font-size: 0.74rem; color: #fde047; line-height: 1.4;">
-                ⚠️ <strong>HTTPS Browser Notice:</strong> Browsers block plain <code>http://192.168...</code> LAN calls from an <code>https://</code> page. On Wi-Fi devices, either open the app URL printed by <code>python3 scripts/ollama_bridge.py</code>, or start the bridge with <code>--https</code>.
+                ⚠️ <strong>HTTPS Browser Notice:</strong> Browsers block plain <code>http://192.168...</code> LAN calls from an <code>https://</code> page. On Wi-Fi, open the local URL printed by <code>python3 scripts/ollama_bridge.py</code> (or pass <code>--https</code>); outside home Wi-Fi, use <code>--remote</code> below.
               </div>
 
               <div class="form-group" style="margin-bottom: 8px;">
@@ -554,10 +554,10 @@
 
               <div class="form-group" style="margin-bottom: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                  <label for="input-ollama-token" style="font-size: 0.76rem;">Optional Access Token <span style="color: var(--text-muted);">(for remote proxy / tunnel)</span></label>
+                  <label for="input-ollama-token" style="font-size: 0.76rem;">Access Token <span style="color: var(--text-muted);">(required for public remote tunnels)</span></label>
                   <button type="button" class="btn-text-toggle" id="btn-toggle-ollama-token" style="font-size: 0.75rem;">👁️ Show</button>
                 </div>
-                <input type="password" id="input-ollama-token" class="form-input" style="font-family: monospace; font-size: 0.8rem;" placeholder="Leave blank for local / home Wi-Fi" autocomplete="off" />
+                <input type="password" id="input-ollama-token" class="form-input" style="font-family: monospace; font-size: 0.8rem;" placeholder="Paste token printed by --remote (blank on local Wi-Fi)" autocomplete="off" />
               </div>
 
               <div style="display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap;">
@@ -568,8 +568,20 @@
               </div>
 
               <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.1); font-size: 0.73rem; color: var(--text-muted); line-height: 1.45;">
-                💻 <strong>Mac Studio / Host Launch Helper:</strong> Run on the computer hosting Ollama:<br/>
-                <code style="display: inline-block; margin-top: 3px; padding: 2px 6px; background: rgba(15,23,42,0.85); border-radius: 4px; color: #93c5fd;">python3 scripts/ollama_bridge.py</code>
+                💻 <strong>Home Wi-Fi Helper:</strong> Run on the Mac/PC hosting Ollama:<br/>
+                <code style="display: inline-block; max-width: 100%; overflow-wrap: anywhere; margin-top: 3px; padding: 2px 6px; background: rgba(15,23,42,0.85); border-radius: 4px; color: #93c5fd;">python3 scripts/ollama_bridge.py</code>
+
+                <details style="margin-top: 8px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 8px; padding: 6px 10px;">
+                  <summary style="cursor: pointer; color: #bae6fd; font-weight: 600; min-height: 36px; display: flex; align-items: center;">🌍 Outside Home Wi-Fi? Remote HTTPS Tunnel Guide</summary>
+                  <div style="margin-top: 6px; color: #cbd5e1; font-size: 0.73rem; line-height: 1.5;">
+                    <p style="margin: 0 0 6px 0;">Connect from anywhere (cellular 4G/5G, school, travel) with zero firewall port-forwarding:</p>
+                    <p style="margin: 0 0 4px 0;"><strong>Option 1 — Instant URL (Cloudflare Quick Tunnel, no account needed):</strong></p>
+                    <code style="display: block; max-width: 100%; overflow-wrap: anywhere; margin: 2px 0 6px 0; padding: 4px 6px; background: rgba(2,6,23,0.8); border-radius: 4px; color: #86efac;">brew install cloudflared<br/>python3 scripts/ollama_bridge.py --remote</code>
+                    <p style="margin: 0 0 4px 0;"><strong>Option 2 — Permanent URL (Tailscale Funnel, never changes across reboots):</strong></p>
+                    <code style="display: block; max-width: 100%; overflow-wrap: anywhere; margin: 2px 0 6px 0; padding: 4px 6px; background: rgba(2,6,23,0.8); border-radius: 4px; color: #93c5fd;">brew install --cask tailscale<br/>python3 scripts/ollama_bridge.py --remote tailscale</code>
+                    <p style="margin: 0;">Copy the printed <strong>HTTPS URL</strong> and auto-generated <strong>Access Token</strong> into the two boxes above, then tap <strong>Test Ollama Connection</strong>. The token protects your Mac Studio from public access and is never synced or exported.</p>
+                  </div>
+                </details>
               </div>
             </div>
           </div>

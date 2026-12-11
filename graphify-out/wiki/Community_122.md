@@ -1,27 +1,40 @@
 # Community 122
 
-> 5 nodes
+> 12 nodes
 
 ## Key Concepts
 
-- **⚠️ 4. Critical Technical Gotchas & Rules** (5 connections) — `hindi_vyakaran/AGENTS.md`
-- **Gotcha 1: CSS Brace Balance Before Media Queries (CRITICAL)** (1 connections) — `hindi_vyakaran/AGENTS.md`
-- **Gotcha 2: Mobile Overflow Prevention** (1 connections) — `hindi_vyakaran/AGENTS.md`
-- **Gotcha 3: Stacking Context for Off-Canvas Drawer** (1 connections) — `hindi_vyakaran/AGENTS.md`
-- **Gotcha 4: Session State Persistence Across Refreshes (MANDATORY)** (1 connections) — `hindi_vyakaran/AGENTS.md`
+- **YN()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **CN()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **DN()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **NN()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **uC()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **BN()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **gN()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **oN()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **QN()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.writeCheckpoint()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **sN()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 
 ## Relationships
 
-- [Community 13](Community_13.md) (1 shared connections)
+- [Community 28](Community_28.md) (10 shared connections)
+- [Community 92](Community_92.md) (2 shared connections)
+- [Community 98](Community_98.md) (2 shared connections)
+- [Community 118](Community_118.md) (1 shared connections)
+- [Community 130](Community_130.md) (1 shared connections)
+- [Community 102](Community_102.md) (1 shared connections)
+- [Community 75](Community_75.md) (1 shared connections)
 
 ## Source Files
 
-- `hindi_vyakaran/AGENTS.md`
+- `shared/vendor/web-llm-0.2.89.mjs`
 
 ## Audit Trail
 
-- EXTRACTED: 5 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 29 (97%)
+- INFERRED: 1 (3%)
 - AMBIGUOUS: 0 (0%)
 
 ---
