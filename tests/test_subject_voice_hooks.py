@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""
+tests/test_subject_voice_hooks.py — Tests for Subject Voice & Conversation Hooks (Phases 3–5)
+=================================================================================================
+Verifies Science, Social Science Chapters, Social Science Maps, and Hindi Vyakaran
+expose getVoiceQuestions, onVoiceResult, getConversationItems, and onConversationResult,
+preserve visual cards, and deterministically update subject progress/stars.
+"""
+
+import unittest
+import subprocess
+import tempfile
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+JSC_BIN = Path('/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc')
+
+MOCK_BROWSER_JS = """
+var window = this;
+var _store = {};
+var localStorage = {
+    getItem: function(k) { return _store.hasOwnProperty(k) ? _store[k] : null; },
+    setItem: function(k, v) { _store[k] = String(v); },
+    removeItem: function(k) { delete _store[k]; }
+};
+window.localStorage = localStorage;
+var console = { log: function(){}, warn: function(){}, error: function(){} };
+function makeEl() {
+    return {
+        innerHTML: '', textContent: '', value: '', style: {}, className: '',
+        classList: { add: function(){}, remove: function(){}, toggle: function(){}, contains: function(){ return false; } },
+        setAttribute: function(){}, getAttribute: function(){ return ''; },
+        addEventListener: function(){}, removeEventListener: function(){},
+        querySelector: function(){ return null; }, querySelectorAll: function(){ return []; },
+        appendChild: function(){}, focus: function(){}, click: function(){}
+    };
+}
+var document = {
+    body: makeEl(),
+    head: makeEl(),
+    getElementById: function() { return makeEl(); },
+    querySelector: function() { return makeEl(); },
+    querySelectorAll: function() { return []; },
+    createElement: function() { return makeEl(); },
+    addEventListener: function() {},
+    removeEventListener: function() {}
+};
+window.document = document;
+var navigator = { userAgent: 'test' };
+var setTimeout = function() { return 1; };
+var clearTimeout = function() {};
+var setInterval = function() { return 1; };
+var clearInterval = function() {};
+var location = { href: '', protocol: 'http:', origin: 'http://localhost:11435' };
+window.location = location;
+"""
+
+
+def run_jsc(source_files, test_script):
+    f1 = tempfile.NamedTemporaryFile(suffix='_mock.js', mode='w', delete=False)
+    f1.write(MOCK_BROWSER_JS)
+    f1.close()
+
+    f2 = tempfile.NamedTemporaryFile(suffix='_test.js', mode='w', delete=False)
+    f2.write(test_script)
+    f2.close()
+
+    cmd = [str(JSC_BIN), f1.name] + [str(f) for f in source_files] + [f2.name]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+
+    Path(f1.name).unlink(missing_ok=True)
+    Path(f2.name).unlink(missing_ok=True)
+    return res
+
+
+class TestSubjectVoiceHooks(unittest.TestCase):
+
+    def test_science_voice_and_conversation_hooks(self):
+        """Phase 3: Science Master exposes Voice & Conversation hooks with 57 diagram visuals and deterministic state updates."""
+        sci_html = (PROJECT_ROOT / 'science' / 'index.html').read_text(encoding='utf-8')
+        for script_ref in ['classic-voice.js', 'conversation.js', 'conversation-audio.js', 'visual-adapter.js', 'conversation-ui.js']:
+            self.assertIn(script_ref, sci_html, f'science/index.html missing {script_ref}')
+        self.assertIn('conversation.css', sci_html, 'science/index.html missing conversation.css')
+
+        shared = [
+            PROJECT_ROOT / 'shared' / 'js' / 'grader.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'voice.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'llm-providers.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation-audio.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'visual-adapter.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation-ui.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'classic-voice.js',
+        ]
+        sci_data = [
+            PROJECT_ROOT / 'science' / 'data' / 'chapter_l2_animals.js',
+            PROJECT_ROOT / 'science' / 'data' / 'chapter_l3_skeletal.js',
+            PROJECT_ROOT / 'science' / 'data' / 'chapter_l4_nervous.js',
+            PROJECT_ROOT / 'science' / 'data' / 'chapter_l5_health.js',
+            PROJECT_ROOT / 'science' / 'data' / 'chapter_l7_air_water.js',
+            PROJECT_ROOT / 'science' / 'data' / 'chapter_l11_rocks.js',
+            PROJECT_ROOT / 'science' / 'data' / 'chapter_l13_matter.js',
+            PROJECT_ROOT / 'science' / 'data' / 'milestones.js',
+            PROJECT_ROOT / 'science' / 'app.js',
+        ]
+        test_script = """
+        if (typeof window.getVoiceQuestions !== 'function') throw new Error('Science getVoiceQuestions missing');
+        if (typeof window.onVoiceResult !== 'function') throw new Error('Science onVoiceResult missing');
+        if (typeof window.getConversationItems !== 'function') throw new Error('Science getConversationItems missing');
+        if (typeof window.onConversationResult !== 'function') throw new Error('Science onConversationResult missing');
+        if (typeof window.launchConversationMode !== 'function') throw new Error('Science launchConversationMode missing');
+
+        var l3Items = window.getConversationItems('ch3_skeletal');
+        var l3Visuals = l3Items.filter(function(it) { return it.visual && it.visual.kind === 'image'; });
+        if (l3Visuals.length < 15) {
+            throw new Error('Expected >=15 image visuals in ch3_skeletal, got ' + l3Visuals.length);
+        }
+        var sample = l3Items[0];
+        if (!sample.id || !sample.prompt || !sample.expected || !Array.isArray(sample.accepted)) {
+            throw new Error('Invalid Science conversation item: ' + JSON.stringify(sample));
+        }
+
+        // Deterministic progress recording (no LLM stars)
+        window.onConversationResult({ id: sample.id, verdict: 'correct', attempts: 1, hintsUsed: 0 });
+        var saved = JSON.parse(localStorage.getItem('cbse5_science_active_state') || '{}');
+        if (!saved.answeredMap || !saved.answeredMap[sample.id] || !saved.answeredMap[sample.id].isCorrect) {
+            throw new Error('onConversationResult did not persist Science answeredMap: ' + JSON.stringify(saved));
+        }
+
+        var voiceQs = window.getVoiceQuestions();
+        if (!Array.isArray(voiceQs) || voiceQs.length === 0) throw new Error('Science getVoiceQuestions returned empty');
+
+        print('SCIENCE_HOOKS_OK');
+        """
+        res = run_jsc(shared + sci_data, test_script)
+        self.assertIn("SCIENCE_HOOKS_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -227,7 +227,7 @@
       }
 
       var rawPrompt = q.body || q.question || '';
-      var visual = normalizeVisual(q, { assetPrefix: assetPrefix || '../science/' });
+      var visual = normalizeVisual(q, { assetPrefix: assetPrefix !== undefined ? assetPrefix : '../science/' });
       if (visual && q.image && !q.visualDescription && diagramCaptionByPath[q.image]) {
         var extraCue = scrubExpectedFromDescription(diagramCaptionByPath[q.image], expected);
         if (visual.description.indexOf(extraCue) === -1) {
@@ -260,7 +260,7 @@
    */
   function adaptSSTQuestions(chapterData, assetPrefix) {
     if (!chapterData || !Array.isArray(chapterData.practiceQuestions)) return [];
-    var prefix = assetPrefix || '../sst_chapters/';
+    var prefix = assetPrefix !== undefined ? assetPrefix : '../sst_chapters/';
     var letters = ['a', 'b', 'c', 'd'];
 
     // Collect learnCard diagrams so diagram-relevant questions receive inline visuals automatically
@@ -473,7 +473,7 @@
    */
   function adaptHindiChitraScenes(scenesData, assetPrefix) {
     if (!Array.isArray(scenesData)) return [];
-    var prefix = assetPrefix || '../hindi_vyakaran/';
+    var prefix = assetPrefix !== undefined ? assetPrefix : '../hindi_vyakaran/';
     var out = [];
 
     for (var i = 0; i < scenesData.length; i++) {

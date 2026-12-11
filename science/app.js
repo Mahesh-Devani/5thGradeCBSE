@@ -45,6 +45,7 @@ let state = {
   activePracticeFilter: 'all', // 'all' | 'mcq' | 'whoami' | 'compare' | 'oddone' | 'scenario'
   activeWsFilter: 'all', // 'all' | 1 | 2 | 3
   currentQuestionIndex: 0,
+  voiceMode: false,
   questionQueue: [],
   scoreCorrect: 0,
   scoreWrong: 0,
@@ -92,7 +93,8 @@ function saveActiveState() {
       trapAnswers: state.trapAnswers,
       chapterProgress: state.chapterProgress,
       worksheetSettings: state.worksheetSettings,
-      activeWsFilter: state.activeWsFilter
+      activeWsFilter: state.activeWsFilter,
+      voiceMode: Boolean(state.voiceMode)
     };
     localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(serialized));
   } catch (e) {
@@ -128,6 +130,9 @@ function loadActiveState() {
       }
       if (parsed.trapAnswers) {
         state.trapAnswers = parsed.trapAnswers;
+      }
+      if (typeof parsed.voiceMode === 'boolean') {
+        state.voiceMode = parsed.voiceMode;
       }
       if (parsed.chapterProgress && typeof parsed.chapterProgress === 'object') {
         state.chapterProgress = parsed.chapterProgress;
@@ -2207,6 +2212,38 @@ function renderTrapsView(container) {
   container.innerHTML = html;
   bindMasteryBannerEvents(container, ch.id);
 
+  const voiceMount = document.getElementById('voice-mode-mount');
+  if (voiceMount && typeof window !== 'undefined' && window.ClassicVoiceDock) {
+    const voiceQList = getVoiceQuestions();
+    const curVoiceQ = voiceQList.find(item => item.id === q.id) || voiceQList[0] || null;
+    window.ClassicVoiceDock.mount(voiceMount, {
+      lang: 'en-IN',
+      voiceMode: state.voiceMode,
+      isAnswered: isAnswered,
+      question: curVoiceQ,
+      onToggleVoiceMode: () => {
+        state.voiceMode = !state.voiceMode;
+        if (window.VoiceIO) { window.VoiceIO.stopSpeaking(); window.VoiceIO.stopListening(); }
+        saveActiveState();
+        renderPracticeView(container);
+        if (state.voiceMode && !isAnswered && curVoiceQ) {
+          setTimeout(() => window.ClassicVoiceDock.speakPrompt(curVoiceQ.spokenPrompt || curVoiceQ.prompt, 'en-IN'), 300);
+        }
+      },
+      onLaunchConversation: () => launchConversationMode(),
+      onAnswerEvaluated: (res) => {
+        onVoiceResult(res);
+      },
+      onSkip: () => {
+        if (state.currentQuestionIndex < filtered.length - 1) {
+          state.currentQuestionIndex++;
+          saveActiveState();
+          renderPracticeView(container);
+        }
+      }
+    });
+  }
+
   // Event Listeners for Trap Options
   const optionBtns = container.querySelectorAll('.trap-option-btn');
   optionBtns.forEach(btn => {
@@ -2322,6 +2359,9 @@ function renderPracticeView(container) {
         </div>
       </div>
 
+      <!-- Voice Mode Bar & Dock -->
+      <div id="voice-mode-mount"></div>
+
       <!-- Question Card -->
       <div class="question-card">
         <div class="question-meta-row">
@@ -2378,6 +2418,38 @@ function renderPracticeView(container) {
 
   container.innerHTML = html;
   bindMasteryBannerEvents(container, ch.id);
+
+  const voiceMount = document.getElementById('voice-mode-mount');
+  if (voiceMount && typeof window !== 'undefined' && window.ClassicVoiceDock) {
+    const voiceQList = getVoiceQuestions();
+    const curVoiceQ = voiceQList.find(item => item.id === q.id) || voiceQList[0] || null;
+    window.ClassicVoiceDock.mount(voiceMount, {
+      lang: 'en-IN',
+      voiceMode: state.voiceMode,
+      isAnswered: isAnswered,
+      question: curVoiceQ,
+      onToggleVoiceMode: () => {
+        state.voiceMode = !state.voiceMode;
+        if (window.VoiceIO) { window.VoiceIO.stopSpeaking(); window.VoiceIO.stopListening(); }
+        saveActiveState();
+        renderPracticeView(container);
+        if (state.voiceMode && !isAnswered && curVoiceQ) {
+          setTimeout(() => window.ClassicVoiceDock.speakPrompt(curVoiceQ.spokenPrompt || curVoiceQ.prompt, 'en-IN'), 300);
+        }
+      },
+      onLaunchConversation: () => launchConversationMode(),
+      onAnswerEvaluated: (res) => {
+        onVoiceResult(res);
+      },
+      onSkip: () => {
+        if (state.currentQuestionIndex < filtered.length - 1) {
+          state.currentQuestionIndex++;
+          saveActiveState();
+          renderPracticeView(container);
+        }
+      }
+    });
+  }
 
   // Worksheet filter click handlers
   const wsFilterPills = container.querySelectorAll('.ws-filter');
@@ -2522,6 +2594,38 @@ function renderChallengeView(container) {
 
   container.innerHTML = html;
   bindMasteryBannerEvents(container, ch.id);
+
+  const voiceMount = document.getElementById('voice-mode-mount');
+  if (voiceMount && typeof window !== 'undefined' && window.ClassicVoiceDock) {
+    const voiceQList = getVoiceQuestions();
+    const curVoiceQ = voiceQList.find(item => item.id === q.id) || voiceQList[0] || null;
+    window.ClassicVoiceDock.mount(voiceMount, {
+      lang: 'en-IN',
+      voiceMode: state.voiceMode,
+      isAnswered: isAnswered,
+      question: curVoiceQ,
+      onToggleVoiceMode: () => {
+        state.voiceMode = !state.voiceMode;
+        if (window.VoiceIO) { window.VoiceIO.stopSpeaking(); window.VoiceIO.stopListening(); }
+        saveActiveState();
+        renderPracticeView(container);
+        if (state.voiceMode && !isAnswered && curVoiceQ) {
+          setTimeout(() => window.ClassicVoiceDock.speakPrompt(curVoiceQ.spokenPrompt || curVoiceQ.prompt, 'en-IN'), 300);
+        }
+      },
+      onLaunchConversation: () => launchConversationMode(),
+      onAnswerEvaluated: (res) => {
+        onVoiceResult(res);
+      },
+      onSkip: () => {
+        if (state.currentQuestionIndex < filtered.length - 1) {
+          state.currentQuestionIndex++;
+          saveActiveState();
+          renderPracticeView(container);
+        }
+      }
+    });
+  }
 
   const startBtn = document.getElementById('btn-start-sprint');
   if (startBtn) {
@@ -3693,6 +3797,38 @@ function renderRevisionView(container) {
 
   container.innerHTML = html;
   bindMasteryBannerEvents(container, ch.id);
+
+  const voiceMount = document.getElementById('voice-mode-mount');
+  if (voiceMount && typeof window !== 'undefined' && window.ClassicVoiceDock) {
+    const voiceQList = getVoiceQuestions();
+    const curVoiceQ = voiceQList.find(item => item.id === q.id) || voiceQList[0] || null;
+    window.ClassicVoiceDock.mount(voiceMount, {
+      lang: 'en-IN',
+      voiceMode: state.voiceMode,
+      isAnswered: isAnswered,
+      question: curVoiceQ,
+      onToggleVoiceMode: () => {
+        state.voiceMode = !state.voiceMode;
+        if (window.VoiceIO) { window.VoiceIO.stopSpeaking(); window.VoiceIO.stopListening(); }
+        saveActiveState();
+        renderPracticeView(container);
+        if (state.voiceMode && !isAnswered && curVoiceQ) {
+          setTimeout(() => window.ClassicVoiceDock.speakPrompt(curVoiceQ.spokenPrompt || curVoiceQ.prompt, 'en-IN'), 300);
+        }
+      },
+      onLaunchConversation: () => launchConversationMode(),
+      onAnswerEvaluated: (res) => {
+        onVoiceResult(res);
+      },
+      onSkip: () => {
+        if (state.currentQuestionIndex < filtered.length - 1) {
+          state.currentQuestionIndex++;
+          saveActiveState();
+          renderPracticeView(container);
+        }
+      }
+    });
+  }
 }
 
 // ==========================================================================
@@ -3785,4 +3921,113 @@ function triggerFlash(type) {
   setTimeout(() => {
     el.className = 'feedback-flash';
   }, 350);
+}
+
+// ==========================================================================
+// PER-SUBJECT VOICE & LIVE CONVERSATION HOOKS (Phase 3)
+// ==========================================================================
+function getVoiceQuestions() {
+  const ch = getActiveChapter();
+  if (!ch || !Array.isArray(ch.questions)) return [];
+  if (typeof window !== 'undefined' && window.VisualAdapter && typeof window.VisualAdapter.adaptScienceQuestions === 'function') {
+    return window.VisualAdapter.adaptScienceQuestions(ch, '');
+  }
+  const letters = ['a', 'b', 'c', 'd'];
+  return ch.questions.map((q, idx) => {
+    const opts = Array.isArray(q.options) ? q.options : [];
+    const expected = opts[q.correct] || '';
+    const letter = letters[q.correct] || '';
+    return {
+      id: q.id || `sci_q_${idx}`,
+      prompt: String(q.body || q.question || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+      spokenPrompt: String(q.body || q.question || '').replace(/<[^>]+>/g, ' ').replace(/_{2,}/g, 'blank').replace(/\s+/g, ' ').trim(),
+      accepted: expected ? [expected, letter, `option ${letter}`, `choice ${letter}`] : [],
+      expected: expected,
+      explanation: q.explanation || '',
+      lang: 'en-IN',
+      type: opts.length ? 'closed' : 'open'
+    };
+  });
+}
+
+function onVoiceResult({ id, correct }) {
+  const ch = getActiveChapter();
+  if (!ch || !Array.isArray(ch.questions)) return;
+  const q = ch.questions.find(item => item.id === id) || ch.questions[state.currentQuestionIndex];
+  if (!q || state.answeredMap[q.id]) return;
+
+  const chosenIndex = correct ? q.correct : (q.correct === 0 ? 1 : 0);
+  state.answeredMap[q.id] = { selectedIndex: chosenIndex, isCorrect: Boolean(correct) };
+  if (correct) {
+    state.scoreCorrect++;
+    AudioController.correct();
+    triggerFlash('correct');
+    evaluateAndAwardStars(state.activeChapterId);
+  } else {
+    state.scoreWrong++;
+    AudioController.wrong();
+    triggerFlash('wrong');
+  }
+  saveActiveState();
+  const vp = document.getElementById('content-viewport');
+  if (vp && state.activeMode === 'practice') renderPracticeView(vp);
+}
+
+function getConversationItems(chapterId) {
+  const targetId = chapterId || state.activeChapterId;
+  const ch = CHAPTERS_DATA.find(c => c.id === targetId) || getActiveChapter();
+  if (!ch) return [];
+  if (typeof window !== 'undefined' && window.VisualAdapter && typeof window.VisualAdapter.adaptScienceQuestions === 'function') {
+    return window.VisualAdapter.adaptScienceQuestions(ch, '');
+  }
+  return getVoiceQuestions();
+}
+
+function onConversationResult({ id, verdict }) {
+  if (!id) return;
+  const ch = CHAPTERS_DATA.find(c => Array.isArray(c.questions) && c.questions.some(q => q.id === id)) || getActiveChapter();
+  if (!ch) return;
+  const q = ch.questions.find(item => item.id === id);
+  const isCorrect = verdict === 'correct';
+  const prev = state.answeredMap[id];
+  const chosenIndex = (q && typeof q.correct === 'number')
+    ? (isCorrect ? q.correct : (q.correct === 0 ? 1 : 0))
+    : (isCorrect ? 0 : 1);
+
+  state.answeredMap[id] = { selectedIndex: chosenIndex, isCorrect: isCorrect };
+  if (!prev) {
+    if (isCorrect) state.scoreCorrect++;
+    else if (verdict !== 'skipped') state.scoreWrong++;
+  }
+  evaluateAndAwardStars(ch.id, true);
+  saveActiveState();
+  updateSidebarProgress();
+  updateTopBarPassportButton();
+}
+
+function launchConversationMode() {
+  if (typeof window === 'undefined' || !window.ConversationUI) return;
+  const ch = getActiveChapter();
+  const items = getConversationItems(ch ? ch.id : state.activeChapterId);
+  window.ConversationUI.open({
+    topicId: ch ? ch.id : state.activeChapterId,
+    topicTitle: ch ? `${ch.number}: ${ch.title}` : 'Science Master',
+    items: items,
+    homeUrl: '../index.html',
+    onResult: onConversationResult,
+    onUseClassicVoice: () => {
+      state.voiceMode = true;
+      saveActiveState();
+      const vp = document.getElementById('content-viewport');
+      if (vp) renderPracticeView(vp);
+    }
+  });
+}
+
+if (typeof window !== 'undefined') {
+  window.getVoiceQuestions = getVoiceQuestions;
+  window.onVoiceResult = onVoiceResult;
+  window.getConversationItems = getConversationItems;
+  window.onConversationResult = onConversationResult;
+  window.launchConversationMode = launchConversationMode;
 }
