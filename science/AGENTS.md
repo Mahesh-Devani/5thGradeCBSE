@@ -97,3 +97,11 @@ The app persists state in `localStorage`:
    `.sidebar-backdrop` and `.sidebar` are sibling elements inside `.app-container`.
 3. **No Horizontal Scrolling**:
    `html, body { overflow-x: hidden; width: 100%; }` and `.app-container { flex-direction: column; overflow-x: hidden; }` on `max-width: 860px`.
+
+---
+
+## 5. Voice & Live Conversation Hooks
+
+- Exposes `window.getVoiceQuestions()`, `window.onVoiceResult()`, `window.getConversationItems(chapterId)`, `window.onConversationResult()`, and `window.launchConversationMode()`.
+- Uses shared `ClassicVoiceDock` (`shared/js/classic-voice.js`) and `VisualAdapter.adaptScienceQuestions()` so all **57 diagram/image questions** render inline (tap-to-enlarge) with spoiler-free visual context.
+- Persists `voiceMode` in `cbse5_science_active_state` and updates `cbse5_science_stars_<chapterId>` monotonically via `evaluateAndAwardStars()`.

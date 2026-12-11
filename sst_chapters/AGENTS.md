@@ -129,3 +129,11 @@ The milestone check function receives a progress snapshot `d` from `getChapterPr
   ```
   The output MUST be `Open braces: 0`.
 - Mobile screens (`max-width: 860px`): Collapsible off-canvas drawer with `.sidebar-backdrop` sibling. Touch targets $\ge 44\text{px}$.
+
+---
+
+## 4. Voice & Live Conversation Hooks
+
+- Exposes `window.getVoiceQuestions()`, `window.onVoiceResult()`, `window.getConversationItems(chapterId)`, `window.onConversationResult()`, and `window.launchConversationMode()`.
+- Powered by `ClassicVoiceDock` and `VisualAdapter.adaptSSTQuestions()` covering `blank`, `tf`, `mcq`, `match`, `short`/`long` open-ended rubrics, and chapter diagrams (such as Greenland `l6_*` PNGs).
+- Persists `voiceMode` in `cbse5_sst_active_state` and updates `cbse5_sst_stars_<chapterId>` monotonically.

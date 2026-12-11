@@ -431,6 +431,15 @@ interface CBSEVoiceSettings {
   /** Speech recognition and TTS language/accent ('en-IN' | 'hi-IN') */
   lang: string;
 
+  /** Speech output source ('auto' uses Mac Studio bridge /api/tts if active, else browser TTS) */
+  ttsSource?: 'auto' | 'browser' | 'bridge';
+
+  /** Preferred browser/host TTS voice name saved per language */
+  ttsVoice?: {
+    'en-IN'?: string;
+    'hi-IN'?: string;
+  };
+
   /** Active AI grading engine for open-ended answers */
   provider: 'off' | 'ollama' | 'local' | 'anthropic' | 'openai' | 'gemini';
 

@@ -144,3 +144,11 @@ To add a new map (e.g., *Major Grasslands of the World*, *Indian States*, or *Co
 3. If applicable, add a direction guide under `directions: { 'North': [...], ... }`.
 4. Run `python scripts/build_app.py`.
 5. The sidebar, Learn mode, Quiz mode, Timed mode, scoring, and Printable worksheets will **automatically** adapt without any further code changes!
+
+---
+
+## 🎙️ Voice & Live Conversation Hooks
+
+- Exposes `window.getVoiceQuestions()`, `window.onVoiceResult()`, `window.getConversationItems(mapId)`, `window.onConversationResult()`, and `window.launchConversationMode()`.
+- Uses `VisualAdapter.adaptMapQuestion()` to render sanitized, label-stripped inline `<svg>` outline maps (`kind: 'svg'`) with non-spoiler compass direction clues while keeping Survey of India boundaries intact.
+- Mounts `ClassicVoiceDock` inside Quiz mode info panel and persists scores to `sst-map-progress`.

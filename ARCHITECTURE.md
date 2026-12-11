@@ -558,28 +558,27 @@ The application provides an optional, fully accessible **Voice Q&A mode** design
 ┌────────────────────────────────────────────────────────┐
 │ Student Voice Interaction Layer                        │
 │                                                        │
-│  ├── VoiceIO (shared/js/voice.js)                      │
-│  │    ├── TTS: window.speechSynthesis (en-IN / hi-IN)   │
-│  │    └── STT: webkitSpeechRecognition / native STT    │
-│  │                                                     │
-│  ├── Rule-Based Evaluator (shared/js/grader.js)        │
-│  │    ├── Normalizer: fillers, homophones, numbers     │
-│  │    └── Strict Closed Evaluator: zero-fuzzy on short │
-│  │                                                     │
-│  └── Pluggable AI Grader (shared/js/llm-providers.js)  │
-│       ├── Off: 100% rule-based (default)               │
-│       ├── Ollama (Local / Wi-Fi LAN / Future Remote)   │
-│       ├── Local WebLLM: in-browser WebGPU (no cloud)   │
-│       ├── Anthropic Claude: direct browser call        │
-│       ├── OpenAI: direct browser call (JSON mode)      │
-│       └── Google Gemini: Generative Language API       │
+│  ├── VoiceIO & ClassicVoiceDock (voice.js, classic-voice.js)│
+│  │    ├── Smart Ranked TTS: speechSynthesis + Mac Bridge /api/tts│
+│  │    ├── STT: webkitSpeechRecognition / native STT            │
+│  │    └── Reusable Practice Voice Dock (44px+ touch targets)   │
+│  │                                                             │
+│  ├── Rule-Based Evaluator (shared/js/grader.js)                │
+│  │    ├── Normalizer: fillers, homophones, EN & HI digits/words│
+│  │    └── Strict Closed Evaluator: zero-fuzzy on short/order   │
+│  │                                                             │
+│  └── Pluggable AI Grader (shared/js/llm-providers.js)          │
+│       ├── Off: 100% rule-based (default)                       │
+│       ├── Ollama (Local / Wi-Fi LAN + Host /api/tts WAV)       │
+│       ├── Local WebLLM: in-browser WebGPU (vendored)           │
+│       ├── Anthropic Claude / OpenAI / Google Gemini            │
 └────────────────────────────────────────────────────────┘
 ```
 
 ### 1. Local / Wi-Fi Ollama Bridge (`scripts/ollama_bridge.py`) & Zero-Dependency WebLLM
 - **Local & Wi-Fi Ollama (`provider: 'ollama'`)**:
   - Eliminates per-refresh browser WebGPU weight loading by connecting directly to `/api/chat` and `/api/tags` on an Ollama host (`http://localhost:11434` or a powerhouse Mac Studio over LAN Wi-Fi).
-  - Run `python3 scripts/ollama_bridge.py` (100% Python 3 stdlib) on the Ollama host machine to auto-start Ollama if needed, inject CORS + Private Network Access headers (`Access-Control-Allow-Private-Network: true`), stream NDJSON chunks in real time, and optionally host the static PWA on LAN HTTP (`8089`) so tablets/phones avoid HTTPS Mixed-Content blocks.
+  - Run `python3 scripts/ollama_bridge.py` (100% Python 3 stdlib) on the Ollama host machine to auto-start Ollama if needed, inject CORS + Private Network Access headers (`Access-Control-Allow-Private-Network: true`), stream NDJSON chunks in real time, serve the static PWA + `/api/*` proxy together as an all-in-one same-origin server (`11435`), and synthesize natural host audio via **`/api/tts`** & **`/api/tts/voices`** (auto-detecting `kokoro`/`piper` if installed, or macOS `say` + `afconvert`).
   - Designed cleanly for **future remote access**: editable endpoint URL (`endpoints.ollama`), optional Bearer token (`cbse5_voice_ai_keys.ollama`), and `--https` / `--auth-token` support in `ollama_bridge.py`.
 - **In-Browser WebLLM**: The default app load strictly adheres to zero external runtime dependencies (`INV-2`).
 - `@mlc-ai/web-llm` v0.2.89 is **vendored locally under `shared/vendor/web-llm-0.2.89.mjs`** and loaded **strictly on demand via dynamic `import()`** only when the user explicitly enables Local WebLLM mode in Voice & AI settings. This keeps code same-origin and 100% offline-ready in the PWA cache (`sw.js`).
@@ -659,7 +658,14 @@ function onConversationResult(result: {
 - `shared/js/storage.js` filters out all sensitive keys matching `api_key`, `ai_keys`, `secret`, `_token`, and `transcript` during both `AppStorage.exportData()` and Google Drive cloud sync.
 - Transcripts from students are treated as **untrusted user input**: delimited with `<student_transcript>` tags, stripped of injection/spoofed `VERDICT:` prefixes, and guarded in the system prompt.
 
-### 4. Extension Points for Other Subjects
-- **Hindi Vyakaran**: Extend `shared/js/grader.js` homophone maps for Devanagari numerals and common Hindi phonetic variants; expose `getVoiceQuestions()` in `hindi_vyakaran/app.js`.
-- **Science / SST**: Connect `type: 'open'` questions to `LLMProviders.grade()` for verbal concept explanations (e.g., explaining why camel humps store fat, or how Greenlanders travel across ice).
-- **Maths Tables**: Fast verbal speed drill ("What is 14 times 7?") utilizing `VoiceGrader` number parsing.
+### 4. Onboarded Subjects & Visual Coverage
+- **English Grammar (`/english_grammer/`)**: Full Classic Voice + Live Conversation Mode with `requiresOptions` sentence-choice reading.
+- **Science Master (`/science/`)**: All 7 chapters onboarded via `ClassicVoiceDock` + `VisualAdapter.adaptScienceQuestions()` covering all **57 diagram/image questions** cleanly.
+- **Social Science Chapters (`/sst_chapters/`)**: All 7 chapters onboarded via `VisualAdapter.adaptSSTQuestions()` supporting `blank`, `tf`, `mcq`, `match`, `short`, **5-mark long answers** (`type: 'open'`), and chapter diagrams (`l6_*` Greenland PNGs).
+- **Social Science Maps (`/social_sicence_maps/`)**: All map quizzes onboarded via `VisualAdapter.adaptMapQuestion()` generating sanitized, label-stripped inline `<svg>` outline highlights (Survey of India compliant).
+- **Hindi Vyakaran (`/hindi_vyakaran/`)**: Full `hi-IN` onboarding across **Sangya**, **Vakyansh**, and all **6 Chitra Varnan scenes** (`realImage` + `altSvg` dual visual toggle), backed by Devanagari digit/number normalization and Devanagari voice intents.
+
+### 5. Remaining Extension Points
+- **Maths Master (`/maths/`)**: Verbal Times Tables & Mental Estimator drills utilizing `VoiceGrader` number parsing (`14 times 7` -> `98`).
+- **General Knowledge (`/general_knowledge/`)**: Wire interactive pull-out quizzes alongside `VisualAdapter.adaptGKPictureRounds()` (12 picture rounds already adapter-ready).
+- **Mac Studio Whisper STT (`/api/stt`)**: Optional host-side transcription fallback when mobile browser `SpeechRecognition` misses Hinglish or heavy accents.

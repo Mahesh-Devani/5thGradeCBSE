@@ -253,3 +253,11 @@ When modifying HTML or JavaScript, **DO NOT rename or delete these element IDs**
    - `puzzleSteps`: 5-sentence jumbled word steps.
    - `modelAnswer`: 5-sentence model answer paragraph and grammar tips.
 3. The sidebar scene list, navigation, and stars tracker will automatically adapt with zero extra HTML changes.
+
+---
+
+## 🎙️ Voice & Live Conversation Hooks (`hi-IN`)
+
+- Exposes `window.getVoiceQuestions()`, `window.onVoiceResult()`, `window.getConversationItems(moduleId)`, `window.onConversationResult()`, and `window.launchConversationMode(overrideModuleId)`.
+- Supports **Vakyansh**, **Sangya**, and all **6 Chitra Varnan** picture description scenes (`realImage` photo + cartoon `altSvg` switcher + `modelAnswer.fullParagraphHi` rubrics) in Hindi (`lang: 'hi-IN'`).
+- Backed by Devanagari digit/number normalization (`shared/js/grader.js`) and Devanagari voice intent matching (`shared/js/conversation.js`).
