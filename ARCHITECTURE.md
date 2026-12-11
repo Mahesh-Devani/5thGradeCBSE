@@ -650,7 +650,7 @@ function onConversationResult(result: {
 - **Deterministic Engine (`shared/js/conversation.js`)**: Explicit state machine (`IDLE → GREETING → ASKING → LISTENING → EVALUATING → FEEDBACK → (HINT | NEXT) → WRAPUP`, plus `PAUSED` and `ERROR`) owns item pointers, attempts (max 2 before reveal + single later requeue), hints, session caps (default 10 items / 15 min), and star recording. The LLM never decides scores or progression.
 - **Rule-Based First, Streaming Second**: Closed answers are checked first by `VoiceGrader.gradeClosed()` (strict zero-fuzzy on short/confusable grammar forms, ordered multi-word phrases). Wrong/ambiguous/open answers stream via `LLMProviders.streamTurn()` in `VERDICT: ... / SAY: ...` plain-text format so TTS begins speaking sentence-by-sentence immediately.
 - **Half-Duplex & Patient Endpointing (`shared/js/conversation-audio.js`)**: Never listens while speaking or muted. Waits 2s (3.2s Extra Patient) after speech to finalize; handles Chrome `onend`/`no-speech` auto-restarts silently; prompts gently after 8s silence (max 2 prompts); speaks one short filler (`"Hmm, let me check that."`) if AI takes > 2.5s.
-- **Visual Guard (`shared/js/visual-adapter.js`)**: `VisualAdapter` rejects all external URLs and converts Science `image` items, GK `pictureQuizzes`, or inline `<svg>` diagrams into safe cards. `ConversationEngine.resolveVisualReference()` ensures the LLM can only reference the active item's visual ID.
+- **Visual Guard (`shared/js/visual-adapter.js` & `conversation-ui.js`)**: `VisualAdapter` rejects all external URLs and converts Science `image` items, GK `pictureQuizzes`, or inline `<svg>` diagrams into safe cards (`loading="eager"`). `ConversationUI` embeds visual cards persistently inside their Question chat bubble in `#conv-chat-scroll` (plus a compact sticky active-diagram zoom pill in `#conv-visual-stage`) so diagrams remain visible in the transcript after advancing to subsequent items, while `ConversationEngine.resolveVisualReference()` restricts model references to the active item's visual ID.
 
 ### 4. Key Isolation, Transcript Privacy & Safety Rules
 - API keys live exclusively in `localStorage['cbse5_voice_ai_keys']`.
@@ -658,14 +658,15 @@ function onConversationResult(result: {
 - `shared/js/storage.js` filters out all sensitive keys matching `api_key`, `ai_keys`, `secret`, `_token`, and `transcript` during both `AppStorage.exportData()` and Google Drive cloud sync.
 - Transcripts from students are treated as **untrusted user input**: delimited with `<student_transcript>` tags, stripped of injection/spoofed `VERDICT:` prefixes, and guarded in the system prompt.
 
-### 4. Onboarded Subjects & Visual Coverage
+### 5. Onboarded Subjects & Visual Coverage (All 7 Mini-Apps Complete)
 - **English Grammar (`/english_grammer/`)**: Full Classic Voice + Live Conversation Mode with `requiresOptions` sentence-choice reading.
 - **Science Master (`/science/`)**: All 7 chapters onboarded via `ClassicVoiceDock` + `VisualAdapter.adaptScienceQuestions()` covering all **57 diagram/image questions** cleanly.
 - **Social Science Chapters (`/sst_chapters/`)**: All 7 chapters onboarded via `VisualAdapter.adaptSSTQuestions()` supporting `blank`, `tf`, `mcq`, `match`, `short`, **5-mark long answers** (`type: 'open'`), and chapter diagrams (`l6_*` Greenland PNGs).
 - **Social Science Maps (`/social_sicence_maps/`)**: All map quizzes onboarded via `VisualAdapter.adaptMapQuestion()` generating sanitized, label-stripped inline `<svg>` outline highlights (Survey of India compliant).
 - **Hindi Vyakaran (`/hindi_vyakaran/`)**: Full `hi-IN` onboarding across **Sangya**, **Vakyansh**, and all **6 Chitra Varnan scenes** (`realImage` + `altSvg` dual visual toggle), backed by Devanagari digit/number normalization and Devanagari voice intents.
+- **Maths Master (`/maths/`)**: All 9 topic curricula (static pools + procedural `tables_speed_master` & `fractions_master` queues) onboarded via `ClassicVoiceDock` + Live Conversation with spoken operator translation (`×`, `÷`, `²`, `³`, `°`).
+- **General Knowledge (`/general_knowledge/`)**: All 3 monthly pull-out editions (June–August 2026) onboarded across Monthly Quiz + all **12 visual Picture Rounds** (`VisualAdapter.adaptGKPictureRounds()`).
 
-### 5. Remaining Extension Points
-- **Maths Master (`/maths/`)**: Verbal Times Tables & Mental Estimator drills utilizing `VoiceGrader` number parsing (`14 times 7` -> `98`).
-- **General Knowledge (`/general_knowledge/`)**: Wire interactive pull-out quizzes alongside `VisualAdapter.adaptGKPictureRounds()` (12 picture rounds already adapter-ready).
+### 6. Remaining Extension Points
 - **Mac Studio Whisper STT (`/api/stt`)**: Optional host-side transcription fallback when mobile browser `SpeechRecognition` misses Hinglish or heavy accents.
+- **Remote Bridge Tunneling**: Optional remote access to the Mac Studio Ollama + TTS bridge outside home Wi-Fi (via Cloudflare Tunnel, Tailscale Funnel, or serverless Nostr + WebRTC DataChannel host).

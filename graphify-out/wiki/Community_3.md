@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- **maths/app.js** (102 connections) — `maths/app.js`
+- **maths/app.js** (113 connections) — `maths/app.js`
 - **preparePrintContent()** (8 connections) — `maths/app.js`
 - **renderSpotMistakesGeneric()** (7 connections) — `maths/app.js`
 - **populatePrintRevision()** (3 connections) — `maths/app.js`
@@ -33,13 +33,14 @@
 
 ## Relationships
 
-- [Community 73](Community_73.md) (14 shared connections)
-- [Community 7](Community_7.md) (14 shared connections)
-- [Community 12](Community_12.md) (11 shared connections)
-- [Community 11](Community_11.md) (11 shared connections)
-- [Community 74](Community_74.md) (9 shared connections)
+- [Community 11](Community_11.md) (19 shared connections)
+- [Community 12](Community_12.md) (17 shared connections)
+- [Community 7](Community_7.md) (12 shared connections)
+- [Community 74](Community_74.md) (11 shared connections)
+- [Community 73](Community_73.md) (10 shared connections)
 - [Community 48](Community_48.md) (2 shared connections)
 - [Community 86](Community_86.md) (1 shared connections)
+- [Community 135](Community_135.md) (1 shared connections)
 
 ## Source Files
 
@@ -47,7 +48,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 121 (94%)
+- EXTRACTED: 132 (94%)
 - INFERRED: 8 (6%)
 - AMBIGUOUS: 0 (0%)
 

@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "general_knowledge/app.js": {
-    "mtime": 1793723569.2027388,
-    "seen": 1795238041.9239218,
-    "ast_hash": "a74627f66772db74ab23a84397cfc804",
+    "mtime": 1797015872.201278,
+    "seen": 1797015949.4991438,
+    "ast_hash": "5e609eb630872a986db59d3b6a63d96e",
     "semantic_hash": ""
   },
   "general_knowledge/data.js": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "maths/app.js": {
-    "mtime": 1795287025.5806205,
-    "seen": 1795287330.272624,
-    "ast_hash": "9101ae75c288c8104670f6013bfe6563",
+    "mtime": 1797015773.7505295,
+    "seen": 1797015949.499149,
+    "ast_hash": "ad2e9692cd10d76b7d8c0c3e243cbc69",
     "semantic_hash": ""
   },
   "maths/data/topic1_hcf_lcm.js": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1797010290.5619564,
-    "seen": 1797011105.5348842,
-    "ast_hash": "16c2ab171afb7717fb24904403ea5ea1",
+    "mtime": 1797015911.839039,
+    "seen": 1797015949.499182,
+    "ast_hash": "429c89a1a167a18ca75a53264cd63485",
     "semantic_hash": ""
   },
   "tests/__init__.py": {
@@ -240,15 +240,15 @@
     "semantic_hash": ""
   },
   "ARCHITECTURE.md": {
-    "mtime": 1797010290.4525213,
-    "seen": 1797011105.534893,
-    "ast_hash": "7129fba94ba819275981d94014fb51e6",
+    "mtime": 1797015911.817894,
+    "seen": 1797015949.499189,
+    "ast_hash": "bd41a6b6557deb45642b42f2abc238a8",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797010290.4846663,
-    "seen": 1797011105.534894,
-    "ast_hash": "6c2152d2c21d9aa09adb40420e7cdf4e",
+    "mtime": 1797015911.8293715,
+    "seen": 1797015949.499189,
+    "ast_hash": "03e3eac6dc50d22d6ab82c32bef39db2",
     "semantic_hash": ""
   },
   "SCHEMAS.md": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "general_knowledge/AGENTS.md": {
-    "mtime": 1793723569.2025614,
-    "seen": 1795238041.923977,
-    "ast_hash": "c65a26c49d36cc125ecbe6f7407e971a",
+    "mtime": 1797015864.8593783,
+    "seen": 1797015949.4991932,
+    "ast_hash": "77ce259dbef1c412b9a45854d719276e",
     "semantic_hash": ""
   },
   "general_knowledge/README.md": {
@@ -294,9 +294,9 @@
     "semantic_hash": ""
   },
   "general_knowledge/index.html": {
-    "mtime": 1793723569.2029765,
-    "seen": 1795238041.92398,
-    "ast_hash": "5c03b24edba2362061f2d62b333fc0a3",
+    "mtime": 1797015845.3009028,
+    "seen": 1797015949.4991941,
+    "ast_hash": "2a28436c0d0d52a322de64f10c243316",
     "semantic_hash": ""
   },
   "hindi_vyakaran/AGENTS.md": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "maths/AGENTS.md": {
-    "mtime": 1795287076.189759,
-    "seen": 1795287330.272667,
-    "ast_hash": "705867b266ebf27d20268c9c8ea5568a",
+    "mtime": 1797015789.7092965,
+    "seen": 1797015949.499197,
+    "ast_hash": "12a70f1d38145f18313901aba75e3019",
     "semantic_hash": ""
   },
   "maths/README.md": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "maths/index.html": {
-    "mtime": 1795286974.3523676,
-    "seen": 1795287330.272668,
-    "ast_hash": "33227dc2216f63611c3dd41c1bc07675",
+    "mtime": 1797015773.7326188,
+    "seen": 1797015949.499198,
+    "ast_hash": "ebb6326d52ff21e71411d97dd9a58ddd",
     "semantic_hash": ""
   },
   "science/AGENTS.md": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "shared/js/conversation-ui.js": {
-    "mtime": 1797009811.7148678,
-    "seen": 1797011105.5348659,
-    "ast_hash": "fbace45cc252c32fd21e48e151166382",
+    "mtime": 1797015624.4112034,
+    "seen": 1797015949.499167,
+    "ast_hash": "6642a82660192818e3a5856034d9d948",
     "semantic_hash": ""
   },
   "shared/js/conversation.js": {
@@ -1062,9 +1062,9 @@
     "semantic_hash": ""
   },
   "shared/js/visual-adapter.js": {
-    "mtime": 1797010208.159713,
-    "seen": 1797011105.534872,
-    "ast_hash": "9c9bb73968821b54a19c2745ba66a51d",
+    "mtime": 1797015624.4053893,
+    "seen": 1797015949.4991732,
+    "ast_hash": "5fab5d3def7a816fcab9e3bbcc03b150",
     "semantic_hash": ""
   },
   "shared/js/voice.js": {
@@ -1098,15 +1098,15 @@
     "semantic_hash": ""
   },
   "tests/test_subject_voice_hooks.py": {
-    "mtime": 1797010183.520079,
-    "seen": 1797011105.534889,
-    "ast_hash": "6a21cd19563b3a1cd18efe4ab3c48343",
+    "mtime": 1797015835.793398,
+    "seen": 1797015949.499186,
+    "ast_hash": "206773e079710c78919817e2dc6da99e",
     "semantic_hash": ""
   },
   "tests/test_visual_adapter.py": {
-    "mtime": 1797009762.2585788,
-    "seen": 1797011105.53489,
-    "ast_hash": "703d949ab9b92347dc37829196911ea3",
+    "mtime": 1797015673.9854255,
+    "seen": 1797015949.499187,
+    "ast_hash": "75075f2f50b40b7cca9366c7a9ea5653",
     "semantic_hash": ""
   },
   "tests/test_voice_grader.py": {

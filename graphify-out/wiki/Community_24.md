@@ -6,7 +6,7 @@
 
 - **tables_lab.js** (18 connections) — `maths/engines/tables_lab.js`
 - **render()** (11 connections) — `maths/engines/tables_lab.js`
-- **🤖 Agent Guidelines — Mathematics Master** (9 connections) — `maths/AGENTS.md`
+- **🤖 Agent Guidelines — Mathematics Master** (10 connections) — `maths/AGENTS.md`
 - **getRandomInt()** (7 connections) — `maths/engines/tables_lab.js`
 - **completeTablesLearnCheckpoint()** (6 connections) — `maths/engines/tables_lab.js`
 - **generateDynamicTableQuestion()** (6 connections) — `maths/engines/tables_lab.js`
@@ -34,6 +34,7 @@
 ## Relationships
 
 - [Community 33](Community_33.md) (1 shared connections)
+- [Community 74](Community_74.md) (1 shared connections)
 
 ## Source Files
 
@@ -42,7 +43,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 67 (96%)
+- EXTRACTED: 68 (96%)
 - INFERRED: 3 (4%)
 - AMBIGUOUS: 0 (0%)
 

@@ -33,7 +33,7 @@ A modern, responsive, zero-dependency web application designed for **Class 5 CBS
   - Off-canvas slide-out topic drawer (`☰ Topics`) with dark blurred backdrop.
   - Finger-friendly 44px+ touch targets and active tap feedback.
 - **🎙️ Voice Q&A & Live Tutor Conversation Mode**:
-  - **Classic Voice Mode (`ClassicVoiceDock`)**: Listen to questions read aloud with smart-ranked natural voices (plus optional **Mac Studio Bridge `/api/tts`**), speak answers into the microphone, and receive immediate spoken praise and corrections across **English Grammar, Science, Social Science Chapters & Maps, and Hindi Vyakaran**.
+  - **Classic Voice Mode (`ClassicVoiceDock`)**: Listen to questions read aloud with smart-ranked natural voices (plus optional **Mac Studio Bridge `/api/tts`**), speak answers into the microphone, and receive immediate spoken praise and corrections across **all 7 mini-apps (English Grammar, Science, Social Science Chapters & Maps, Hindi Vyakaran, Maths Master, and General Knowledge)**.
   - **💬 Live Conversation Tutor**: Hands-free, patient conversational tutoring with inline **diagrams, SVG maps, and Chitra Varnan photos**, adaptive hints, single-requeue mastery, 2s/8s silence patience, **Local / Wi-Fi LAN Ollama** (`python3 scripts/ollama_bridge.py`), offline vendored WebLLM (`@mlc-ai/web-llm@0.2.89`), or BYO cloud AI (Claude, OpenAI, Gemini) with strict API key & transcript privacy isolation.
 - **⚡ 100% Zero Dependencies**:
   - Pure HTML5, CSS3, and ES6+ JavaScript.

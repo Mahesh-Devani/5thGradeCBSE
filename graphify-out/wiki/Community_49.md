@@ -1,14 +1,12 @@
 # Community 49
 
-> 36 nodes
+> 33 nodes
 
 ## Key Concepts
 
 - **ollama_bridge.py** (28 connections) — `scripts/ollama_bridge.py`
-- **re** (13 connections)
 - **test_ollama_bridge.py** (11 connections) — `tests/test_ollama_bridge.py`
 - **main()** (9 connections) — `scripts/ollama_bridge.py`
-- **_default_tts_synthesize()** (7 connections) — `scripts/ollama_bridge.py`
 - **os** (6 connections)
 - **_discover_tts_backend()** (5 connections) — `scripts/ollama_bridge.py`
 - **ensure_self_signed_cert()** (5 connections) — `scripts/ollama_bridge.py`
@@ -29,13 +27,14 @@
 - **socket** (2 connections)
 - **ssl** (2 connections)
 - **urllib_error** (2 connections)
-- *... and 11 more nodes in this community*
+- **urllib_request** (2 connections)
+- **esc()** (1 connections) — `social_sicence_maps/scripts/build_app.py`
+- *... and 8 more nodes in this community*
 
 ## Relationships
 
-- [Community 29](Community_29.md) (15 shared connections)
-- [Community 10](Community_10.md) (10 shared connections)
-- [Community 103](Community_103.md) (2 shared connections)
+- [Community 29](Community_29.md) (18 shared connections)
+- [Community 10](Community_10.md) (4 shared connections)
 - [Community 121](Community_121.md) (2 shared connections)
 - [Community 139](Community_139.md) (1 shared connections)
 - [Community 140](Community_140.md) (1 shared connections)
@@ -49,7 +48,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 89 (100%)
+- EXTRACTED: 76 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

@@ -9,8 +9,8 @@
 - **2. Per-Subject Hook Contract** (1 connections) — `ARCHITECTURE.md`
 - **3. Live Conversation Engine & Audio Architecture (`conversation.js`, `conversation-audio.js`, `visual-adapter.js`, `conversation-ui.js`)** (1 connections) — `ARCHITECTURE.md`
 - **4. Key Isolation, Transcript Privacy & Safety Rules** (1 connections) — `ARCHITECTURE.md`
-- **4. Onboarded Subjects & Visual Coverage** (1 connections) — `ARCHITECTURE.md`
-- **5. Remaining Extension Points** (1 connections) — `ARCHITECTURE.md`
+- **5. Onboarded Subjects & Visual Coverage (All 7 Mini-Apps Complete)** (1 connections) — `ARCHITECTURE.md`
+- **6. Remaining Extension Points** (1 connections) — `ARCHITECTURE.md`
 - **Architecture Overview** (1 connections) — `ARCHITECTURE.md`
 
 ## Relationships

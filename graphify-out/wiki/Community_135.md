@@ -1,30 +1,28 @@
 # Community 135
 
-> 6 nodes
+> 4 nodes
 
 ## Key Concepts
 
-- **🤖 Agent Guidelines — General Knowledge (GK Master)** (5 connections) — `general_knowledge/AGENTS.md`
-- **loadState()** (2 connections) — `general_knowledge/app.js`
-- **general_knowledge/AGENTS.md** (2 connections) — `general_knowledge/AGENTS.md`
-- **3. Storage Schema & Session Restore** (2 connections) — `general_knowledge/AGENTS.md`
-- **1. Content Boundary (MANDATORY)** (1 connections) — `general_knowledge/AGENTS.md`
-- **4. Front-End Gotchas & Verification** (1 connections) — `general_knowledge/AGENTS.md`
+- **renderTranslatorModule()** (5 connections) — `maths/app.js`
+- **render()** (5 connections) — `maths/app.js`
+- **renderMathToStmt()** (5 connections) — `maths/app.js`
+- **renderStmtToMath()** (5 connections) — `maths/app.js`
 
 ## Relationships
 
-- [Community 6](Community_6.md) (2 shared connections)
-- [Community 33](Community_33.md) (1 shared connections)
+- [Community 11](Community_11.md) (3 shared connections)
+- [Community 7](Community_7.md) (2 shared connections)
+- [Community 3](Community_3.md) (1 shared connections)
 
 ## Source Files
 
-- `general_knowledge/AGENTS.md`
-- `general_knowledge/app.js`
+- `maths/app.js`
 
 ## Audit Trail
 
-- EXTRACTED: 7 (88%)
-- INFERRED: 1 (12%)
+- EXTRACTED: 13 (100%)
+- INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

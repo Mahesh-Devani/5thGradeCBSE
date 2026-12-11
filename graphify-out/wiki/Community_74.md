@@ -1,38 +1,39 @@
 # Community 74
 
-> 11 nodes
+> 12 nodes
 
 ## Key Concepts
 
-- **playCorrectSound()** (12 connections) — `maths/app.js`
-- **renderView()** (8 connections) — `maths/app.js`
-- **playTone()** (7 connections) — `maths/app.js`
-- **playWrongSound()** (7 connections) — `maths/app.js`
-- **showResultsModal()** (6 connections) — `maths/app.js`
-- **completeTopicLearnCheckpoint()** (4 connections) — `maths/app.js`
-- **playFanfare()** (4 connections) — `maths/app.js`
-- **renderView()** (4 connections) — `maths/app.js`
-- **checkAnswer()** (4 connections) — `maths/app.js`
-- **renderMentalEstimatorModule()** (3 connections) — `maths/app.js`
-- **initAudio()** (2 connections) — `maths/app.js`
+- **getFilteredPracticeQuestions()** (6 connections) — `maths/app.js`
+- **getMathsQuestionVoiceItem()** (6 connections) — `maths/app.js`
+- **launchConversationMode()** (6 connections) — `maths/app.js`
+- **recordMathsVoiceOutcome()** (5 connections) — `maths/app.js`
+- **formatMathsSpokenText()** (4 connections) — `maths/app.js`
+- **getConversationItems()** (4 connections) — `maths/app.js`
+- **onConversationResult()** (4 connections) — `maths/app.js`
+- **findMathsTopicAndQuestionById()** (3 connections) — `maths/app.js`
+- **getMathsPoolForTopic()** (3 connections) — `maths/app.js`
+- **getVoiceQuestions()** (3 connections) — `maths/app.js`
+- **stripMathsHtml()** (3 connections) — `maths/app.js`
+- **6. Voice Q&A & Live Conversation Mode** (2 connections) — `maths/AGENTS.md`
 
 ## Relationships
 
-- [Community 3](Community_3.md) (9 shared connections)
-- [Community 73](Community_73.md) (6 shared connections)
-- [Community 7](Community_7.md) (5 shared connections)
-- [Community 12](Community_12.md) (4 shared connections)
-- [Community 11](Community_11.md) (4 shared connections)
-- [Community 86](Community_86.md) (1 shared connections)
+- [Community 3](Community_3.md) (11 shared connections)
+- [Community 11](Community_11.md) (5 shared connections)
+- [Community 73](Community_73.md) (3 shared connections)
+- [Community 12](Community_12.md) (1 shared connections)
+- [Community 24](Community_24.md) (1 shared connections)
 
 ## Source Files
 
+- `maths/AGENTS.md`
 - `maths/app.js`
 
 ## Audit Trail
 
-- EXTRACTED: 45 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 33 (94%)
+- INFERRED: 2 (6%)
 - AMBIGUOUS: 0 (0%)
 
 ---

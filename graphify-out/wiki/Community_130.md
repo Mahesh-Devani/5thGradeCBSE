@@ -19,7 +19,7 @@
 - [Community 92](Community_92.md) (1 shared connections)
 - [Community 100](Community_100.md) (1 shared connections)
 - [Community 88](Community_88.md) (1 shared connections)
-- [Community 75](Community_75.md) (1 shared connections)
+- [Community 47](Community_47.md) (1 shared connections)
 
 ## Source Files
 

@@ -1,12 +1,13 @@
 # Community 10
 
-> 33 nodes
+> 34 nodes
 
 ## Key Concepts
 
 - **check-invariants.py** (23 connections) — `check-invariants.py`
 - **InvariantResult** (14 connections) — `check-invariants.py`
 - **main()** (13 connections) — `check-invariants.py`
+- **re** (13 connections)
 - **check_js_syntax_integrity()** (6 connections) — `check-invariants.py`
 - **check_css_brace_balance()** (5 connections) — `check-invariants.py`
 - **check_git_hygiene_and_compliance()** (5 connections) — `check-invariants.py`
@@ -28,13 +29,12 @@
 - **Verify every image referenced in JS or HTML actually exists on disk.** (1 connections) — `check-invariants.py`
 - **Verify that question items in topic/chapter data have unique IDs and required…** (1 connections) — `check-invariants.py`
 - **Verify milestone evaluators implement progressive fallbacks (e.g. ||…** (1 connections) — `check-invariants.py`
-- **Verify setStars allows reset (stars === 0) and drill restart preserves chapter…** (1 connections) — `check-invariants.py`
-- *... and 8 more nodes in this community*
+- *... and 9 more nodes in this community*
 
 ## Relationships
 
-- [Community 49](Community_49.md) (10 shared connections)
-- [Community 29](Community_29.md) (7 shared connections)
+- [Community 29](Community_29.md) (8 shared connections)
+- [Community 49](Community_49.md) (4 shared connections)
 
 ## Source Files
 
@@ -43,8 +43,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 62 (85%)
-- INFERRED: 11 (15%)
+- EXTRACTED: 66 (86%)
+- INFERRED: 11 (14%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -1,13 +1,10 @@
 # Community 7
 
-> 29 nodes
+> 24 nodes
 
 ## Key Concepts
 
 - **render()** (28 connections) — `maths/app.js`
-- **launchConfetti()** (7 connections) — `maths/app.js`
-- **render()** (6 connections) — `maths/app.js`
-- **render()** (6 connections) — `maths/app.js`
 - **renderAnglesProtractorModule()** (4 connections) — `maths/app.js`
 - **render()** (4 connections) — `maths/app.js`
 - **render()** (4 connections) — `maths/app.js`
@@ -28,15 +25,15 @@
 - **renderTrianglesPolygonsModule()** (3 connections) — `maths/app.js`
 - **renderTriangularSquareModule()** (3 connections) — `maths/app.js`
 - **render()** (3 connections) — `maths/app.js`
-- **playConfetti()** (2 connections) — `maths/app.js`
-- *... and 4 more nodes in this community*
+- **getAngleType()** (2 connections) — `maths/app.js`
+- **renderQuadrilateralsCirclesModule()** (2 connections) — `maths/app.js`
+- **computeTriangleGeometry()** (1 connections) — `maths/app.js`
 
 ## Relationships
 
-- [Community 3](Community_3.md) (14 shared connections)
 - [Community 11](Community_11.md) (14 shared connections)
-- [Community 74](Community_74.md) (5 shared connections)
-- [Community 12](Community_12.md) (1 shared connections)
+- [Community 3](Community_3.md) (12 shared connections)
+- [Community 135](Community_135.md) (2 shared connections)
 
 ## Source Files
 
@@ -44,7 +41,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 76 (100%)
+- EXTRACTED: 62 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
