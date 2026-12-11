@@ -55,11 +55,36 @@ def get_lan_ip():
         s.close()
 
 
+def _build_direct_opener():
+    """Bypass OS HTTP proxies when talking to local/LAN Ollama upstreams."""
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+_DIRECT_OPENER = _build_direct_opener()
+
+
+def find_ollama_binary():
+    """Locate ollama executable across PATH, Homebrew, and macOS Ollama.app bundles."""
+    found = shutil.which('ollama')
+    if found:
+        return found
+    candidates = [
+        '/opt/homebrew/bin/ollama',
+        '/usr/local/bin/ollama',
+        '/Applications/Ollama.app/Contents/Resources/ollama',
+        str(Path.home() / 'Applications' / 'Ollama.app' / 'Contents' / 'Resources' / 'ollama'),
+    ]
+    for path in candidates:
+        if os.path.isfile(path) and os.access(path, os.X_OK):
+            return path
+    return None
+
+
 def check_ollama_tags(ollama_url, timeout=3):
     """Query Ollama /api/tags and return list of model names, or None if unreachable."""
     req = urllib.request.Request(ollama_url.rstrip('/') + '/api/tags')
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _DIRECT_OPENER.open(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             return [m.get('name') for m in data.get('models', []) if m.get('name')]
     except Exception:
@@ -68,10 +93,10 @@ def check_ollama_tags(ollama_url, timeout=3):
 
 def ensure_ollama_ready(ollama_url, model=None, auto_pull=False):
     """Ensure local Ollama daemon is running and optionally verify/pull model."""
+    ollama_bin = find_ollama_binary()
     models = check_ollama_tags(ollama_url)
     if models is None:
         is_local = '127.0.0.1' in ollama_url or 'localhost' in ollama_url
-        ollama_bin = shutil.which('ollama')
         if is_local and ollama_bin:
             print(f'[Ollama] Not running yet. Starting `{ollama_bin} serve`...')
             env = os.environ.copy()
@@ -90,22 +115,31 @@ def ensure_ollama_ready(ollama_url, model=None, auto_pull=False):
                 if models is not None:
                     break
         if models is None:
-            print(
-                f'[Warning] Could not reach Ollama at {ollama_url}.\n'
-                '          Install Ollama from https://ollama.com and run: ollama serve'
-            )
+            if not ollama_bin:
+                print(
+                    '\n[ERROR] `ollama` is NOT installed on this machine!\n'
+                    '        Install Ollama first:\n'
+                    '          macOS (Homebrew): brew install ollama\n'
+                    '          Or download app : https://ollama.com/download\n'
+                    f'        Then pull model: ollama pull {model or "llama3.2:3b"}\n'
+                )
+            else:
+                print(
+                    f'[Warning] Could not reach Ollama at {ollama_url}.\n'
+                    f'          Try running manually: {ollama_bin} serve'
+                )
             return []
 
     if model and model not in models:
         # Check prefix match (e.g. "llama3.2:latest" vs "llama3.2")
         has_prefix = any(m == model or m.startswith(model + ':') for m in models)
         if not has_prefix:
-            if auto_pull and shutil.which('ollama'):
+            if auto_pull and ollama_bin:
                 print(f'[Ollama] Pulling model `{model}` (this runs once)...')
-                subprocess.run(['ollama', 'pull', model], check=False)
+                subprocess.run([ollama_bin, 'pull', model], check=False)
                 models = check_ollama_tags(ollama_url) or models
             else:
-                print(f'[Note] Model `{model}` not yet pulled. Run: ollama pull {model}')
+                print(f'[Note] Model `{model}` not yet pulled. Run: {ollama_bin or "ollama"} pull {model}')
     return models or []
 
 
@@ -173,7 +207,7 @@ def create_bridge_server(
 
             req = urllib.request.Request(target_url, data=req_body, headers=headers, method=method)
             try:
-                resp = urllib.request.urlopen(req, timeout=120)
+                resp = _DIRECT_OPENER.open(req, timeout=120)
                 status = resp.status
                 resp_ctype = resp.headers.get('Content-Type', 'application/json')
                 upstream_len = resp.headers.get('Content-Length')
@@ -212,7 +246,11 @@ def create_bridge_server(
                 self.end_headers()
                 self.wfile.write(err_bytes)
             except Exception as e:
-                err_bytes = json.dumps({'error': f'Ollama upstream error: {e}'}).encode('utf-8')
+                hint = (
+                    f'Ollama is not running or not reachable at {upstream_base}. '
+                    f'Start Ollama (`ollama serve` or open Ollama.app; install on macOS via `brew install ollama`). Detail: {e}'
+                )
+                err_bytes = json.dumps({'error': hint}).encode('utf-8')
                 self.send_response(502)
                 self._write_cors_headers()
                 self.send_header('Content-Type', 'application/json')

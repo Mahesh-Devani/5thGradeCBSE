@@ -248,16 +248,19 @@
 
   function formatErrorMessage(err, status) {
     if (status === 401 || status === 403) {
-      return 'API key rejected (401/403). Please verify your API key in Voice & AI settings.';
+      return 'API key / token rejected (401/403). Please verify your credentials in Voice & AI settings.';
     }
     if (status === 429) {
       return 'Rate limit exceeded (429). Please wait a moment or check your account quota.';
     }
+    if (status === 502) {
+      return (err && err.message) ? err.message : 'Bad Gateway (502): Bridge cannot reach Ollama on port 11434. Is Ollama installed and running?';
+    }
     if (err && err.name === 'AbortError') {
-      return 'Request timed out (15s limit). Please check your connection or choose a faster model.';
+      return 'Request timed out. Please check your connection or choose a faster model.';
     }
     if (err && (err.message === 'Failed to fetch' || err.name === 'TypeError' || (typeof navigator !== 'undefined' && navigator.onLine === false))) {
-      return 'Network connection error / offline. Please check your internet connection.';
+      return 'Network connection error / cannot reach server. Check internet/Wi-Fi or server URL.';
     }
     return (err && err.message) || 'Unknown error occurred while contacting the AI provider.';
   }
@@ -622,6 +625,9 @@
 
   async function fetchOllamaModels(endpointUrl, apiKey) {
     var baseUrl = normalizeEndpointUrl(endpointUrl || getSettings().endpoints.ollama);
+    if (isMixedContentRisk(baseUrl)) {
+      throw new Error('HTTPS Mixed Content: From https:// pages, browsers block http:// LAN IPs. Open the HTTP LAN URL printed by `python3 scripts/ollama_bridge.py` or start it with `--https`.');
+    }
     var controller = new AbortController();
     var timer = setTimeout(function() { controller.abort(); }, 6000);
     var headers = {};
@@ -635,7 +641,14 @@
       });
       clearTimeout(timer);
       if (!res.ok) {
-        var err = new Error('Ollama /api/tags HTTP ' + res.status);
+        var detail = '';
+        try {
+          if (typeof res.json === 'function') {
+            var errJson = await res.json();
+            if (errJson && errJson.error) detail = errJson.error;
+          }
+        } catch (e) {}
+        var err = new Error(detail || ('Ollama /api/tags HTTP ' + res.status));
         err.status = res.status;
         throw err;
       }

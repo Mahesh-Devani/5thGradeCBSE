@@ -521,6 +521,9 @@ class TestVoiceGrader(unittest.TestCase):
             throw new Error('Network format failed: ' + mNet);
         }
 
+        var m502 = LLMProviders.formatErrorMessage(new Error('Ollama is not running on port 11434'), 502);
+        if (m502.indexOf('11434') === -1) throw new Error('502 format failed: ' + m502);
+
         print('LLM_ERR_FORMAT_OK');
         """
         res = run_jsc_simulation([self.llm_file], test_script)
