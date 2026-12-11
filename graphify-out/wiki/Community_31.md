@@ -1,10 +1,10 @@
 # Community 31
 
-> 12 nodes
+> 13 nodes
 
 ## Key Concepts
 
-- **AGENTS.md — AI Agent Memory & Operational Guidelines** (9 connections) — `social_sicence_maps/AGENTS.md`
+- **AGENTS.md — AI Agent Memory & Operational Guidelines** (10 connections) — `social_sicence_maps/AGENTS.md`
 - **📐 Map Projections & Coordinate Systems** (4 connections) — `social_sicence_maps/AGENTS.md`
 - **1. World Physical Map (`viewBox="0 0 1000 500"`)** (1 connections) — `social_sicence_maps/AGENTS.md`
 - **2. Saudi Arabia & Neighbours Map (`viewBox="0 0 750 650"`)** (1 connections) — `social_sicence_maps/AGENTS.md`
@@ -16,6 +16,7 @@
 - **🛠️ How to Rebuild `app.js`** (1 connections) — `social_sicence_maps/AGENTS.md`
 - **📱 Mobile-First Drawer & CSS Isolation Gotcha** (1 connections) — `social_sicence_maps/AGENTS.md`
 - **📌 Project Overview** (1 connections) — `social_sicence_maps/AGENTS.md`
+- **🎙️ Voice & Live Conversation Hooks** (1 connections) — `social_sicence_maps/AGENTS.md`
 
 ## Relationships
 
@@ -27,7 +28,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 12 (100%)
+- EXTRACTED: 13 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

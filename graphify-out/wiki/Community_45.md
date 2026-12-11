@@ -15,9 +15,9 @@
 - **simplifyFrac()** (8 connections) — `maths/engines/fractions_lab.js`
 - **render()** (7 connections) — `maths/engines/fractions_lab.js`
 - **render()** (7 connections) — `maths/engines/fractions_lab.js`
+- **render()** (7 connections) — `maths/engines/fractions_lab.js`
 - **formatFracOrMixed()** (6 connections) — `maths/engines/fractions_lab.js`
 - **formatMixed()** (6 connections) — `maths/engines/fractions_lab.js`
-- **render()** (6 connections) — `maths/engines/fractions_lab.js`
 - **gcd()** (5 connections) — `maths/engines/fractions_lab.js`
 - **getRandomInt()** (5 connections) — `maths/engines/fractions_lab.js`
 - **lcm()** (5 connections) — `maths/engines/fractions_lab.js`
@@ -33,7 +33,7 @@
 
 ## Relationships
 
-- No strong cross-community connections detected
+- [Community 87](Community_87.md) (1 shared connections)
 
 ## Source Files
 
@@ -41,8 +41,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 109 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 109 (99%)
+- INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

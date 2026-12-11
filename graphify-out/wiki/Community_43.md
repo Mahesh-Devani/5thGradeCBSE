@@ -1,15 +1,16 @@
 # Community 43
 
-> 7 nodes
+> 8 nodes
 
 ## Key Concepts
 
-- **🤖 Agent Guidelines — Science Master (Class 5 CBSE)** (5 connections) — `science/AGENTS.md`
+- **🤖 Agent Guidelines — Science Master (Class 5 CBSE)** (6 connections) — `science/AGENTS.md`
 - **science/AGENTS.md** (2 connections) — `science/AGENTS.md`
 - **2. Modular Architecture & Data Schema** (2 connections) — `science/AGENTS.md`
 - **1. Core Directives** (1 connections) — `science/AGENTS.md`
 - **3. State Persistence Pattern** (1 connections) — `science/AGENTS.md`
 - **4. Front-End Gotchas & Verification** (1 connections) — `science/AGENTS.md`
+- **5. Voice & Live Conversation Hooks** (1 connections) — `science/AGENTS.md`
 - **Adding a New Chapter** (1 connections) — `science/AGENTS.md`
 
 ## Relationships
@@ -22,7 +23,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 7 (100%)
+- EXTRACTED: 8 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

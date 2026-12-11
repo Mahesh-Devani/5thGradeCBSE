@@ -1,35 +1,35 @@
 # Community 1
 
-> 65 nodes
+> 70 nodes
 
 ## Key Concepts
 
-- **science/app.js** (64 connections) — `science/app.js`
-- **evaluateAndAwardStars()** (13 connections) — `science/app.js`
+- **science/app.js** (69 connections) — `science/app.js`
+- **renderPracticeView()** (18 connections) — `science/app.js`
+- **getActiveChapter()** (17 connections) — `science/app.js`
+- **saveActiveState()** (17 connections) — `science/app.js`
+- **evaluateAndAwardStars()** (15 connections) — `science/app.js`
+- **renderTrapsView()** (14 connections) — `science/app.js`
 - **renderCurrentView()** (13 connections) — `science/app.js`
 - **attachGadgetEvents()** (12 connections) — `science/app.js`
-- **getActiveChapter()** (12 connections) — `science/app.js`
-- **renderPracticeView()** (12 connections) — `science/app.js`
-- **saveActiveState()** (12 connections) — `science/app.js`
+- **renderChallengeView()** (11 connections) — `science/app.js`
 - **renderLearnView()** (10 connections) — `science/app.js`
-- **renderTrapsView()** (10 connections) — `science/app.js`
+- **renderRevisionView()** (10 connections) — `science/app.js`
+- **launchConversationMode()** (9 connections) — `science/app.js`
+- **onVoiceResult()** (9 connections) — `science/app.js`
 - **renderInteractiveGadget()** (9 connections) — `science/app.js`
 - **showResultsModal()** (8 connections) — `science/app.js`
 - **switchMode()** (8 connections) — `science/app.js`
 - **bindMasteryBannerEvents()** (7 connections) — `science/app.js`
 - **getChapterStars()** (7 connections) — `science/app.js`
+- **getVoiceQuestions()** (7 connections) — `science/app.js`
+- **onConversationResult()** (7 connections) — `science/app.js`
 - **renderMasteryBanner()** (7 connections) — `science/app.js`
+- **updateSidebarProgress()** (7 connections) — `science/app.js`
+- **updateTopBarPassportButton()** (7 connections) — `science/app.js`
 - **initSidebar()** (6 connections) — `science/app.js`
 - **markLabInteracted()** (6 connections) — `science/app.js`
-- **openLearningPassport()** (6 connections) — `science/app.js`
-- **renderChallengeView()** (6 connections) — `science/app.js`
-- **renderWorksheetView()** (6 connections) — `science/app.js`
-- **resetChapterProgress()** (6 connections) — `science/app.js`
-- **updateSidebarProgress()** (6 connections) — `science/app.js`
-- **updateTopBarPassportButton()** (6 connections) — `science/app.js`
-- **endSprintGame()** (5 connections) — `science/app.js`
-- **getSkeletalStageHTML()** (5 connections) — `science/app.js`
-- *... and 40 more nodes in this community*
+- *... and 45 more nodes in this community*
 
 ## Relationships
 
@@ -41,8 +41,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 191 (99%)
-- INFERRED: 2 (1%)
+- EXTRACTED: 228 (99%)
+- INFERRED: 3 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

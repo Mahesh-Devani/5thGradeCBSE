@@ -1,38 +1,59 @@
 # Community 28
 
-> 15 nodes
+> 55 nodes
 
 ## Key Concepts
 
-- **🤖 Agent Guidelines — 5thGradeCBSE** (9 connections) — `AGENTS.md`
-- **2. Front-End Standards & Patterns** (6 connections) — `AGENTS.md`
-- **7. Architectural Invariant Verifier & Pre-Commit Regressions (MANDATORY)** (3 connections) — `AGENTS.md`
-- **1. Core Directives** (1 connections) — `AGENTS.md`
-- **3. Directory Layout & Link Conventions** (1 connections) — `AGENTS.md`
-- **4. Verification Workflow for Agents** (1 connections) — `AGENTS.md`
-- **5. Architectural References** (1 connections) — `AGENTS.md`
-- **6. AI Token Optimization & Context Efficiency (MANDATORY)** (1 connections) — `AGENTS.md`
-- **8. AI Agent Guardrails: Structural Knowledge Graph (Graphify)** (1 connections) — `AGENTS.md`
-- **A. Mobile-First & Responsive Drawer** (1 connections) — `AGENTS.md`
-- **B. Synthesized Audio Feedback** (1 connections) — `AGENTS.md`
-- **C. Confetti Particle Canvas** (1 connections) — `AGENTS.md`
-- **D. CSS Brace Balance & Media Query Isolation (CRITICAL GOTCHA)** (1 connections) — `AGENTS.md`
-- **E. State Persistence & Session Restore Pattern** (1 connections) — `AGENTS.md`
-- **Running Invariants & Regressions:** (1 connections) — `AGENTS.md`
+- **web-llm-0.2.89.mjs** (220 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **kQ()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **OD** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **YN()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **ci()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **CN()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **hD()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **rN()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **UD()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **eD()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **Ji()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **NN()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **uC()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **ww()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **lw** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **Mo** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **qi()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **BN()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **Gi()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **gN()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **mD()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **oN()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **Pi()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **QN()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **qw()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- *... and 30 more nodes in this community*
 
 ## Relationships
 
-- [Community 5](Community_5.md) (1 shared connections)
-- [Community 33](Community_33.md) (1 shared connections)
+- [Community 99](Community_99.md) (21 shared connections)
+- [Community 92](Community_92.md) (20 shared connections)
+- [Community 114](Community_114.md) (15 shared connections)
+- [Community 118](Community_118.md) (14 shared connections)
+- [Community 88](Community_88.md) (14 shared connections)
+- [Community 105](Community_105.md) (13 shared connections)
+- [Community 113](Community_113.md) (12 shared connections)
+- [Community 75](Community_75.md) (12 shared connections)
+- [Community 47](Community_47.md) (10 shared connections)
+- [Community 107](Community_107.md) (8 shared connections)
+- [Community 124](Community_124.md) (8 shared connections)
+- [Community 123](Community_123.md) (5 shared connections)
 
 ## Source Files
 
-- `AGENTS.md`
+- `shared/vendor/web-llm-0.2.89.mjs`
 
 ## Audit Trail
 
-- EXTRACTED: 15 (94%)
-- INFERRED: 1 (6%)
+- EXTRACTED: 277 (98%)
+- INFERRED: 5 (2%)
 - AMBIGUOUS: 0 (0%)
 
 ---

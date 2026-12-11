@@ -11,21 +11,21 @@
 
 ### method
 - .evaluateAndAwardStars() `EXTRACTED`
-- .renderPracticeMode() `EXTRACTED`
 - .saveActiveState() `EXTRACTED`
+- .renderPracticeMode() `EXTRACTED`
 - .init() `EXTRACTED`
 - .getChapterStars() `EXTRACTED`
 - .showResultsModal() `EXTRACTED`
+- .renderSidebar() `EXTRACTED`
 - .setMode() `EXTRACTED`
+- .updateProgressHUD() `EXTRACTED`
 - .renderLearnMode() `EXTRACTED`
 - .renderChallengeMode() `EXTRACTED`
 - .endChallenge() `EXTRACTED`
-- .renderSidebar() `EXTRACTED`
-- .updateProgressHUD() `EXTRACTED`
 - .renderCurrentMode() `EXTRACTED`
 - .resetChapterProgress() `EXTRACTED`
-- .switchChapter() `EXTRACTED`
 - .flashFeedback() `EXTRACTED`
+- .switchChapter() `EXTRACTED`
 - .openLearningPassport() `EXTRACTED`
 - .bindGlobalEvents() `EXTRACTED`
 - .renderBlankInteraction() `EXTRACTED`

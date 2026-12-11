@@ -1,24 +1,27 @@
 # Community 4
 
-> 52 nodes
+> 58 nodes
 
 ## Key Concepts
 
-- **social_sicence_maps/app.js** (50 connections) — `social_sicence_maps/app.js`
+- **social_sicence_maps/app.js** (56 connections) — `social_sicence_maps/app.js`
 - **init()** (14 connections) — `social_sicence_maps/app.js`
-- **selectMap()** (12 connections) — `social_sicence_maps/app.js`
+- **renderInfoPanel()** (13 connections) — `social_sicence_maps/app.js`
+- **selectMap()** (13 connections) — `social_sicence_maps/app.js`
 - **startQuiz()** (11 connections) — `social_sicence_maps/app.js`
+- **endQuiz()** (9 connections) — `social_sicence_maps/app.js`
 - **renderMap()** (9 connections) — `social_sicence_maps/app.js`
-- **endQuiz()** (8 connections) — `social_sicence_maps/app.js`
-- **setMode()** (8 connections) — `social_sicence_maps/app.js`
-- **renderSidebar()** (7 connections) — `social_sicence_maps/app.js`
+- **setMode()** (9 connections) — `social_sicence_maps/app.js`
+- **launchMapConversationMode()** (8 connections) — `social_sicence_maps/app.js`
+- **renderSidebar()** (8 connections) — `social_sicence_maps/app.js`
+- **saveActiveState()** (8 connections) — `social_sicence_maps/app.js`
+- **showNextQuestion()** (8 connections) — `social_sicence_maps/app.js`
 - **applyZoom()** (6 connections) — `social_sicence_maps/app.js`
 - **clearTimer()** (6 connections) — `social_sicence_maps/app.js`
-- **renderInfoPanel()** (6 connections) — `social_sicence_maps/app.js`
+- **onMapVoiceResult()** (6 connections) — `social_sicence_maps/app.js`
+- **onMapConversationResult()** (5 connections) — `social_sicence_maps/app.js`
 - **onRegionClick()** (5 connections) — `social_sicence_maps/app.js`
-- **saveActiveState()** (5 connections) — `social_sicence_maps/app.js`
 - **setupZoomControls()** (5 connections) — `social_sicence_maps/app.js`
-- **showNextQuestion()** (5 connections) — `social_sicence_maps/app.js`
 - **startTimer()** (5 connections) — `social_sicence_maps/app.js`
 - **closeSidebar()** (4 connections) — `social_sicence_maps/app.js`
 - **getStars()** (4 connections) — `social_sicence_maps/app.js`
@@ -26,10 +29,7 @@
 - **renderStars()** (4 connections) — `social_sicence_maps/app.js`
 - **showResultsModal()** (4 connections) — `social_sicence_maps/app.js`
 - **toggleSidebar()** (4 connections) — `social_sicence_maps/app.js`
-- **closeResultsModal()** (3 connections) — `social_sicence_maps/app.js`
-- **closeWorksheetModal()** (3 connections) — `social_sicence_maps/app.js`
-- **fireConfetti()** (3 connections) — `social_sicence_maps/app.js`
-- *... and 27 more nodes in this community*
+- *... and 33 more nodes in this community*
 
 ## Relationships
 
@@ -41,8 +41,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 123 (97%)
-- INFERRED: 4 (3%)
+- EXTRACTED: 148 (97%)
+- INFERRED: 5 (3%)
 - AMBIGUOUS: 0 (0%)
 
 ---

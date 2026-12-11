@@ -1,10 +1,10 @@
 # Community 13
 
-> 24 nodes
+> 25 nodes
 
 ## Key Concepts
 
-- **🤖 AGENTS.md — Hindi Vyakaran & Rachna Guidelines** (9 connections) — `hindi_vyakaran/AGENTS.md`
+- **🤖 AGENTS.md — Hindi Vyakaran & Rachna Guidelines** (10 connections) — `hindi_vyakaran/AGENTS.md`
 - **⚠️ 4. Critical Technical Gotchas & Rules** (5 connections) — `hindi_vyakaran/AGENTS.md`
 - **🏛️ 3. Tri-Module Architecture** (4 connections) — `hindi_vyakaran/AGENTS.md`
 - **📷 3. Exam Photograph & Monochrome Print Features** (3 connections) — `hindi_vyakaran/AGENTS.md`
@@ -28,6 +28,7 @@
 - **Module 3: रचनात्मक लेखन: चित्र वर्णन (`chitra`)** (1 connections) — `hindi_vyakaran/AGENTS.md`
 - **Recipe 1: Adding a 13th Vakyansh Statement** (1 connections) — `hindi_vyakaran/AGENTS.md`
 - **Recipe 2: Adding a 7th Chitra Varnan Scene** (1 connections) — `hindi_vyakaran/AGENTS.md`
+- **🎙️ Voice & Live Conversation Hooks (`hi-IN`)** (1 connections) — `hindi_vyakaran/AGENTS.md`
 
 ## Relationships
 
@@ -41,7 +42,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 23 (92%)
+- EXTRACTED: 24 (92%)
 - INFERRED: 2 (8%)
 - AMBIGUOUS: 0 (0%)
 

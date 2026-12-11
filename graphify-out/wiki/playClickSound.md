@@ -7,7 +7,7 @@
 ## Connections by Relation
 
 ### calls
-- [render()](render.md) `EXTRACTED`
+- render() `EXTRACTED`
 - renderPracticeView() `EXTRACTED`
 - renderChallengeView() `EXTRACTED`
 - renderLearnView() `EXTRACTED`
@@ -15,18 +15,18 @@
 - renderWorksheetViewRevision() `EXTRACTED`
 - playTone() `EXTRACTED`
 - bindMasteryBannerEvents() `EXTRACTED`
-- [render()](render.md) `EXTRACTED`
-- [render()](render.md) `EXTRACTED`
+- render() `EXTRACTED`
+- render() `EXTRACTED`
 - renderPuzzleBoard() `EXTRACTED`
-- [render()](render.md) `EXTRACTED`
+- render() `EXTRACTED`
 - renderMathToStmt() `EXTRACTED`
 - renderStmtToMath() `EXTRACTED`
-- [render()](render.md) `EXTRACTED`
+- render() `EXTRACTED`
 - renderView() `EXTRACTED`
 - checkAnswer() `EXTRACTED`
-- [render()](render.md) `EXTRACTED`
-- [render()](render.md) `EXTRACTED`
-- [render()](render.md) `EXTRACTED`
+- render() `EXTRACTED`
+- render() `EXTRACTED`
+- render() `EXTRACTED`
 - *…and 14 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
