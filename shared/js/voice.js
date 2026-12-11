@@ -46,31 +46,50 @@
     }
   }
 
+  function scoreVoice(voice, targetLang) {
+    if (root.ConversationAudio && typeof root.ConversationAudio.scoreVoice === 'function') {
+      return root.ConversationAudio.scoreVoice(voice, targetLang);
+    }
+    if (!voice) return -999;
+    const name = String(voice.name || '');
+    const vLang = String(voice.lang || '').toLowerCase();
+    const target = String(targetLang || 'en-IN').toLowerCase();
+    const prefix = target.split('-')[0];
+    let score = vLang === target ? 60 : (vLang.startsWith(prefix) ? 25 : -40);
+    if (prefix === 'en' && /india|indian|rishi|veena|kavya|aman|tara|isha|sangeeta|neerja/i.test(name)) score += 25;
+    if (/online\s*\(natural\)|neural|\bnatural\b|\bsiri\b/i.test(name)) score += 65;
+    else if (/\bpremium\b/i.test(name)) score += 55;
+    else if (/google/i.test(name)) score += 48;
+    else if (/\benhanced\b|\bimproved\b/i.test(name)) score += 45;
+    if (/compact|espeak|\bfred\b|zarvox|whisper|trinoids|bubbles/i.test(name)) score -= 80;
+    return score;
+  }
+
+  function rankVoices(lang = 'en-IN') {
+    if (!cachedVoices || cachedVoices.length === 0) loadVoices();
+    const list = (cachedVoices || []).slice();
+    list.sort((a, b) => scoreVoice(b, lang) - scoreVoice(a, lang));
+    return list;
+  }
+
   /**
-   * Selects best available voice prioritizing Indian English / Hindi, falling back to English.
+   * Selects best available voice prioritizing Natural/Neural/Google/Enhanced Indian English & Hindi voices.
    */
-  function pickBestVoice(lang = 'en-IN') {
+  function pickBestVoice(lang = 'en-IN', preferredName = '') {
     if (!cachedVoices || cachedVoices.length === 0) {
       loadVoices();
     }
-    const target = (lang || 'en-IN').toLowerCase();
-    const prefix = target.split('-')[0];
-
-    // 1. Exact match (e.g. 'en-IN' or 'hi-IN')
-    let match = cachedVoices.find(v => (v.lang || '').toLowerCase() === target);
-    if (match) return match;
-
-    // 2. Local Indian English voice names
-    if (prefix === 'en') {
-      match = cachedVoices.find(v => /india|indian|rishi|veena|kavya/i.test(v.name || ''));
-      if (match) return match;
+    if (!preferredName && root.LLMProviders && typeof root.LLMProviders.getSettings === 'function') {
+      const s = root.LLMProviders.getSettings();
+      if (s && s.ttsVoice && s.ttsVoice[lang]) preferredName = s.ttsVoice[lang];
     }
-
-    // 3. Language prefix match (e.g. 'en-GB', 'en-US')
-    match = cachedVoices.find(v => (v.lang || '').toLowerCase().startsWith(prefix));
-    if (match) return match;
-
-    return null;
+    if (preferredName) {
+      const prefLower = String(preferredName).trim().toLowerCase();
+      const found = cachedVoices.find(v => String(v.name || '').toLowerCase() === prefLower);
+      if (found) return found;
+    }
+    const ranked = rankVoices(lang);
+    return ranked.length ? ranked[0] : null;
   }
 
   /**
@@ -115,8 +134,13 @@
 
         const utterance = new SpeechSynthesisUtterance(cleanText);
         utterance.lang = lastSpokenLang;
-        utterance.rate = 0.90; // Slightly measured cadence for Class 5 students
-        utterance.pitch = 1.0;
+        let userRate = 1.0;
+        if (root.LLMProviders && typeof root.LLMProviders.getSettings === 'function') {
+          const s = root.LLMProviders.getSettings();
+          if (s && typeof s.speechRate === 'number') userRate = s.speechRate;
+        }
+        utterance.rate = Math.max(0.65, Math.min(1.5, 0.94 * userRate));
+        utterance.pitch = 1.04;
 
         const voice = pickBestVoice(lastSpokenLang);
         if (voice) {
@@ -282,6 +306,8 @@
     hasTTS: () => hasTTS,
     hasSTT: () => hasSTT,
     getStatus,
+    getVoices: (lang = 'en-IN') => rankVoices(lang),
+    pickBestVoice,
     speak,
     replay,
     stopSpeaking,

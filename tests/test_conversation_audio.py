@@ -343,6 +343,134 @@ class TestConversationAudio(unittest.TestCase):
         res = run_jsc([self.audio_file], test_script)
         self.assertIn("PERM_DENIED_OK", res.stdout, f"Permission denied test failed:\n{res.stdout}\n{res.stderr}")
 
+    def test_voice_ranking_prefers_natural_enhanced_over_compact(self):
+        """Phase 1A: Voice ranker prefers Natural/Neural/Google/Enhanced voices over compact/novelty voices and honors user pick."""
+        test_script = """
+        if (typeof ConversationAudio === 'undefined') throw new Error('ConversationAudio not defined');
+        if (typeof ConversationAudio.rankVoices !== 'function' || typeof ConversationAudio.pickBestVoice !== 'function') {
+            throw new Error('ConversationAudio.rankVoices / pickBestVoice missing');
+        }
+
+        var voices = [
+            { name: 'Zarvox', lang: 'en-US', localService: true },
+            { name: 'Rishi', lang: 'en-IN', localService: true },
+            { name: 'Rishi (Enhanced)', lang: 'en-IN', localService: true },
+            { name: 'Google हिन्दी', lang: 'hi-IN', localService: false },
+            { name: 'Lekha', lang: 'hi-IN', localService: true },
+            { name: 'Microsoft Neerja Online (Natural) - English (India)', lang: 'en-IN', localService: false }
+        ];
+
+        var bestEn = ConversationAudio.pickBestVoice(voices, 'en-IN');
+        if (!bestEn || bestEn.name.indexOf('Natural') === -1) {
+            throw new Error('Expected Online Natural en-IN voice first, got: ' + JSON.stringify(bestEn));
+        }
+
+        var localOnlyEn = voices.slice(0, 3);
+        var bestLocalEn = ConversationAudio.pickBestVoice(localOnlyEn, 'en-IN');
+        if (!bestLocalEn || bestLocalEn.name !== 'Rishi (Enhanced)') {
+            throw new Error('Expected Rishi (Enhanced) ahead of compact Rishi/Zarvox, got: ' + JSON.stringify(bestLocalEn));
+        }
+
+        var bestHi = ConversationAudio.pickBestVoice(voices, 'hi-IN');
+        if (!bestHi || bestHi.name !== 'Google हिन्दी') {
+            throw new Error('Expected Google Hindi voice ahead of compact Lekha, got: ' + JSON.stringify(bestHi));
+        }
+
+        // Explicit user choice overrides heuristic ranking
+        var manual = ConversationAudio.pickBestVoice(voices, 'en-IN', 'Rishi');
+        if (!manual || manual.name !== 'Rishi') {
+            throw new Error('Explicit preferred voice was not honored: ' + JSON.stringify(manual));
+        }
+
+        print('VOICE_RANKING_OK');
+        """
+        res = run_jsc([self.audio_file], test_script)
+        self.assertIn("VOICE_RANKING_OK", res.stdout, f"Voice ranking test failed:\n{res.stdout}\n{res.stderr}")
+
+    def test_bridge_tts_half_duplex_playback_and_browser_fallback(self):
+        """Phase 1B: Bridge TTS adapter plays cleanly in half-duplex, supports stopSpeaking, and falls back to browser TTS on error."""
+        test_script = """
+        if (typeof ConversationAudio === 'undefined') throw new Error('ConversationAudio not defined');
+
+        var synthSpoken = [];
+        var bridgeCalls = [];
+        var bridgeCancelled = false;
+
+        function FakeUtterance(text) { this.text = text; this.lang = 'en-IN'; }
+        var fakeSynth = {
+            getVoices: function() { return [{ name: 'Rishi (Enhanced)', lang: 'en-IN' }]; },
+            cancel: function() {},
+            speak: function(u) {
+                synthSpoken.push(u.text);
+                fakeSetTimeout(function() { if (u.onend) u.onend(); }, 20);
+            }
+        };
+
+        var shouldFailBridge = false;
+        var audio = ConversationAudio.createAudioController({
+            speechSynthesis: fakeSynth,
+            SpeechSynthesisUtterance: FakeUtterance,
+            setTimeout: fakeSetTimeout,
+            clearTimeout: fakeClearTimeout,
+            now: function() { return _now; },
+            bridgeSpeak: function(sentence, opts) {
+                bridgeCalls.push({ sentence: sentence, lang: opts.lang, voice: opts.voice });
+                if (shouldFailBridge) {
+                    return Promise.reject(new Error('bridge offline'));
+                }
+                return new Promise(function(resolve) {
+                    var tid = fakeSetTimeout(function() { resolve(true); }, 100);
+                    if (opts.onCancelRegister) {
+                        opts.onCancelRegister(function() {
+                            bridgeCancelled = true;
+                            fakeClearTimeout(tid);
+                            resolve(false);
+                        });
+                    }
+                });
+            }
+        });
+
+        var done1 = false;
+        audio.speak('Look at this picture!', { lang: 'en-IN', ttsSource: 'bridge', bridgeUrl: 'http://192.168.0.110:11435' }).then(function(ok) {
+            done1 = ok;
+        });
+        advanceTime(30);
+        if (!audio.isSpeaking()) throw new Error('isSpeaking must be true while bridge audio plays (half-duplex)');
+        advanceTime(100);
+        if (!done1) throw new Error('Expected bridge speak to resolve true');
+        if (bridgeCalls.length !== 1 || synthSpoken.length !== 0) {
+            throw new Error('Expected bridge playback without browser fallback when healthy');
+        }
+
+        // Cancellation mid-playback halts bridge audio immediately
+        var doneStop = null;
+        audio.speak('First sentence. Second sentence.', { lang: 'en-IN', ttsSource: 'bridge', bridgeUrl: 'http://192.168.0.110:11435' }).then(function(ok) {
+            doneStop = ok;
+        });
+        advanceTime(25);
+        audio.stopSpeaking();
+        advanceTime(200);
+        if (!bridgeCancelled || doneStop !== false || audio.isSpeaking()) {
+            throw new Error('stopSpeaking failed to cancel active bridge playback');
+        }
+
+        // Failure falls back automatically to browser speechSynthesis
+        shouldFailBridge = true;
+        var doneFallback = false;
+        audio.speak('Fallback sentence.', { lang: 'en-IN', ttsSource: 'auto', bridgeUrl: 'http://192.168.0.110:11435' }).then(function(ok) {
+            doneFallback = ok;
+        });
+        advanceTime(80);
+        if (!doneFallback || synthSpoken.indexOf('Fallback sentence.') === -1) {
+            throw new Error('Expected automatic fallback to browser speechSynthesis on bridge failure');
+        }
+
+        print('BRIDGE_TTS_FALLBACK_OK');
+        """
+        res = run_jsc([self.audio_file], test_script)
+        self.assertIn("BRIDGE_TTS_FALLBACK_OK", res.stdout, f"Bridge TTS fallback test failed:\n{res.stdout}\n{res.stderr}")
+
 
 if __name__ == '__main__':
     unittest.main()

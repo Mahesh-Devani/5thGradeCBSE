@@ -270,9 +270,15 @@
 
     var audioTtsAdapter = {
       speak: function(text, opts) {
+        var liveSettings = (root.LLMProviders && root.LLMProviders.getSettings) ? root.LLMProviders.getSettings() : settings;
+        var speakLang = (opts && opts.lang) || liveSettings.lang || 'en-IN';
+        var voiceMap = liveSettings.ttsVoice || {};
         return audio.speak(text, {
-          lang: (opts && opts.lang) || settings.lang || 'en-IN',
-          rate: (opts && opts.rate) || settings.speechRate || 1.0,
+          lang: speakLang,
+          rate: (opts && opts.rate) || liveSettings.speechRate || 1.0,
+          ttsSource: liveSettings.ttsSource || 'auto',
+          voiceName: voiceMap[speakLang] || '',
+          bridgeUrl: (liveSettings.endpoints && liveSettings.endpoints.ollama) || '',
           onBoundary: function(b) {
             if (activeTutorBubble && activeTutorText) {
               var offset = activeTutorText.indexOf(b.text);

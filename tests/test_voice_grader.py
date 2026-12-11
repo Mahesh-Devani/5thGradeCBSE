@@ -640,6 +640,31 @@ class TestVoiceGrader(unittest.TestCase):
         res = run_jsc_simulation([self.llm_file], test_script)
         self.assertIn("OLLAMA_PROVIDER_OK", res.stdout, f"Ollama provider test failed:\n{res.stdout}\n{res.stderr}")
 
+    def test_tts_source_and_voice_preferences_persist(self):
+        """Phase 1A/1B: LLMProviders stores ttsSource and per-language ttsVoice settings cleanly."""
+        test_script = """
+        var defaults = LLMProviders.getSettings();
+        if (defaults.ttsSource !== 'auto') {
+            throw new Error('Expected default ttsSource=auto, got: ' + defaults.ttsSource);
+        }
+        if (!defaults.ttsVoice || typeof defaults.ttsVoice !== 'object') {
+            throw new Error('Expected ttsVoice object in defaults');
+        }
+
+        LLMProviders.saveSettings({
+            ttsSource: 'bridge',
+            ttsVoice: { 'en-IN': 'Rishi (Enhanced)', 'hi-IN': 'Lekha' }
+        });
+        var loaded = LLMProviders.getSettings();
+        if (loaded.ttsSource !== 'bridge' || loaded.ttsVoice['en-IN'] !== 'Rishi (Enhanced)' || loaded.ttsVoice['hi-IN'] !== 'Lekha') {
+            throw new Error('TTS preferences did not persist properly: ' + JSON.stringify(loaded));
+        }
+
+        print('TTS_SETTINGS_OK');
+        """
+        res = run_jsc_simulation([self.llm_file], test_script)
+        self.assertIn("TTS_SETTINGS_OK", res.stdout, f"TTS settings test failed:\n{res.stdout}\n{res.stderr}")
+
 
 if __name__ == '__main__':
     unittest.main()

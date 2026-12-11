@@ -125,6 +125,81 @@ class TestOllamaBridge(unittest.TestCase):
             upstream.shutdown()
             upstream.server_close()
 
+    def test_tts_voices_and_synthesis_endpoints(self):
+        """Phase 1B: /api/tts/voices and /api/tts return audio/wav and enforce auth + validation."""
+        import ollama_bridge
+
+        calls = []
+
+        def fake_synth(text, lang='en-IN', rate=1.0, voice=''):
+            calls.append({'text': text, 'lang': lang, 'rate': rate, 'voice': voice})
+            return b'RIFF\x24\x00\x00\x00WAVEfmt ', 'audio/wav'
+
+        proxy = ollama_bridge.create_bridge_server(
+            bind_host='127.0.0.1',
+            port=0,
+            ollama_url='http://127.0.0.1:59999',
+            auth_token='audio-token',
+            serve_static_dir=None,
+            tts_synthesizer=fake_synth,
+            tts_info_fn=lambda: {
+                'available': True,
+                'backend': 'say',
+                'voices': [{'name': 'Aman', 'lang': 'en-IN', 'backend': 'say'}],
+                'upgradeHint': 'Optional neural TTS ready',
+            },
+        )
+        px_port = proxy.server_address[1]
+        px_thread = threading.Thread(target=proxy.serve_forever, daemon=True)
+        px_thread.start()
+
+        try:
+            # Unauthorized rejected
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(f'http://127.0.0.1:{px_port}/api/tts/voices')
+            self.assertEqual(ctx.exception.code, 401)
+            ctx.exception.close()
+
+            # Authorized /api/tts/voices returns metadata
+            req_v = urllib.request.Request(f'http://127.0.0.1:{px_port}/api/tts/voices')
+            req_v.add_header('Authorization', 'Bearer audio-token')
+            with urllib.request.urlopen(req_v) as resp:
+                meta = json.loads(resp.read().decode('utf-8'))
+                self.assertTrue(meta['available'])
+                self.assertEqual(meta['backend'], 'say')
+                self.assertEqual(meta['voices'][0]['name'], 'Aman')
+
+            # Authorized POST /api/tts returns synthesized WAV bytes
+            req_tts = urllib.request.Request(
+                f'http://127.0.0.1:{px_port}/api/tts',
+                data=json.dumps({'text': 'Good job!', 'lang': 'en-IN', 'rate': 0.95, 'voice': 'Aman'}).encode('utf-8'),
+                method='POST',
+            )
+            req_tts.add_header('Authorization', 'Bearer audio-token')
+            req_tts.add_header('Content-Type', 'application/json')
+            with urllib.request.urlopen(req_tts) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertIn('audio/wav', resp.headers.get('Content-Type', ''))
+                wav = resp.read()
+                self.assertTrue(wav.startswith(b'RIFF'))
+                self.assertEqual(calls[0]['voice'], 'Aman')
+
+            # Empty text rejected with 400
+            req_bad = urllib.request.Request(
+                f'http://127.0.0.1:{px_port}/api/tts',
+                data=json.dumps({'text': '   '}).encode('utf-8'),
+                method='POST',
+            )
+            req_bad.add_header('Authorization', 'Bearer audio-token')
+            req_bad.add_header('Content-Type', 'application/json')
+            with self.assertRaises(urllib.error.HTTPError) as bad_ctx:
+                urllib.request.urlopen(req_bad)
+            self.assertEqual(bad_ctx.exception.code, 400)
+            bad_ctx.exception.close()
+        finally:
+            proxy.shutdown()
+            proxy.server_close()
+
 
 if __name__ == '__main__':
     unittest.main()

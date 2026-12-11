@@ -947,6 +947,10 @@
     const sliderRate = document.getElementById('slider-speech-rate');
     const labelRate = document.getElementById('label-speech-rate');
     const selectLang = document.getElementById('select-voice-lang');
+    const selectTtsSource = document.getElementById('select-tts-source');
+    const selectTtsVoice = document.getElementById('select-tts-voice');
+    const btnTestTtsVoice = document.getElementById('btn-test-tts-voice');
+    const ttsVoiceHint = document.getElementById('tts-voice-hint');
     const selectProvider = document.getElementById('select-ai-provider');
 
     const panelCloud = document.getElementById('panel-cloud-provider');
@@ -990,6 +994,7 @@
 
     let keyVisible = false;
     let ollamaTokenVisible = false;
+    let previewAudio = null;
 
     function updateOllamaMixedWarning() {
       if (!ollamaMixedWarn || !inputOllamaUrl || !window.LLMProviders) return;
@@ -1071,6 +1076,8 @@
         if (labelRate) labelRate.textContent = `${s.speechRate.toFixed(2)}x`;
       }
       if (selectLang) selectLang.value = s.lang;
+      if (selectTtsSource) selectTtsSource.value = s.ttsSource || 'auto';
+      populateVoiceSelect(s.lang, (s.ttsVoice && s.ttsVoice[s.lang]) || '');
       if (selectProvider) selectProvider.value = s.provider;
       const conv = s.conversation || {};
       if (toggleConvEnabled) toggleConvEnabled.checked = conv.enabled !== false;
@@ -1093,6 +1100,7 @@
     }
 
     function closeModal() {
+      if (previewAudio) previewAudio.stopSpeaking();
       if (modal) modal.style.display = 'none';
     }
 
@@ -1267,16 +1275,100 @@
       });
     }
 
+    function populateVoiceSelect(lang, selectedName) {
+      if (!selectTtsVoice) return;
+      const targetLang = lang || 'en-IN';
+      const savedMap = (window.LLMProviders && LLMProviders.getSettings().ttsVoice) || {};
+      const preferred = selectedName !== undefined ? selectedName : (savedMap[targetLang] || '');
+
+      selectTtsVoice.innerHTML = '<option value="">Auto (Best Natural Voice)</option>';
+
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.getVoices === 'function') {
+        const rawVoices = window.speechSynthesis.getVoices() || [];
+        const ranked = (window.ConversationAudio && typeof ConversationAudio.rankVoices === 'function')
+          ? ConversationAudio.rankVoices(rawVoices, targetLang)
+          : rawVoices;
+        const prefix = targetLang.split('-')[0].toLowerCase();
+        const matching = ranked.filter(v => String(v.lang || '').toLowerCase().startsWith(prefix));
+        const listToShow = matching.length > 0 ? matching.slice(0, 20) : ranked.slice(0, 20);
+        listToShow.forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v.name;
+          opt.textContent = `${v.name} (${v.lang})`;
+          selectTtsVoice.appendChild(opt);
+        });
+      }
+
+      if (preferred) {
+        selectTtsVoice.value = preferred;
+      }
+    }
+
+    if (typeof window !== 'undefined' && window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        if (modal.style.display === 'flex') {
+          populateVoiceSelect(selectLang ? selectLang.value : 'en-IN');
+        }
+      };
+    }
+
+    if (selectLang) {
+      selectLang.addEventListener('change', () => {
+        const savedMap = (window.LLMProviders && LLMProviders.getSettings().ttsVoice) || {};
+        populateVoiceSelect(selectLang.value, savedMap[selectLang.value] || '');
+      });
+    }
+
+    if (btnTestTtsVoice) {
+      btnTestTtsVoice.addEventListener('click', async () => {
+        const lang = selectLang ? selectLang.value : 'en-IN';
+        const rate = sliderRate ? (parseFloat(sliderRate.value) || 1.0) : 1.0;
+        const ttsSource = selectTtsSource ? selectTtsSource.value : 'auto';
+        const voiceName = selectTtsVoice ? selectTtsVoice.value : '';
+        const ollamaUrl = inputOllamaUrl ? inputOllamaUrl.value.trim() : ((window.LLMProviders && LLMProviders.getSettings().endpoints.ollama) || '');
+        const sampleText = lang.startsWith('hi')
+          ? 'नमस्ते! चलो आज का अभ्यास शुरू करते हैं।'
+          : 'Hello! Ready for your next Class 5 question?';
+
+        if (previewAudio) {
+          previewAudio.stopSpeaking();
+        } else if (window.ConversationAudio) {
+          previewAudio = window.ConversationAudio.createAudioController();
+        }
+        if (previewAudio) {
+          btnTestTtsVoice.disabled = true;
+          btnTestTtsVoice.textContent = '🔊 Playing...';
+          try {
+            await previewAudio.speak(sampleText, {
+              lang,
+              rate,
+              ttsSource,
+              voiceName,
+              bridgeUrl: ollamaUrl
+            });
+          } finally {
+            btnTestTtsVoice.disabled = false;
+            btnTestTtsVoice.textContent = '🔊 Test';
+          }
+        }
+      });
+    }
+
     if (btnSave && window.LLMProviders) {
       btnSave.addEventListener('click', () => {
         const p = selectProvider ? selectProvider.value : 'off';
         const rate = sliderRate ? parseFloat(sliderRate.value) || 1.0 : 1.0;
         const lang = selectLang ? selectLang.value : 'en-IN';
         const enabled = toggleVoice ? toggleVoice.checked : true;
+        const ttsSource = selectTtsSource ? selectTtsSource.value : 'auto';
 
         const currentSettings = LLMProviders.getSettings();
         const currentModels = Object.assign({}, currentSettings.models);
         const currentEndpoints = Object.assign({}, currentSettings.endpoints || {});
+        const updatedVoices = Object.assign({}, currentSettings.ttsVoice || {});
+        if (selectTtsVoice) {
+          updatedVoices[lang] = selectTtsVoice.value || '';
+        }
 
         if (p === 'anthropic' || p === 'openai' || p === 'gemini') {
           if (inputModelId && inputModelId.value.trim()) {
@@ -1315,6 +1407,8 @@
           voiceEnabled: enabled,
           speechRate: rate,
           lang: lang,
+          ttsSource: ttsSource,
+          ttsVoice: updatedVoices,
           provider: p,
           models: currentModels,
           endpoints: currentEndpoints,

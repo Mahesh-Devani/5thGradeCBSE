@@ -481,6 +481,31 @@
               <option value="hi-IN">Hindi 🇮🇳</option>
             </select>
           </div>
+
+          <div class="voice-setting-row">
+            <div class="voice-setting-label">
+              <strong>🔊 Speech Engine</strong>
+              <small>Mac Studio neural/enhanced bridge vs browser voice</small>
+            </div>
+            <select id="select-tts-source" class="form-input form-select" style="max-width: 195px; padding: 4px 8px;">
+              <option value="auto">Auto (Bridge if Active)</option>
+              <option value="browser">Browser Built-in Only</option>
+              <option value="bridge">Mac Studio Bridge (/api/tts)</option>
+            </select>
+          </div>
+
+          <div class="voice-setting-row" style="flex-wrap: wrap; gap: 8px;">
+            <div class="voice-setting-label" style="min-width: 160px;">
+              <strong>🗣️ Preferred Voice</strong>
+              <small id="tts-voice-hint">Ranks Natural, Google &amp; Enhanced voices first</small>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; flex: 1; justify-content: flex-end; min-width: 210px;">
+              <select id="select-tts-voice" class="form-input form-select" style="max-width: 190px; padding: 4px 8px;">
+                <option value="">Auto (Best Natural Voice)</option>
+              </select>
+              <button type="button" class="btn-backup" id="btn-test-tts-voice" style="font-size: 0.78rem; padding: 5px 10px; white-space: nowrap;">🔊 Test</button>
+            </div>
+          </div>
         </div>
 
         <!-- AI Grading Engine Section -->
@@ -715,8 +740,9 @@
   <script src="shared/js/auth.js"></script>
   <script src="shared/js/curriculum.js"></script>
   <script src="shared/js/google-drive-sync.js"></script>
-  <script src="shared/js/llm-providers.js?v=2.11.1"></script>
-  <script src="hub.js?v=2.11.1"></script>
-  <script src="pwa.js?v=2.11.1"></script>
+  <script src="shared/js/conversation-audio.js"></script>
+  <script src="shared/js/llm-providers.js?v=2.11.2"></script>
+  <script src="hub.js?v=2.11.2"></script>
+  <script src="pwa.js?v=2.11.2"></script>
 </body>
 </html>

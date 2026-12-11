@@ -20,7 +20,8 @@
     MAX_NO_SPEECH_PROMPTS: 2,
     THINKING_FILLER_DELAY_MS: 2500,
     RESTART_DEBOUNCE_MS: 120,
-    TTS_BASE_RATE: 0.92
+    TTS_BASE_RATE: 0.94,
+    TTS_PITCH: 1.04
   };
 
   function splitIntoSentences(text) {
@@ -29,6 +30,8 @@
       .replace(/<[^>]+>/g, ' ')
       .replace(/_{2,}/g, ' blank ')
       .replace(/&nbsp;/g, ' ')
+      .replace(/\s*\n+\s*/g, '. ')
+      .replace(/\.\s*\./g, '.')
       .replace(/\s+/g, ' ')
       .trim();
     if (!clean) return [];
@@ -48,22 +51,88 @@
     return parts;
   }
 
-  function pickVoice(synth, lang) {
-    if (!synth || typeof synth.getVoices !== 'function') return null;
-    try {
-      var voices = synth.getVoices() || [];
-      var target = String(lang || 'en-IN').toLowerCase();
-      var prefix = target.split('-')[0];
-      var exact = voices.find(function(v) { return String(v.lang || '').toLowerCase() === target; });
-      if (exact) return exact;
-      if (prefix === 'en') {
-        var ind = voices.find(function(v) { return /india|indian|rishi|veena|kavya/i.test(v.name || ''); });
-        if (ind) return ind;
-      }
-      return voices.find(function(v) { return String(v.lang || '').toLowerCase().indexOf(prefix) === 0; }) || null;
-    } catch (e) {
-      return null;
+  function scoreVoice(voice, targetLang) {
+    if (!voice) return -999;
+    var name = String(voice.name || '');
+    var vLang = String(voice.lang || '').toLowerCase();
+    var target = String(targetLang || 'en-IN').toLowerCase();
+    var prefix = target.split('-')[0];
+
+    var score = 0;
+    if (vLang === target) {
+      score += 60;
+    } else if (vLang.indexOf(prefix + '-') === 0 || vLang === prefix) {
+      score += 25;
+    } else if (prefix === 'en' && vLang.indexOf('en') === 0) {
+      score += 18;
+    } else {
+      score -= 40;
     }
+
+    if (prefix === 'en' && /india|indian|rishi|veena|kavya|aman|tara|isha|sangeeta|prabhat|neerja/i.test(name)) {
+      score += 25;
+    }
+    if (prefix === 'hi' && /hindi|हिन्दी|lekha|swara|madhur|kalpana|hemant|neel/i.test(name)) {
+      score += 25;
+    }
+
+    // Quality tier ranking: Neural/Natural/Google/Apple Premium+Enhanced >> compact/novelty
+    if (/online\s*\(natural\)|neural|\bnatural\b|\bsiri\b/i.test(name)) {
+      score += 65;
+    } else if (/\bpremium\b/i.test(name)) {
+      score += 55;
+    } else if (/google/i.test(name)) {
+      score += 48;
+    } else if (/\benhanced\b|\bimproved\b/i.test(name)) {
+      score += 45;
+    } else if (voice.localService === false) {
+      score += 15;
+    }
+
+    if (/compact|espeak|\bfred\b|\balbert\b|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|junior|kathy|organ|trinoids|whisper|zarvox|jester|superstar|wobble/i.test(name)) {
+      score -= 80;
+    }
+
+    return score;
+  }
+
+  function rankVoices(voicesOrSynth, lang) {
+    var list = [];
+    if (Array.isArray(voicesOrSynth)) {
+      list = voicesOrSynth.slice();
+    } else if (voicesOrSynth && typeof voicesOrSynth.getVoices === 'function') {
+      try { list = (voicesOrSynth.getVoices() || []).slice(); } catch (e) { list = []; }
+    }
+    list.sort(function(a, b) {
+      return scoreVoice(b, lang) - scoreVoice(a, lang);
+    });
+    return list;
+  }
+
+  function pickBestVoice(voicesOrSynth, lang, preferredName) {
+    var list = [];
+    if (Array.isArray(voicesOrSynth)) {
+      list = voicesOrSynth;
+    } else if (voicesOrSynth && typeof voicesOrSynth.getVoices === 'function') {
+      try { list = voicesOrSynth.getVoices() || []; } catch (e) { list = []; }
+    }
+    if (!list.length) return null;
+
+    if (preferredName) {
+      var prefLower = String(preferredName).trim().toLowerCase();
+      for (var i = 0; i < list.length; i++) {
+        if (String(list[i].name || '').toLowerCase() === prefLower) {
+          return list[i];
+        }
+      }
+    }
+
+    var ranked = rankVoices(list, lang);
+    return ranked.length ? ranked[0] : null;
+  }
+
+  function pickVoice(synth, lang, preferredName) {
+    return pickBestVoice(synth, lang, preferredName);
   }
 
   function createAudioController(deps) {
@@ -92,16 +161,134 @@
     var lifecycleHooks = [];
     var isSpeakingNow = false;
     var isListeningNow = false;
+    var activeBridgeCancel = null;
+    var bridgeUnavailableUntil = 0;
+
+    function resolveBridgeUrl(opts) {
+      if (opts && opts.bridgeUrl) return String(opts.bridgeUrl).trim().replace(/\/+$/, '');
+      if (root.LLMProviders && typeof root.LLMProviders.getSettings === 'function') {
+        var s = root.LLMProviders.getSettings();
+        if (s && s.endpoints && s.endpoints.ollama) {
+          return String(s.endpoints.ollama).trim().replace(/\/+$/, '');
+        }
+      }
+      if (win && win.location && String(win.location.port) === '11435') {
+        return win.location.origin;
+      }
+      return '';
+    }
+
+    function resolveBridgeToken(opts) {
+      if (opts && opts.bridgeToken) return String(opts.bridgeToken).trim();
+      if (root.LLMProviders && typeof root.LLMProviders.getKeys === 'function') {
+        var k = root.LLMProviders.getKeys();
+        return (k && k.ollama) ? String(k.ollama).trim() : '';
+      }
+      return '';
+    }
+
+    function defaultBridgeSpeak(sentence, opts, onCancelRegister) {
+      var bridgeBase = resolveBridgeUrl(opts);
+      if (!bridgeBase || typeof fetch !== 'function' || typeof Audio === 'undefined') {
+        return Promise.reject(new Error('bridge_unavailable'));
+      }
+      // Avoid mixed-content block if running on https page pointing at plain http
+      if (win && win.location && win.location.protocol === 'https:' && bridgeBase.indexOf('http://') === 0) {
+        return Promise.reject(new Error('mixed_content'));
+      }
+
+      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var audioEl = null;
+      var objectUrl = null;
+      var settled = false;
+
+      var headers = { 'Content-Type': 'application/json' };
+      var token = resolveBridgeToken(opts);
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
+      return new Promise(function(resolve, reject) {
+        function cleanup() {
+          if (audioEl) {
+            try { audioEl.pause(); audioEl.src = ''; } catch (e) {}
+            audioEl = null;
+          }
+          if (objectUrl && typeof URL !== 'undefined' && URL.revokeObjectURL) {
+            try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+            objectUrl = null;
+          }
+        }
+
+        if (typeof onCancelRegister === 'function') {
+          onCancelRegister(function() {
+            if (settled) return;
+            settled = true;
+            if (controller) try { controller.abort(); } catch (e) {}
+            cleanup();
+            resolve(false);
+          });
+        }
+
+        fetch(bridgeBase + '/api/tts', {
+          method: 'POST',
+          headers: headers,
+          body: JSON.stringify({
+            text: sentence,
+            lang: (opts && opts.lang) || 'en-IN',
+            rate: (opts && opts.rate) || 1.0,
+            voice: (opts && opts.voiceName) || ''
+          }),
+          signal: controller ? controller.signal : undefined
+        }).then(function(resp) {
+          if (!resp.ok) throw new Error('Bridge TTS HTTP ' + resp.status);
+          return resp.blob();
+        }).then(function(blob) {
+          if (settled) { cleanup(); return; }
+          objectUrl = URL.createObjectURL(blob);
+          audioEl = new Audio(objectUrl);
+          audioEl.onended = function() {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve(true);
+          };
+          audioEl.onerror = function() {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error('Audio element playback failed'));
+          };
+          var playPromise = audioEl.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(function(err) {
+              if (settled) return;
+              settled = true;
+              cleanup();
+              reject(err);
+            });
+          }
+        }).catch(function(err) {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(err);
+        });
+      });
+    }
 
     function stopSpeaking() {
       speakEpoch++;
       isSpeakingNow = false;
+      if (activeBridgeCancel) {
+        var cancelFn = activeBridgeCancel;
+        activeBridgeCancel = null;
+        try { cancelFn(); } catch (e) {}
+      }
       if (synth && typeof synth.cancel === 'function') {
         try { synth.cancel(); } catch (e) {}
       }
     }
 
-    function speakSentence(sentence, opts, myEpoch) {
+    function speakSentenceBrowser(sentence, opts, myEpoch) {
       return new Promise(function(resolve) {
         if (!synth || !UtteranceCtor || !sentence || myEpoch !== speakEpoch) {
           resolve(false);
@@ -111,9 +298,14 @@
           var u = new UtteranceCtor(sentence);
           u.lang = (opts && opts.lang) || 'en-IN';
           u.rate = (opts && opts.rate) ? Math.max(0.65, Math.min(1.5, opts.rate * TIMING.TTS_BASE_RATE)) : TIMING.TTS_BASE_RATE;
-          u.pitch = 1.0;
+          u.pitch = TIMING.TTS_PITCH || 1.04;
 
-          var v = pickVoice(synth, u.lang);
+          var prefVoice = (opts && opts.voiceName) || '';
+          if (!prefVoice && root.LLMProviders && typeof root.LLMProviders.getSettings === 'function') {
+            var s = root.LLMProviders.getSettings();
+            if (s && s.ttsVoice && s.ttsVoice[u.lang]) prefVoice = s.ttsVoice[u.lang];
+          }
+          var v = pickVoice(synth, u.lang, prefVoice);
           if (v) u.voice = v;
 
           if (opts && typeof opts.onSentenceStart === 'function') {
@@ -142,6 +334,57 @@
           resolve(false);
         }
       });
+    }
+
+    function shouldUseBridge(opts) {
+      var ttsSource = (opts && opts.ttsSource) || 'auto';
+      if (ttsSource === 'auto' && root.LLMProviders && typeof root.LLMProviders.getSettings === 'function') {
+        var s = root.LLMProviders.getSettings();
+        if (s && s.ttsSource) ttsSource = s.ttsSource;
+      }
+      if (ttsSource === 'browser') return false;
+      var bridgeUrl = resolveBridgeUrl(opts);
+      var nowFn = deps.now || Date.now;
+      if (ttsSource === 'auto' && nowFn() < bridgeUnavailableUntil) return false;
+
+      if (typeof deps.bridgeSpeak === 'function') {
+        return Boolean(bridgeUrl || ttsSource === 'bridge');
+      }
+      if (!bridgeUrl) return false;
+      if (ttsSource === 'bridge') return true;
+      // In 'auto' mode, only probe /api/tts if bridge endpoint uses :11435 or same-origin bridge
+      return /:11435\b/i.test(bridgeUrl) || (win && win.location && String(win.location.port) === '11435');
+    }
+
+    async function speakSentence(sentence, opts, myEpoch) {
+      if (!sentence || myEpoch !== speakEpoch) return false;
+      if (shouldUseBridge(opts)) {
+        try {
+          if (opts && typeof opts.onSentenceStart === 'function') {
+            try { opts.onSentenceStart(sentence); } catch (e) {}
+          }
+          var bridgeFn = typeof deps.bridgeSpeak === 'function' ? deps.bridgeSpeak : defaultBridgeSpeak;
+          var prefVoice = (opts && opts.voiceName) || '';
+          var res = await bridgeFn(sentence, {
+            lang: (opts && opts.lang) || 'en-IN',
+            rate: (opts && opts.rate) || 1.0,
+            voice: prefVoice,
+            voiceName: prefVoice,
+            bridgeUrl: resolveBridgeUrl(opts),
+            onCancelRegister: function(fn) { activeBridgeCancel = fn; }
+          });
+          activeBridgeCancel = null;
+          if (myEpoch !== speakEpoch) return false;
+          if (res !== false) return true;
+        } catch (err) {
+          activeBridgeCancel = null;
+          var nowFn = deps.now || Date.now;
+          bridgeUnavailableUntil = nowFn() + 15000;
+          if (myEpoch !== speakEpoch) return false;
+          // Automatic fallback to browser speechSynthesis
+        }
+      }
+      return speakSentenceBrowser(sentence, opts, myEpoch);
     }
 
     async function speak(text, opts) {
@@ -528,6 +771,9 @@
   var ConversationAudio = {
     TIMING: TIMING,
     splitIntoSentences: splitIntoSentences,
+    scoreVoice: scoreVoice,
+    rankVoices: rankVoices,
+    pickBestVoice: pickBestVoice,
     createAudioController: createAudioController
   };
 

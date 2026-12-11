@@ -28,11 +28,13 @@ import argparse
 import functools
 import json
 import os
+import re
 import shutil
 import socket
 import ssl
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -143,16 +145,119 @@ def ensure_ollama_ready(ollama_url, model=None, auto_pull=False):
     return models or []
 
 
+def _discover_tts_backend():
+    """Detect best available TTS backend on Mac Studio (neural Kokoro/Piper first, then macOS say+afconvert)."""
+    try:
+        import importlib.util
+        for pkg in ('kokoro', 'piper'):
+            if importlib.util.find_spec(pkg):
+                return {
+                    'available': True,
+                    'backend': pkg,
+                    'voices': [],
+                    'upgradeHint': f'Neural TTS ({pkg}) active on host.',
+                }
+    except Exception:
+        pass
+
+    say_bin = shutil.which('say') or ('/usr/bin/say' if os.path.isfile('/usr/bin/say') else None)
+    afconvert_bin = shutil.which('afconvert') or ('/usr/bin/afconvert' if os.path.isfile('/usr/bin/afconvert') else None)
+    if say_bin and afconvert_bin:
+        voices = []
+        try:
+            out = subprocess.run([say_bin, '-v', '?'], capture_output=True, text=True, timeout=4).stdout
+            for line in out.splitlines():
+                m = re.match(r'^([A-Za-z0-9 ._()\-]+?)\s+([a-z]{2}_[A-Z]{2})\s+#', line)
+                if m:
+                    vname = m.group(1).strip()
+                    vlang = m.group(2).replace('_', '-')
+                    if vlang.startswith(('en', 'hi')):
+                        voices.append({'name': vname, 'lang': vlang, 'backend': 'say'})
+        except Exception:
+            pass
+        # Sort Indian & Enhanced/Premium voices first
+        voices.sort(
+            key=lambda v: (
+                0 if v['lang'] in ('en-IN', 'hi-IN') else 1,
+                0 if re.search(r'premium|enhanced|siri|natural', v['name'], re.I) else 1,
+                v['name'],
+            )
+        )
+        return {
+            'available': True,
+            'backend': 'say',
+            'voices': voices[:40],
+            'upgradeHint': (
+                'Using macOS built-in speech voices. For richer natural speech, download Enhanced/Premium '
+                'India voices in System Settings -> Accessibility -> Spoken Content -> Voices, '
+                'or install `pip install kokoro` / `piper-tts`.'
+            ),
+        }
+
+    return {
+        'available': False,
+        'backend': 'none',
+        'voices': [],
+        'upgradeHint': 'No host TTS binary found; browsers will use native speechSynthesis.',
+    }
+
+
+def _default_tts_synthesize(text, lang='en-IN', rate=1.0, voice=''):
+    """Synthesize clean mono 22kHz WAV audio using macOS say + afconvert (or optional neural engine)."""
+    clean_text = re.sub(r'\s+', ' ', str(text or '')).strip()
+    if not clean_text or len(clean_text) > 1500:
+        raise ValueError('Text must be 1..1500 characters.')
+
+    say_bin = shutil.which('say') or ('/usr/bin/say' if os.path.isfile('/usr/bin/say') else None)
+    afconvert_bin = shutil.which('afconvert') or ('/usr/bin/afconvert' if os.path.isfile('/usr/bin/afconvert') else None)
+    if not say_bin or not afconvert_bin:
+        raise RuntimeError('macOS `say` / `afconvert` TTS tools are unavailable on this host.')
+
+    chosen_voice = str(voice or '').strip()
+    if chosen_voice and not re.match(r'^[A-Za-z0-9 ._()\-]+$', chosen_voice):
+        chosen_voice = ''
+    if not chosen_voice:
+        chosen_voice = 'Lekha' if str(lang or '').lower().startswith('hi') else 'Aman'
+
+    wpm = max(110, min(260, int(175 * float(rate or 1.0))))
+    aiff_fd, aiff_path = tempfile.mkstemp(suffix='.aiff')
+    wav_fd, wav_path = tempfile.mkstemp(suffix='.wav')
+    os.close(aiff_fd)
+    os.close(wav_fd)
+
+    try:
+        subprocess.run(
+            [say_bin, '-v', chosen_voice, '-r', str(wpm), '-o', aiff_path, '--', clean_text],
+            check=True,
+            capture_output=True,
+            timeout=20,
+        )
+        subprocess.run(
+            [afconvert_bin, '-f', 'WAVE', '-d', 'LEI16@22050', aiff_path, wav_path],
+            check=True,
+            capture_output=True,
+            timeout=10,
+        )
+        return Path(wav_path).read_bytes(), 'audio/wav'
+    finally:
+        Path(aiff_path).unlink(missing_ok=True)
+        Path(wav_path).unlink(missing_ok=True)
+
+
 def create_bridge_server(
     bind_host='0.0.0.0',
     port=11435,
     ollama_url='http://127.0.0.1:11434',
     auth_token=None,
     serve_static_dir=None,
+    tts_synthesizer=None,
+    tts_info_fn=None,
 ):
-    """Create a multi-threaded HTTP bridge server with CORS, PNA, streaming proxy & optional static files."""
+    """Create a multi-threaded HTTP bridge server with CORS, PNA, streaming proxy, optional TTS & static files."""
     upstream_base = ollama_url.rstrip('/')
     static_root = str(serve_static_dir) if serve_static_dir else None
+    synth_fn = tts_synthesizer or _default_tts_synthesize
+    info_fn = tts_info_fn or _discover_tts_backend
 
     class OllamaBridgeHandler(SimpleHTTPRequestHandler):
         protocol_version = 'HTTP/1.1'
@@ -269,7 +374,18 @@ def create_bridge_server(
             self.end_headers()
 
         def do_GET(self):
-            if self._is_ollama_path():
+            clean_path = self.path.split('?', 1)[0]
+            if clean_path == '/api/tts/voices':
+                if not self._check_auth():
+                    return
+                payload = json.dumps(info_fn()).encode('utf-8')
+                self.send_response(200)
+                self._write_cors_headers()
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            elif self._is_ollama_path():
                 self._proxy_request('GET')
             elif static_root:
                 super().do_GET()
@@ -280,7 +396,46 @@ def create_bridge_server(
                 self.end_headers()
 
         def do_POST(self):
-            if self._is_ollama_path():
+            clean_path = self.path.split('?', 1)[0]
+            if clean_path == '/api/tts':
+                if not self._check_auth():
+                    return
+                try:
+                    length = int(self.headers.get('Content-Length', 0))
+                    raw = self.rfile.read(length) if length > 0 else b'{}'
+                    body = json.loads(raw.decode('utf-8'))
+                    text = str(body.get('text') or '').strip()
+                    if not text or len(text) > 1500:
+                        err = json.dumps({'error': 'Invalid TTS text (must be 1..1500 chars).'}).encode('utf-8')
+                        self.send_response(400)
+                        self._write_cors_headers()
+                        self.send_header('Content-Type', 'application/json')
+                        self.send_header('Content-Length', str(len(err)))
+                        self.end_headers()
+                        self.wfile.write(err)
+                        return
+                    audio_bytes, ctype = synth_fn(
+                        text=text,
+                        lang=body.get('lang', 'en-IN'),
+                        rate=body.get('rate', 1.0),
+                        voice=body.get('voice', ''),
+                    )
+                    self.send_response(200)
+                    self._write_cors_headers()
+                    self.send_header('Content-Type', ctype or 'audio/wav')
+                    self.send_header('Content-Length', str(len(audio_bytes)))
+                    self.end_headers()
+                    self.wfile.write(audio_bytes)
+                    self.wfile.flush()
+                except Exception as e:
+                    err = json.dumps({'error': f'TTS synthesis failed: {e}'}).encode('utf-8')
+                    self.send_response(500)
+                    self._write_cors_headers()
+                    self.send_header('Content-Type', 'application/json')
+                    self.send_header('Content-Length', str(len(err)))
+                    self.end_headers()
+                    self.wfile.write(err)
+            elif self._is_ollama_path():
                 self._proxy_request('POST')
             else:
                 self.send_response(405)

@@ -27,6 +27,11 @@
     voiceEnabled: true,
     speechRate: 1.0,
     lang: 'en-IN',
+    ttsSource: 'auto',
+    ttsVoice: {
+      'en-IN': '',
+      'hi-IN': ''
+    },
     provider: 'off',
     models: {
       anthropic: 'claude-3-5-haiku-20241022',
@@ -73,6 +78,8 @@
         voiceEnabled: parsed.voiceEnabled !== undefined ? Boolean(parsed.voiceEnabled) : DEFAULT_SETTINGS.voiceEnabled,
         speechRate: typeof parsed.speechRate === 'number' ? parsed.speechRate : DEFAULT_SETTINGS.speechRate,
         lang: parsed.lang || DEFAULT_SETTINGS.lang,
+        ttsSource: parsed.ttsSource || DEFAULT_SETTINGS.ttsSource,
+        ttsVoice: Object.assign({}, DEFAULT_SETTINGS.ttsVoice, parsed.ttsVoice || {}),
         provider: parsed.provider || DEFAULT_SETTINGS.provider,
         models: Object.assign({}, DEFAULT_SETTINGS.models, parsed.models || {}),
         endpoints: Object.assign({}, DEFAULT_SETTINGS.endpoints, parsed.endpoints || {}),
@@ -89,6 +96,8 @@
       voiceEnabled: settings.voiceEnabled !== undefined ? Boolean(settings.voiceEnabled) : current.voiceEnabled,
       speechRate: typeof settings.speechRate === 'number' ? settings.speechRate : current.speechRate,
       lang: settings.lang || current.lang,
+      ttsSource: settings.ttsSource || current.ttsSource || DEFAULT_SETTINGS.ttsSource,
+      ttsVoice: Object.assign({}, DEFAULT_SETTINGS.ttsVoice, current.ttsVoice || {}, settings.ttsVoice || {}),
       provider: settings.provider || current.provider,
       models: Object.assign({}, current.models, settings.models || {}),
       endpoints: Object.assign({}, current.endpoints, settings.endpoints || {}),
