@@ -309,6 +309,79 @@ class TestSubjectVoiceHooks(unittest.TestCase):
         res = run_jsc(shared + hi_data, test_script)
         self.assertIn("HINDI_HOOKS_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
 
+    def test_maths_voice_and_conversation_hooks(self):
+        """Maths Master exposes en-IN Voice & Conversation hooks across static and dynamic topics."""
+        maths_html = (PROJECT_ROOT / 'maths' / 'index.html').read_text(encoding='utf-8')
+        for script_ref in ['classic-voice.js', 'conversation.js', 'conversation-audio.js', 'visual-adapter.js', 'conversation-ui.js']:
+            self.assertIn(script_ref, maths_html, f'maths/index.html missing {script_ref}')
+        self.assertIn('conversation.css', maths_html, 'maths/index.html missing conversation.css')
+
+        shared = [
+            PROJECT_ROOT / 'shared' / 'js' / 'sound.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'confetti.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'drawer.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'storage.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'grader.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'voice.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'llm-providers.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation-audio.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'visual-adapter.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation-ui.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'classic-voice.js',
+        ]
+        maths_files = [
+            PROJECT_ROOT / 'maths' / 'engines' / 'solvers.js',
+            PROJECT_ROOT / 'maths' / 'engines' / 'tables_lab.js',
+            PROJECT_ROOT / 'maths' / 'engines' / 'fractions_lab.js',
+            PROJECT_ROOT / 'maths' / 'data' / 'topic1_hcf_lcm.js',
+            PROJECT_ROOT / 'maths' / 'data' / 'topic2_divisibility.js',
+            PROJECT_ROOT / 'maths' / 'data' / 'topic3_expressions.js',
+            PROJECT_ROOT / 'maths' / 'data' / 'topic4_patterns.js',
+            PROJECT_ROOT / 'maths' / 'data' / 'topic5_geometry.js',
+            PROJECT_ROOT / 'maths' / 'data' / 'topic_tables.js',
+            PROJECT_ROOT / 'maths' / 'data' / 'topic_fractions.js',
+            PROJECT_ROOT / 'maths' / 'data' / 'topic_revision.js',
+            PROJECT_ROOT / 'maths' / 'data' / 'topic8_area.js',
+            PROJECT_ROOT / 'maths' / 'data' / 'topic9_volume.js',
+            PROJECT_ROOT / 'maths' / 'app.js',
+        ]
+        test_script = """
+        if (typeof window.getVoiceQuestions !== 'function') throw new Error('Maths getVoiceQuestions missing');
+        if (typeof window.onVoiceResult !== 'function') throw new Error('Maths onVoiceResult missing');
+        if (typeof window.getConversationItems !== 'function') throw new Error('Maths getConversationItems missing');
+        if (typeof window.onConversationResult !== 'function') throw new Error('Maths onConversationResult missing');
+        if (typeof window.launchConversationMode !== 'function') throw new Error('Maths launchConversationMode missing');
+
+        var hcfItems = window.getConversationItems('factors_multiples_hcf_lcm');
+        if (!Array.isArray(hcfItems) || hcfItems.length < 10) {
+            throw new Error('Expected >=10 HCF/LCM conversation items, got ' + (hcfItems ? hcfItems.length : 0));
+        }
+        var sample = hcfItems[0];
+        if (!sample.id || !sample.prompt || !sample.expected || !Array.isArray(sample.accepted) || sample.lang !== 'en-IN') {
+            throw new Error('Invalid Maths conversation item: ' + JSON.stringify(sample));
+        }
+
+        var tablesItems = window.getConversationItems('tables_speed_master');
+        if (!Array.isArray(tablesItems) || tablesItems.length < 10) {
+            throw new Error('Expected >=10 dynamic Tables items, got ' + (tablesItems ? tablesItems.length : 0));
+        }
+        if (tablesItems[0].spokenPrompt.indexOf('×') !== -1) {
+            throw new Error('Expected math × operator spoken cleanly as words in spokenPrompt: ' + tablesItems[0].spokenPrompt);
+        }
+
+        state.currentTopic = 'factors_multiples_hcf_lcm';
+        state.activeMode = 'practice';
+        window.onConversationResult({ id: sample.id, verdict: 'correct', attempts: 1, hintsUsed: 0 });
+        var active = JSON.parse(localStorage.getItem('cbse5_maths_active_state') || '{}');
+        if (!active.topicProgress || !active.topicProgress.factors_multiples_hcf_lcm || active.topicProgress.factors_multiples_hcf_lcm.totalSolved < 1) {
+            throw new Error('onConversationResult did not update cbse5_maths_active_state: ' + JSON.stringify(active));
+        }
+        print('MATHS_HOOKS_OK');
+        """
+        res = run_jsc(shared + maths_files, test_script)
+        self.assertIn("MATHS_HOOKS_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
+
 
 if __name__ == '__main__':
     unittest.main()

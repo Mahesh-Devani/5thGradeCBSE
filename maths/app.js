@@ -1505,6 +1505,7 @@ const state = {
   activeMode: 'learn', // 'learn' | 'practice' | 'challenge' | 'worksheet'
   activeLearnModule: 'hcf_lcm_detective',
   practiceFilter: 'all',
+  voiceMode: false,
   currentQuestionIndex: 0,
   scoreCorrect: 0,
   scoreWrong: 0,
@@ -5725,6 +5726,17 @@ function renderPracticeView(container) {
         </div>
       </div>
 
+      <!-- Classic Voice & Live Conversation Controls -->
+      <div class="voice-mode-toggle-bar">
+        <button type="button" class="voice-toggle-btn ${state.voiceMode ? 'active' : ''}" id="btn-classic-voice-toggle">
+          🎙️ Classic Voice: ${state.voiceMode ? 'ON' : 'OFF'}
+        </button>
+        <button type="button" class="conv-launch-btn" id="btn-launch-conversation">
+          💬 Live Conversation
+        </button>
+        <a href="../index.html#voice-settings" class="voice-toggle-btn" style="text-decoration:none;" title="Configure AI & Voice Settings">⚙️ AI Settings</a>
+      </div>
+
       <!-- Question Card -->
       ${q ? `
         <div class="question-card" id="practice-card">
@@ -5734,6 +5746,8 @@ function renderPracticeView(container) {
           </div>
 
           <div class="question-prompt">${q.question}</div>
+
+          <div id="voice-mode-mount"></div>
 
           <div class="options-grid">
             ${q.options.map((opt, optIdx) => `
@@ -5793,6 +5807,18 @@ function renderPracticeView(container) {
   });
 
   bindMasteryBannerEvents(container, currentConfig.id);
+
+  container.querySelector('#btn-classic-voice-toggle')?.addEventListener('click', () => {
+    playClickSound();
+    state.voiceMode = !state.voiceMode;
+    saveActiveState();
+    renderViewport();
+  });
+
+  container.querySelector('#btn-launch-conversation')?.addEventListener('click', () => {
+    playClickSound();
+    launchConversationMode();
+  });
 
   // Attach restart button
   container.querySelector('#btn-restart-practice')?.addEventListener('click', () => {
@@ -5939,6 +5965,28 @@ function renderPracticeView(container) {
       renderViewport();
     }
   });
+
+  // Mount Classic Voice Dock inside #practice-card when toggled on
+  if (state.voiceMode && typeof window !== 'undefined' && window.ClassicVoiceDock) {
+    const mountEl = document.getElementById('voice-mode-mount');
+    const qVoice = getMathsQuestionVoiceItem(q, qIndex);
+    if (mountEl && qVoice) {
+      window.ClassicVoiceDock.mount(mountEl, {
+        question: qVoice,
+        answered: answered,
+        onResult: (res) => onVoiceResult(res),
+        onNext: () => {
+          const nextBtn = container.querySelector('#btn-next-q');
+          if (nextBtn) nextBtn.click();
+        },
+        onPrev: () => {
+          const prevBtn = container.querySelector('#btn-prev-q');
+          if (prevBtn && !prevBtn.disabled) prevBtn.click();
+        },
+        onSwitchToConversation: () => launchConversationMode()
+      });
+    }
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -7931,6 +7979,9 @@ function loadActiveState() {
       if (parsed.practiceFilter) {
         state.practiceFilter = parsed.practiceFilter;
       }
+      if (typeof parsed.voiceMode === 'boolean') {
+        state.voiceMode = parsed.voiceMode;
+      }
       if (parsed.topicProgress && typeof parsed.topicProgress === 'object') {
         state.topicProgress = parsed.topicProgress;
       }
@@ -7974,6 +8025,7 @@ function saveActiveState() {
       activeMode: state.activeMode,
       activeLearnModule: state.activeLearnModule,
       practiceFilter: state.practiceFilter,
+      voiceMode: Boolean(state.voiceMode),
       revisionSelectedTopics: state.revisionSelectedTopics,
       topicProgress: state.topicProgress || {},
       tablesLearnCheckpoints: state.tablesLearnCheckpoints,
@@ -8210,3 +8262,201 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initial render
   renderViewport();
 });
+
+// ==========================================================================
+// PER-SUBJECT VOICE & LIVE CONVERSATION HOOKS
+// ==========================================================================
+function stripMathsHtml(html) {
+  return String(html || '')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<sup>\s*2\s*<\/sup>/gi, ' squared')
+    .replace(/<sup>\s*3\s*<\/sup>/gi, ' cubed')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&times;/g, '×')
+    .replace(/&divide;/g, '÷')
+    .replace(/&minus;/g, '−')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function formatMathsSpokenText(rawHtml) {
+  return stripMathsHtml(rawHtml)
+    .replace(/_{2,}/g, ' blank ')
+    .replace(/×/g, ' times ')
+    .replace(/÷/g, ' divided by ')
+    .replace(/≠/g, ' not equal to ')
+    .replace(/≤/g, ' less than or equal to ')
+    .replace(/≥/g, ' greater than or equal to ')
+    .replace(/°/g, ' degrees ')
+    .replace(/²/g, ' squared')
+    .replace(/³/g, ' cubed')
+    .replace(/\s+=\s+/g, ' equals ')
+    .replace(/\s+[−-]\s+/g, ' minus ')
+    .replace(/\s+\+\s+/g, ' plus ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getMathsPoolForTopic(topicId) {
+  const id = topicId || state.currentTopic;
+  if (id === state.currentTopic) {
+    return getFilteredPracticeQuestions();
+  }
+  const cfg = TOPICS_CONFIG[id];
+  if (!cfg) return [];
+  if (id === 'tables_speed_master' && typeof generateTablesPracticeQueue === 'function') {
+    return generateTablesPracticeQueue('all', 20);
+  }
+  if (id === 'fractions_master' && typeof generateFractionsPracticeQueue === 'function') {
+    return generateFractionsPracticeQueue('all', 20);
+  }
+  return Array.isArray(cfg.practicePool) ? cfg.practicePool : [];
+}
+
+function getMathsQuestionVoiceItem(q, idx) {
+  if (!q) return null;
+  const opts = Array.isArray(q.options) ? q.options : [];
+  const expected = String(opts[q.correct] !== undefined ? opts[q.correct] : '').trim();
+  const letters = ['a', 'b', 'c', 'd'];
+  const letter = letters[q.correct] || '';
+  const accepted = [];
+  if (expected) {
+    accepted.push(expected);
+    const cleanExp = stripMathsHtml(expected);
+    if (cleanExp && cleanExp !== expected) accepted.push(cleanExp);
+    const fracMatch = cleanExp.match(/^(\d+)\s*\/\s*(\d+)$/);
+    if (fracMatch) {
+      accepted.push(`${fracMatch[1]} upon ${fracMatch[2]}`, `${fracMatch[1]} over ${fracMatch[2]}`, `${fracMatch[1]} by ${fracMatch[2]}`);
+    }
+  }
+  if (letter) {
+    accepted.push(letter, `option ${letter}`, `choice ${letter}`);
+  }
+  const promptText = stripMathsHtml(q.question || '');
+  const reqOpts = (typeof window !== 'undefined' && window.VisualAdapter && typeof window.VisualAdapter.isChoiceRequiredQuestion === 'function')
+    ? window.VisualAdapter.isChoiceRequiredQuestion(q.question || '', opts)
+    : false;
+  return {
+    id: q.id || `math_q_${idx}`,
+    prompt: promptText,
+    spokenPrompt: formatMathsSpokenText(q.question || ''),
+    lang: 'en-IN',
+    type: opts.length ? 'closed' : 'open',
+    options: opts.map(o => stripMathsHtml(o)),
+    requiresOptions: reqOpts,
+    accepted: accepted,
+    expected: stripMathsHtml(expected),
+    explanation: stripMathsHtml(q.explanation || ''),
+    hint: stripMathsHtml(q.hint || q.explanation || ''),
+    rubric: stripMathsHtml(q.explanation || '')
+  };
+}
+
+function recordMathsVoiceOutcome(topicId, q, isCorrect, verdict) {
+  if (!q || !topicId) return;
+  const alreadyAnswered = state.userAnswers[q.id] !== undefined;
+  const chosenIndex = isCorrect ? q.correct : (q.correct === 0 ? 1 : 0);
+  state.userAnswers[q.id] = chosenIndex;
+  if (!alreadyAnswered) {
+    if (isCorrect) state.scoreCorrect++;
+    else if (verdict !== 'skipped') state.scoreWrong++;
+  }
+
+  state.topicProgress = state.topicProgress || {};
+  const tp = state.topicProgress[topicId] = state.topicProgress[topicId] || {};
+  tp.categorySolved = tp.categorySolved || {};
+  tp.solvedQuestionIds = tp.solvedQuestionIds || {};
+  tp.totalAttempted = (tp.totalAttempted || 0) + 1;
+  if (isCorrect) {
+    tp.totalSolved = (tp.totalSolved || 0) + 1;
+    tp.solvedQuestionIds[q.id] = true;
+    const skill = q.skill || state.practiceFilter || 'general';
+    tp.categorySolved[skill] = (tp.categorySolved[skill] || 0) + 1;
+  }
+  tp.accuracy = Math.round(((tp.totalSolved || 0) / tp.totalAttempted) * 100);
+
+  if (topicId === 'tables_speed_master') {
+    if (isCorrect) state.tablesPracticeSolvedCount = (state.tablesPracticeSolvedCount || 0) + 1;
+    if (typeof updateTablesMasteryStars === 'function') updateTablesMasteryStars();
+  } else if (topicId === 'fractions_master') {
+    if (isCorrect) state.fractionsPracticeSolvedCount = (state.fractionsPracticeSolvedCount || 0) + 1;
+    if (typeof updateFractionsMasteryStars === 'function') updateFractionsMasteryStars();
+  }
+  evaluateAndAwardStars(topicId);
+  saveActiveState();
+}
+
+function getVoiceQuestions() {
+  const pool = getFilteredPracticeQuestions();
+  return pool.map((q, idx) => getMathsQuestionVoiceItem(q, idx)).filter(Boolean);
+}
+
+function onVoiceResult({ id, correct }) {
+  const questions = getFilteredPracticeQuestions();
+  const q = questions.find(item => item.id === id) || questions[state.currentQuestionIndex];
+  if (!q || state.userAnswers[q.id] !== undefined) return;
+  if (correct) playCorrectSound();
+  else playWrongSound();
+  recordMathsVoiceOutcome(state.currentTopic, q, Boolean(correct), correct ? 'correct' : 'incorrect');
+  const vp = document.getElementById('content-viewport');
+  if (vp && state.activeMode === 'practice') renderPracticeView(vp);
+}
+
+function getConversationItems(topicId) {
+  const id = topicId || state.currentTopic;
+  const pool = getMathsPoolForTopic(id);
+  return pool.map((q, idx) => getMathsQuestionVoiceItem(q, idx)).filter(Boolean);
+}
+
+function findMathsTopicAndQuestionById(id) {
+  const activePool = getFilteredPracticeQuestions();
+  const activeHit = activePool.find(item => item.id === id);
+  if (activeHit) return { topicId: state.currentTopic, q: activeHit };
+  const keys = Object.keys(TOPICS_CONFIG);
+  for (let i = 0; i < keys.length; i++) {
+    const cfg = TOPICS_CONFIG[keys[i]];
+    if (Array.isArray(cfg.practicePool)) {
+      const hit = cfg.practicePool.find(item => item.id === id);
+      if (hit) return { topicId: cfg.id, q: hit };
+    }
+  }
+  return { topicId: state.currentTopic, q: null };
+}
+
+function onConversationResult({ id, verdict }) {
+  if (!id) return;
+  const match = findMathsTopicAndQuestionById(id);
+  const q = match.q || { id: id, correct: 0, skill: 'general' };
+  const isCorrect = verdict === 'correct';
+  recordMathsVoiceOutcome(match.topicId || state.currentTopic, q, isCorrect, verdict);
+}
+
+function launchConversationMode() {
+  if (typeof window === 'undefined' || !window.ConversationUI) return;
+  const cfg = TOPICS_CONFIG[state.currentTopic] || TOPICS_CONFIG.factors_multiples_hcf_lcm;
+  const items = getConversationItems(cfg.id);
+  window.ConversationUI.open({
+    topicId: cfg.id,
+    topicTitle: `${cfg.icon || '🔢'} ${cfg.title}`,
+    items: items,
+    homeUrl: '../index.html',
+    onResult: onConversationResult,
+    onUseClassicVoice: () => {
+      state.voiceMode = true;
+      saveActiveState();
+      renderViewport();
+    }
+  });
+}
+
+if (typeof window !== 'undefined') {
+  window.getVoiceQuestions = getVoiceQuestions;
+  window.onVoiceResult = onVoiceResult;
+  window.getConversationItems = getConversationItems;
+  window.onConversationResult = onConversationResult;
+  window.launchConversationMode = launchConversationMode;
+}

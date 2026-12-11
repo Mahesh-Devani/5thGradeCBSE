@@ -204,7 +204,19 @@ To prevent students from memorizing fixed options or precalculated numbers, all 
 
 ---
 
-## 6. Pre-Commit Verification Checklist
+## 6. Voice Q&A & Live Conversation Mode
+
+- **Classic Voice (`🎙️ Classic Voice`)**: Mounts `ClassicVoiceDock` inside `#voice-mode-mount` within `#practice-card` (Practice Mode). Speaks maths problems aloud (converting `×`, `÷`, `²`, `³`, `°`, blanks into spoken words via `formatMathsSpokenText`) and grades spoken numeric/fraction/option answers locally using `VoiceGrader.gradeClosed` without changing any storage keys.
+- **Live Conversation (`💬 Live Conversation`)**: Opens `ConversationUI` across both static topic pools (`TOPIC_1`..`9`) and procedurally generated `tables_speed_master` / `fractions_master` queues.
+- **Global Subject Hooks**:
+  - `getVoiceQuestions()` / `onVoiceResult({ id, correct, transcript, feedback })`
+  - `getConversationItems(topicId)` / `onConversationResult({ id, verdict, attempts, hintsUsed })`
+  - `launchConversationMode()`
+- **State Persistence**: Stores `voiceMode` inside `cbse5_maths_active_state` cleanly without adding extra storage keys.
+
+---
+
+## 7. Pre-Commit Verification Checklist
 
 - [ ] `node -c maths/app.js` runs with exit code 0.
 - [ ] `maths/styles.css` has strictly `Open braces: 0`.
