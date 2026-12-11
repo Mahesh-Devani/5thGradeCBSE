@@ -166,7 +166,11 @@ def create_bridge_server(
                 print(f'[Ollama Proxy] {args[0]} -> {args[1]}')
 
         def _write_cors_headers(self):
-            self.send_header('Access-Control-Allow-Origin', '*')
+            origin = self.headers.get('Origin')
+            self.send_header('Access-Control-Allow-Origin', origin if origin else '*')
+            if origin:
+                self.send_header('Vary', 'Origin')
+                self.send_header('Access-Control-Allow-Credentials', 'true')
             self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
             self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With')
             self.send_header('Access-Control-Allow-Private-Network', 'true')
@@ -325,7 +329,7 @@ def main():
         port=args.port,
         ollama_url=args.ollama_url,
         auth_token=args.auth_token,
-        serve_static_dir=None,
+        serve_static_dir=None if args.no_app else PROJECT_ROOT,
     )
 
     proto = 'http'
@@ -339,27 +343,32 @@ def main():
             proto = 'https'
 
     app_server = None
+    bound_app_port = None
     if not args.no_app:
         handler_cls = functools.partial(SimpleHTTPRequestHandler, directory=str(PROJECT_ROOT))
-        try:
-            app_server = ThreadingHTTPServer(('0.0.0.0', args.app_port), handler_cls)
-            threading.Thread(target=app_server.serve_forever, daemon=True).start()
-        except OSError as e:
-            print(f'[Note] Could not bind static app port {args.app_port}: {e}')
+        for candidate_port in [args.app_port] + list(range(args.app_port + 1, args.app_port + 10)):
+            try:
+                app_server = ThreadingHTTPServer(('0.0.0.0', candidate_port), handler_cls)
+                bound_app_port = candidate_port
+                threading.Thread(target=app_server.serve_forever, daemon=True).start()
+                break
+            except OSError:
+                continue
 
     print('\n' + '=' * 66)
     print('  5thGradeCBSE — Local & Wi-Fi LAN Ollama Bridge Ready!')
     print('=' * 66)
-    print(f'  Ollama Bridge (Proxy) : {proto}://{lan_ip}:{args.port}')
-    print(f'  Localhost Bridge      : {proto}://localhost:{args.port}')
+    print(f'  All-in-One LAN URL    : {proto}://{lan_ip}:{args.port}/  (App + Ollama Same-Origin!)')
+    print(f'  Localhost URL         : {proto}://localhost:{args.port}/')
     if app_server:
-        print(f'  Web App (Wi-Fi LAN)   : http://{lan_ip}:{args.app_port}/')
-        print(f'  Web App (This Mac)    : http://localhost:{args.app_port}/')
+        print(f'  Extra App Port (HTTP) : http://{lan_ip}:{bound_app_port}/')
     print(f'  Installed Models      : {", ".join(installed_models) if installed_models else "(none found yet)"}')
     if args.auth_token:
         print('  Bearer Auth           : ENABLED (enter token in Voice & AI settings)')
     if proto == 'https':
-        print(f'  TLS Note              : Accept self-signed cert once at {proto}://{lan_ip}:{args.port}/api/tags')
+        print(f'  TLS Note              : On your phone/iPad, visit {proto}://{lan_ip}:{args.port}/ once and accept the local cert.')
+    else:
+        print('  Tip for GitHub Pages / Mobile Mic: Pass --https to enable HTTPS LAN + mic on iPads/phones.')
     print('-' * 66)
     print('  In Voice & AI Settings -> Provider = Ollama -> Server URL:')
     print(f'    Enter: {proto}://{lan_ip}:{args.port}')

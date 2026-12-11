@@ -72,29 +72,34 @@ class TestOllamaBridge(unittest.TestCase):
             port=0,
             ollama_url=f'http://127.0.0.1:{up_port}',
             auth_token='test-secret-token',
-            serve_static_dir=None,
+            serve_static_dir=ollama_bridge.PROJECT_ROOT,
         )
         px_port = proxy.server_address[1]
         px_thread = threading.Thread(target=proxy.serve_forever, daemon=True)
         px_thread.start()
 
         try:
-            # 1. Preflight OPTIONS includes CORS + Private-Network Access headers
+            # 1. Static root /index.html serves directly from same port (all-in-one LAN origin)
+            with urllib.request.urlopen(f'http://127.0.0.1:{px_port}/index.html') as resp_html:
+                self.assertEqual(resp_html.status, 200)
+                self.assertIn('5th Grade CBSE', resp_html.read().decode('utf-8'))
+
+            # 2. Preflight OPTIONS includes CORS + Private-Network Access headers
             req_opt = urllib.request.Request(f'http://127.0.0.1:{px_port}/api/tags', method='OPTIONS')
             req_opt.add_header('Origin', 'https://mahesh-devani.github.io')
             req_opt.add_header('Access-Control-Request-Private-Network', 'true')
             with urllib.request.urlopen(req_opt) as resp:
                 self.assertEqual(resp.status, 204)
-                self.assertEqual(resp.headers.get('Access-Control-Allow-Origin'), '*')
+                self.assertEqual(resp.headers.get('Access-Control-Allow-Origin'), 'https://mahesh-devani.github.io')
                 self.assertEqual(resp.headers.get('Access-Control-Allow-Private-Network'), 'true')
 
-            # 2. Missing auth token rejected with 401 when --auth-token is configured
+            # 3. Missing auth token rejected with 401 when --auth-token is configured
             with self.assertRaises(urllib.error.HTTPError) as ctx:
                 urllib.request.urlopen(f'http://127.0.0.1:{px_port}/api/tags')
             self.assertEqual(ctx.exception.code, 401)
             ctx.exception.close()
 
-            # 3. Authorized GET /api/tags succeeds and includes CORS header
+            # 4. Authorized GET /api/tags succeeds and includes CORS header
             req_tags = urllib.request.Request(f'http://127.0.0.1:{px_port}/api/tags')
             req_tags.add_header('Authorization', 'Bearer test-secret-token')
             with urllib.request.urlopen(req_tags) as resp:
@@ -102,7 +107,7 @@ class TestOllamaBridge(unittest.TestCase):
                 self.assertEqual(data['models'][0]['name'], 'llama3.2:3b')
                 self.assertEqual(resp.headers.get('Access-Control-Allow-Origin'), '*')
 
-            # 4. Authorized POST /api/chat proxies streaming NDJSON cleanly
+            # 5. Authorized POST /api/chat proxies streaming NDJSON cleanly
             req_chat = urllib.request.Request(
                 f'http://127.0.0.1:{px_port}/api/chat',
                 data=json.dumps({'model': 'llama3.2:3b', 'messages': []}).encode('utf-8'),
