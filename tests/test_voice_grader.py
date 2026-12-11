@@ -665,6 +665,41 @@ class TestVoiceGrader(unittest.TestCase):
         res = run_jsc_simulation([self.llm_file], test_script)
         self.assertIn("TTS_SETTINGS_OK", res.stdout, f"TTS settings test failed:\n{res.stdout}\n{res.stderr}")
 
+    def test_hindi_normalizer_and_devanagari_matcher(self):
+        """Phase 5: VoiceGrader normalizes Devanagari digits, spoken Hindi numbers, chandrabindu/anusvara & Hindi fillers."""
+        test_script = """
+        // 1. Devanagari digits -> ASCII digits
+        if (VoiceGrader.normalize('१२', 'hi-IN') !== '12') {
+            throw new Error('Devanagari digit normalization failed: ' + VoiceGrader.normalize('१२', 'hi-IN'));
+        }
+        // 2. Spoken Hindi number words -> digits
+        if (VoiceGrader.normalize('पाँच', 'hi-IN') !== '5') {
+            throw new Error('Hindi number word normalization failed: ' + VoiceGrader.normalize('पाँच', 'hi-IN'));
+        }
+        // 3. Hindi filler stripping + danda punctuation
+        if (VoiceGrader.normalize('मेरा उत्तर है अमर।', 'hi-IN') !== 'अमर') {
+            throw new Error('Hindi filler/danda strip failed: "' + VoiceGrader.normalize('मेरा उत्तर है अमर।', 'hi-IN') + '"');
+        }
+        // 4. Chandrabindu vs anusvara normalization + closed grading
+        var g1 = VoiceGrader.gradeClosed({
+            transcript: 'चांद',
+            accepted: ['चाँद'],
+            lang: 'hi-IN'
+        });
+        if (!g1.correct) throw new Error('Chandrabindu/anusvara match failed: ' + JSON.stringify(g1));
+
+        var g2 = VoiceGrader.gradeClosed({
+            transcript: 'मुझे लगता है व्यक्तिवाचक संज्ञा',
+            accepted: ['व्यक्तिवाचक संज्ञा'],
+            lang: 'hi-IN'
+        });
+        if (!g2.correct) throw new Error('Hindi wrapped answer failed: ' + JSON.stringify(g2));
+
+        print('HINDI_GRADER_OK');
+        """
+        res = run_jsc_simulation([self.grader_file], test_script)
+        self.assertIn("HINDI_GRADER_OK", res.stdout, f"Hindi grader test failed:\n{res.stdout}\n{res.stderr}")
+
 
 if __name__ == '__main__':
     unittest.main()

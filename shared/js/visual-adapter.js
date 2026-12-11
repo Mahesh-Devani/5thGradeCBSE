@@ -480,12 +480,24 @@
       var sc = scenesData[i];
       if (!sc) continue;
       var hotspotLabels = Array.isArray(sc.hotspots)
-        ? sc.hotspots.map(function(h) { return stripHtml(h.label || h.word || h.title || ''); }).filter(Boolean)
+        ? sc.hotspots.map(function(h) { return stripHtml(h.title || h.label || h.word || ''); }).filter(Boolean)
         : [];
-      var modelSentences = Array.isArray(sc.modelAnswer)
-        ? sc.modelAnswer.map(stripHtml).filter(Boolean)
-        : (sc.modelAnswer ? [stripHtml(sc.modelAnswer)] : []);
-      var desc = 'इस चित्र वर्णन दृश्य (' + stripHtml(sc.title || '') + ') में दिखने वाले मुख्य भाग: ' +
+
+      var modelParagraph = '';
+      var stepSentences = [];
+      if (sc.modelAnswer && typeof sc.modelAnswer === 'object' && !Array.isArray(sc.modelAnswer)) {
+        modelParagraph = stripHtml(sc.modelAnswer.fullParagraphHi || '');
+        if (Array.isArray(sc.modelAnswer.steps)) {
+          stepSentences = sc.modelAnswer.steps.map(function(st) { return stripHtml(st.hi || ''); }).filter(Boolean);
+        }
+      } else if (Array.isArray(sc.modelAnswer)) {
+        stepSentences = sc.modelAnswer.map(stripHtml).filter(Boolean);
+        modelParagraph = stepSentences.slice(0, 3).join(' ');
+      } else if (typeof sc.modelAnswer === 'string') {
+        modelParagraph = stripHtml(sc.modelAnswer);
+      }
+
+      var desc = 'इस चित्र वर्णन दृश्य (' + stripHtml(sc.title || '') + ') में दिखने वाले मुख्य तत्व: ' +
         (hotspotLabels.length ? hotspotLabels.join(', ') : stripHtml(sc.subtitle || ''));
       var vis = normalizeVisual({
         id: sc.id || ('chitra_' + i),
@@ -495,6 +507,7 @@
         visualDescription: desc
       }, { assetPrefix: prefix });
 
+      var summaryText = modelParagraph || stepSentences.slice(0, 3).join(' ') || stripHtml(sc.subtitle || '');
       var promptHi = 'इस चित्र ("' + stripHtml(sc.title || 'चित्र वर्णन') + '") को ध्यान से देखो और अपने शब्दों में 2 से 3 छोटे हिंदी वाक्यों में बताओ कि चित्र में क्या दिख रहा है।';
       out.push({
         id: 'chitra_scene_' + (sc.id || i),
@@ -503,10 +516,10 @@
         lang: 'hi-IN',
         type: 'open',
         accepted: hotspotLabels,
-        expected: modelSentences.slice(0, 3).join(' '),
-        explanation: modelSentences.slice(0, 3).join(' '),
+        expected: summaryText,
+        explanation: summaryText,
         hint: hotspotLabels.length ? ('संकेत: चित्र में ' + hotspotLabels.slice(0, 3).join(', ') + ' को देखो और वाक्य बनाओ।') : stripHtml(sc.subtitle || ''),
-        rubric: '5-Step Chitra Varnan (' + hotspotLabels.join(', ') + '). Sample: ' + modelSentences.join(' '),
+        rubric: '5-Step Chitra Varnan (' + hotspotLabels.join(', ') + '). Sample: ' + (stepSentences.length ? stepSentences.join(' ') : summaryText),
         visual: vis
       });
     }

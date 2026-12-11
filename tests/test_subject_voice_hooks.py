@@ -240,6 +240,75 @@ class TestSubjectVoiceHooks(unittest.TestCase):
         res = run_jsc(shared, test_script)
         self.assertIn("SST_MAPS_HOOKS_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
 
+    def test_hindi_vyakaran_voice_and_conversation_hooks(self):
+        """Phase 5: Hindi Vyakaran exposes hi-IN Voice & Conversation hooks for Vakyansh, Sangya & Chitra Varnan."""
+        hi_html = (PROJECT_ROOT / 'hindi_vyakaran' / 'index.html').read_text(encoding='utf-8')
+        for script_ref in ['classic-voice.js', 'conversation.js', 'conversation-audio.js', 'visual-adapter.js', 'conversation-ui.js']:
+            self.assertIn(script_ref, hi_html, f'hindi_vyakaran/index.html missing {script_ref}')
+        self.assertIn('conversation.css', hi_html, 'hindi_vyakaran/index.html missing conversation.css')
+
+        shared = [
+            PROJECT_ROOT / 'shared' / 'js' / 'grader.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'voice.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'llm-providers.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation-audio.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'visual-adapter.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation-ui.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'classic-voice.js',
+        ]
+        hi_data = [
+            PROJECT_ROOT / 'hindi_vyakaran' / 'data' / 'chitra_varnan.js',
+            PROJECT_ROOT / 'hindi_vyakaran' / 'data' / 'vakyansh.js',
+            PROJECT_ROOT / 'hindi_vyakaran' / 'data' / 'sangya.js',
+            PROJECT_ROOT / 'hindi_vyakaran' / 'data' / 'milestones.js',
+            PROJECT_ROOT / 'hindi_vyakaran' / 'app.js',
+        ]
+        test_script = """
+        if (!window.chitraApp && typeof HindiLearningApp !== 'undefined') {
+            window.chitraApp = new HindiLearningApp();
+        }
+        if (typeof window.getVoiceQuestions !== 'function') throw new Error('Hindi getVoiceQuestions missing');
+        if (typeof window.onVoiceResult !== 'function') throw new Error('Hindi onVoiceResult missing');
+        if (typeof window.getConversationItems !== 'function') throw new Error('Hindi getConversationItems missing');
+        if (typeof window.onConversationResult !== 'function') throw new Error('Hindi onConversationResult missing');
+
+        // 1. Vakyansh items
+        var vakItems = window.getConversationItems('vakyansh');
+        if (!vakItems || vakItems.length < 5 || vakItems[0].lang !== 'hi-IN') {
+            throw new Error('Invalid Vakyansh conversation items');
+        }
+
+        // 2. Sangya items strip English parentheticals into accepted synonyms cleanly
+        var sanItems = window.getConversationItems('sangya');
+        if (!sanItems || sanItems.length < 10) throw new Error('Expected >=10 Sangya items');
+        if (sanItems[0].accepted.indexOf('संज्ञा') === -1) {
+            throw new Error('Expected stripped Hindi core noun in Sangya accepted: ' + JSON.stringify(sanItems[0].accepted));
+        }
+
+        // 3. Chitra Varnan 6 open visual scenes with real photo + SVG cartoon & clean Hindi text (no [object Object])
+        var chitraItems = window.getConversationItems('chitra');
+        if (!chitraItems || chitraItems.length !== 6) {
+            throw new Error('Expected 6 Chitra Varnan items, got ' + (chitraItems ? chitraItems.length : 0));
+        }
+        var park = chitraItems[0];
+        if (park.lang !== 'hi-IN' || park.type !== 'open' || !park.visual || park.visual.kind !== 'image' || !park.visual.altSvg) {
+            throw new Error('Invalid Chitra conversation item: ' + JSON.stringify(park));
+        }
+        if (park.explanation.indexOf('[object') !== -1 || park.rubric.indexOf('[object') !== -1 || park.explanation.length < 20) {
+            throw new Error('Chitra modelAnswer extraction failed: ' + park.explanation);
+        }
+
+        window.onConversationResult({ id: vakItems[0].id, verdict: 'correct', attempts: 1, hintsUsed: 0 });
+        var prog = JSON.parse(localStorage.getItem('cbse5_hindi_module_progress') || '{}');
+        if (!prog.vakyansh || (prog.vakyansh.quizCorrect || 0) < 1) {
+            throw new Error('onConversationResult did not update Hindi vakyansh progress: ' + JSON.stringify(prog));
+        }
+        print('HINDI_HOOKS_OK');
+        """
+        res = run_jsc(shared + hi_data, test_script)
+        self.assertIn("HINDI_HOOKS_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
+
 
 if __name__ == '__main__':
     unittest.main()

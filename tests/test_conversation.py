@@ -173,7 +173,20 @@ class TestConversationEngine(unittest.TestCase):
             ['give me options', 'options'],
             ['what are the options', 'options'],
             ['read choices', 'options'],
-            ['options batao', 'options']
+            ['options batao', 'options'],
+            ['दोहराओ', 'repeat'],
+            ['फिर से बोलो', 'repeat'],
+            ['मदद करो', 'hint'],
+            ['संकेत दो', 'hint'],
+            ['मुझे पता नहीं', 'idk'],
+            ['छोड़ो यह सवाल', 'skip'],
+            ['अगला सवाल', 'next'],
+            ['थोड़़ा रुको', 'pause'],
+            ['थोड़ा रुको', 'pause'],
+            ['रुकिए', 'pause'],
+            ['बंद करो', 'stop'],
+            ['धीरे बोलो', 'slower'],
+            ['विकल्प बताओ', 'options']
         ];
 
         for (var i = 0; i < cases.length; i++) {

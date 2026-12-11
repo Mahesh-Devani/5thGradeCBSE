@@ -35,6 +35,7 @@ class HindiLearningApp {
       isBWMode: false, // Default is Color picture (User can toggle B&W print)
       chitraMode: 'explore', // 'explore' | 'vocab' | 'puzzle' | 'write'
       vakyanshMode: 'learn', // 'learn' | 'match' | 'quiz' | 'challenge'
+      voiceMode: false,
       showEnglish: true,
       activeHotspotId: null,
       vocabFilter: 'all',
@@ -156,6 +157,9 @@ class HindiLearningApp {
         if (typeof parsed.showEnglish === 'boolean') {
           this.state.showEnglish = parsed.showEnglish;
         }
+        if (typeof parsed.voiceMode === 'boolean') {
+          this.state.voiceMode = parsed.voiceMode;
+        }
         if (['real', 'cartoon'].includes(parsed.imageViewMode)) {
           this.state.imageViewMode = parsed.imageViewMode;
         }
@@ -211,6 +215,7 @@ class HindiLearningApp {
         sangyaLabFilter: this.state.sangyaLabFilter,
         vakyanshFilter: this.state.vakyanshFilter,
         showEnglish: this.state.showEnglish,
+        voiceMode: Boolean(this.state.voiceMode),
         imageViewMode: this.state.imageViewMode,
         isBWMode: this.state.isBWMode,
         chitraDrafts: this.state.chitraDrafts || {}
@@ -1396,6 +1401,7 @@ class HindiLearningApp {
 
         <!-- Question Card -->
         <div class="vakyansh-quiz-card">
+          <div id="voice-mode-mount"></div>
           <div class="quiz-q-num">प्रश्न ${qs.qIndex + 1} / ${totalQ}</div>
           <div class="quiz-q-prompt">${q.qHi}</div>
           ${this.state.showEnglish ? `<div class="quiz-q-prompt-en">🌐 ${q.qEn}</div>` : ''}
@@ -1426,6 +1432,38 @@ class HindiLearningApp {
     const optBtns = this.vakyanshWorkspace.querySelectorAll('#quiz-options-grid .quiz-opt-btn');
     const expBox = this.vakyanshWorkspace.querySelector('#quiz-exp-box');
     const nextBtn = this.vakyanshWorkspace.querySelector('#btn-quiz-next');
+
+    const vVoiceMount = this.vakyanshWorkspace.querySelector('#voice-mode-mount');
+    if (vVoiceMount && typeof window !== 'undefined' && window.ClassicVoiceDock) {
+      const vakItems = getHindiConversationItems('vakyansh');
+      const curVQ = vakItems[qs.qIndex] || vakItems[0] || null;
+      window.ClassicVoiceDock.mount(vVoiceMount, {
+        lang: 'hi-IN',
+        voiceMode: Boolean(this.state.voiceMode),
+        isAnswered: Boolean(qs.answered),
+        question: curVQ,
+        onToggleVoiceMode: () => {
+          this.state.voiceMode = !this.state.voiceMode;
+          if (window.VoiceIO) { window.VoiceIO.stopSpeaking(); window.VoiceIO.stopListening(); }
+          this.saveAppState();
+          this.renderVakyanshQuizMode();
+          if (this.state.voiceMode && !qs.answered && curVQ) {
+            setTimeout(() => window.ClassicVoiceDock.speakPrompt(curVQ.spokenPrompt || curVQ.prompt, 'hi-IN'), 300);
+          }
+        },
+        onLaunchConversation: () => window.launchConversationMode && window.launchConversationMode('vakyansh'),
+        onAnswerEvaluated: (res) => window.onVoiceResult && window.onVoiceResult(res),
+        onSkip: () => {
+          if (qs.qIndex < totalQ - 1) {
+            qs.qIndex++;
+            qs.answered = false;
+            qs.selectedOption = null;
+            this.saveAppState();
+            this.renderVakyanshQuizMode();
+          }
+        }
+      });
+    }
 
     // Restart button handler
     this.vakyanshWorkspace.querySelector('#btn-restart-vakyansh-quiz')?.addEventListener('click', () => {
@@ -2195,6 +2233,7 @@ class HindiLearningApp {
         </div>
 
         <div class="vakyansh-quiz-card">
+          <div id="voice-mode-mount"></div>
           <div class="quiz-question-text">${curQ.qHi}</div>
           ${this.state.showEnglish ? `<div class="quiz-question-en">🌐 ${curQ.qEn}</div>` : ''}
 
@@ -2221,6 +2260,36 @@ class HindiLearningApp {
     const optBtns = this.sangyaWorkspace.querySelectorAll('.quiz-option-btn');
     const expBox = this.sangyaWorkspace.querySelector('#quiz-explanation-box');
     const nextBtn = this.sangyaWorkspace.querySelector('#btn-quiz-next');
+
+    const sVoiceMount = this.sangyaWorkspace.querySelector('#voice-mode-mount');
+    if (sVoiceMount && typeof window !== 'undefined' && window.ClassicVoiceDock) {
+      const sanItems = getHindiConversationItems('sangya');
+      const curSQ = sanItems[qs.qIndex] || sanItems[0] || null;
+      window.ClassicVoiceDock.mount(sVoiceMount, {
+        lang: 'hi-IN',
+        voiceMode: Boolean(this.state.voiceMode),
+        isAnswered: Boolean(qs.answered),
+        question: curSQ,
+        onToggleVoiceMode: () => {
+          this.state.voiceMode = !this.state.voiceMode;
+          if (window.VoiceIO) { window.VoiceIO.stopSpeaking(); window.VoiceIO.stopListening(); }
+          this.saveAppState();
+          this.renderSangyaQuizMode();
+          if (this.state.voiceMode && !qs.answered && curSQ) {
+            setTimeout(() => window.ClassicVoiceDock.speakPrompt(curSQ.spokenPrompt || curSQ.prompt, 'hi-IN'), 300);
+          }
+        },
+        onLaunchConversation: () => window.launchConversationMode && window.launchConversationMode('sangya'),
+        onAnswerEvaluated: (res) => window.onVoiceResult && window.onVoiceResult(res),
+        onSkip: () => {
+          qs.qIndex++;
+          qs.answered = false;
+          qs.selectedOption = null;
+          this.saveAppState();
+          this.renderSangyaQuizMode();
+        }
+      });
+    }
 
     // Restart button handler
     this.sangyaWorkspace.querySelector('#btn-restart-sangya-quiz')?.addEventListener('click', () => {
@@ -3034,7 +3103,13 @@ class HindiLearningApp {
         </div>
 
         <div class="student-editor-card">
-          <h4>✍️ अपना उत्तर यहाँ लिखकर अभ्यास करें (Student Practice Area):</h4>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <h4 style="margin:0;">✍️ अपना उत्तर यहाँ लिखकर अभ्यास करें (Student Practice Area):</h4>
+            <button type="button" class="voice-toggle-btn conv-launch-btn" id="btn-launch-chitra-conv" title="Speak about this picture with AI Tutor">
+              <span>💬 चित्र वर्णन लाइव अभ्यास</span>
+              <span class="voice-toggle-pill">LIVE</span>
+            </button>
+          </div>
           <p style="font-size: 0.85rem; color: var(--text-secondary);">
             ऊपर दिए गए 5 चरणों का पालन करते हुए चित्र देखकर 5 से 7 वाक्य स्वयं लिखें:
           </p>
@@ -3085,6 +3160,10 @@ class HindiLearningApp {
       }
     });
 
+    this.modePanel.querySelector('#btn-launch-chitra-conv')?.addEventListener('click', () => {
+      if (window.launchConversationMode) window.launchConversationMode('chitra');
+    });
+
     this.modePanel.querySelector('#btn-complete-practice').addEventListener('click', () => {
       synth.fanfare();
       this.confetti.burst(60);
@@ -3099,6 +3178,166 @@ class HindiLearningApp {
       this.resultsModal.classList.add('open');
     });
   }
+}
+
+// ============================================
+// PER-SUBJECT VOICE & CONVERSATION HOOKS (Phase 5)
+// ============================================
+function _buildHindiQuizItems(pool, prefix, modHint) {
+  if (!Array.isArray(pool)) return [];
+  const enLetters = ['a', 'b', 'c', 'd'];
+  const hiLetters = ['क', 'ख', 'ग', 'घ'];
+  return pool.map((q, idx) => {
+    const opts = Array.isArray(q.options) ? q.options.slice() : [];
+    const expectedRaw = opts[q.correct] || '';
+    const cleanStem = expectedRaw.replace(/\s*\([^)]*\)/g, '').trim();
+    const accepted = [expectedRaw];
+    if (cleanStem && cleanStem !== expectedRaw) accepted.push(cleanStem);
+    if (enLetters[q.correct]) {
+      accepted.push(enLetters[q.correct], 'option ' + enLetters[q.correct], 'choice ' + enLetters[q.correct]);
+    }
+    if (hiLetters[q.correct]) {
+      accepted.push(hiLetters[q.correct], 'विकल्प ' + hiLetters[q.correct]);
+    }
+    const cleanPrompt = String(q.qHi || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    return {
+      id: `${prefix}_q_${idx}`,
+      prompt: cleanPrompt,
+      spokenPrompt: cleanPrompt,
+      lang: 'hi-IN',
+      type: 'closed',
+      options: opts,
+      requiresOptions: /कौन-सा|कौन सा|इनमें से|निम्नलिखित|किस|क्या होगा|क्या कहते|क्या कहा/i.test(cleanPrompt),
+      accepted: accepted,
+      expected: expectedRaw,
+      explanation: String(q.exp || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+      hint: modHint || 'प्रश्न को ध्यान से पढ़कर सही उत्तर चुनें।',
+      rubric: String(q.exp || '').replace(/<[^>]+>/g, ' ').trim(),
+      visual: null
+    };
+  });
+}
+
+function getHindiConversationItems(moduleId) {
+  const app = typeof window !== 'undefined' ? window.chitraApp : null;
+  const mod = moduleId || (app && app.state ? app.state.activeModule : 'vakyansh');
+  if (mod === 'sangya') {
+    return _buildHindiQuizItems(typeof SANGYA_QUIZ_POOL !== 'undefined' ? SANGYA_QUIZ_POOL : [], 'sangya', 'संज्ञा के 5 भेद: व्यक्तिवाचक, जातिवाचक, भाववाचक, द्रव्यवाचक, समुदायवाचक।');
+  }
+  if (mod === 'chitra') {
+    const scenes = typeof SCENE_DATA !== 'undefined' ? SCENE_DATA : [];
+    let adapted = (typeof window !== 'undefined' && window.VisualAdapter && typeof window.VisualAdapter.adaptHindiChitraScenes === 'function')
+      ? window.VisualAdapter.adaptHindiChitraScenes(scenes, '')
+      : [];
+    // Prioritize active scene first if launched from a specific scene
+    if (app && app.state && app.state.currentSceneId) {
+      const targetId = 'chitra_scene_' + app.state.currentSceneId;
+      adapted = adapted.slice().sort((a, b) => (a.id === targetId ? -1 : (b.id === targetId ? 1 : 0)));
+    }
+    return adapted;
+  }
+  return _buildHindiQuizItems(typeof VAKYANSH_QUIZ_POOL !== 'undefined' ? VAKYANSH_QUIZ_POOL : [], 'vakyansh', 'पूरे वाक्यांश का मुख्य भाव समझकर एक उपयुक्त शब्द सोचें।');
+}
+
+function getHindiVoiceQuestions() {
+  return getHindiConversationItems();
+}
+
+function onHindiVoiceResult({ id, correct }) {
+  const app = typeof window !== 'undefined' ? window.chitraApp : null;
+  if (!app || !id) return;
+  if (id.indexOf('sangya_q_') === 0) {
+    const qs = app.state.sangyaQuizState;
+    const curQ = (typeof SANGYA_QUIZ_POOL !== 'undefined') ? SANGYA_QUIZ_POOL[qs.qIndex] : null;
+    if (!curQ || qs.answered) return;
+    qs.answered = true;
+    qs.selectedOption = correct ? curQ.correct : (curQ.correct === 0 ? 1 : 0);
+    if (correct) { qs.score.correct++; synth.success(); } else { qs.score.wrong++; synth.error(); }
+    const d = app.getModuleProgressData('sangya');
+    d.quizCorrect = Math.max(d.quizCorrect || 0, qs.score.correct);
+    d.quizTotalSolved = Math.max(d.quizTotalSolved || 0, qs.qIndex + 1);
+    app.evaluateAndAwardStars('sangya');
+    app.saveAppState();
+    app.renderSangyaQuizMode();
+  } else if (id.indexOf('vakyansh_q_') === 0) {
+    const qs = app.state.quizState;
+    const curQ = (typeof VAKYANSH_QUIZ_POOL !== 'undefined') ? VAKYANSH_QUIZ_POOL[qs.qIndex] : null;
+    if (!curQ || qs.answered) return;
+    qs.answered = true;
+    qs.selectedOption = correct ? curQ.correct : (curQ.correct === 0 ? 1 : 0);
+    if (correct) { qs.score.correct++; synth.success(); } else { qs.score.wrong++; synth.error(); }
+    const d = app.getModuleProgressData('vakyansh');
+    d.quizCorrect = Math.max(d.quizCorrect || 0, qs.score.correct);
+    d.quizTotalSolved = Math.max(d.quizTotalSolved || 0, qs.qIndex + 1);
+    app.evaluateAndAwardStars('vakyansh');
+    app.saveAppState();
+    app.renderVakyanshQuizMode();
+  }
+}
+
+const _convHindiTally = { sangya: {}, vakyansh: {} };
+
+function onHindiConversationResult({ id, verdict }) {
+  const app = typeof window !== 'undefined' ? window.chitraApp : null;
+  if (!app || !id) return;
+  const isCorrect = verdict === 'correct';
+
+  if (id.indexOf('sangya_q_') === 0) {
+    _convHindiTally.sangya[id] = isCorrect;
+    const d = app.getModuleProgressData('sangya');
+    d.quizTotalSolved = Math.max(d.quizTotalSolved || 0, Object.keys(_convHindiTally.sangya).length);
+    d.quizCorrect = Math.max(d.quizCorrect || 0, Object.values(_convHindiTally.sangya).filter(Boolean).length);
+    app.evaluateAndAwardStars('sangya', true);
+    app.saveAppState();
+  } else if (id.indexOf('vakyansh_q_') === 0) {
+    _convHindiTally.vakyansh[id] = isCorrect;
+    const d = app.getModuleProgressData('vakyansh');
+    d.quizTotalSolved = Math.max(d.quizTotalSolved || 0, Object.keys(_convHindiTally.vakyansh).length);
+    d.quizCorrect = Math.max(d.quizCorrect || 0, Object.values(_convHindiTally.vakyansh).filter(Boolean).length);
+    app.evaluateAndAwardStars('vakyansh', true);
+    app.saveAppState();
+  } else if (id.indexOf('chitra_scene_') === 0) {
+    const scId = id.replace('chitra_scene_', '');
+    const d = app.getModuleProgressData('chitra_' + scId);
+    if (isCorrect) d.draftCompleted = true;
+    app.evaluateAndAwardStars('chitra_' + scId, true);
+    app.saveAppState();
+  }
+  app.renderSidebarTopics();
+}
+
+function launchHindiConversationMode(overrideModuleId) {
+  if (typeof window === 'undefined' || !window.ConversationUI) return;
+  const app = window.chitraApp;
+  const mod = overrideModuleId || (app && app.state ? app.state.activeModule : 'vakyansh');
+  const titleMap = {
+    vakyansh: 'वाक्यांश के लिए एक शब्द',
+    sangya: 'संज्ञा व पाँच भेद',
+    chitra: 'चित्र वर्णन (Picture Description)'
+  };
+  window.ConversationUI.open({
+    topicId: mod,
+    topicTitle: titleMap[mod] || 'हिंदी व्याकरण',
+    items: getHindiConversationItems(mod),
+    homeUrl: '../index.html',
+    onResult: onHindiConversationResult,
+    onUseClassicVoice: () => {
+      if (app) {
+        app.state.voiceMode = true;
+        app.saveAppState();
+        if (mod === 'sangya') app.renderSangyaQuizMode();
+        else if (mod === 'vakyansh') app.renderVakyanshQuizMode();
+      }
+    }
+  });
+}
+
+if (typeof window !== 'undefined') {
+  window.getVoiceQuestions = getHindiVoiceQuestions;
+  window.onVoiceResult = onHindiVoiceResult;
+  window.getConversationItems = getHindiConversationItems;
+  window.onConversationResult = onHindiConversationResult;
+  window.launchConversationMode = launchHindiConversationMode;
 }
 
 // Initialize on DOM ready

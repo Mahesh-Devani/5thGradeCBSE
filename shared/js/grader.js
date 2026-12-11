@@ -28,14 +28,38 @@
     'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90
   };
 
+  // Hindi spoken numbers & Devanagari digits
+  const HINDI_NUMS = {
+    'शून्य': 0, 'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4,
+    'पाँच': 5, 'पांच': 5, 'छह': 6, 'छः': 6, 'सात': 7,
+    'आठ': 8, 'नौ': 9, 'दस': 10, 'ग्यारह': 11, 'बारह': 12,
+    'तेरह': 13, 'चौदह': 14, 'पंद्रह': 15, 'सोलह': 16, 'सत्रह': 17,
+    'अठारह': 18, 'उन्नीस': 19, 'बीस': 20, 'तीस': 30, 'चालीस': 40,
+    'पचास': 50, 'साठ': 60, 'सत्तर': 70, 'अस्सी': 80, 'नब्बे': 90, 'सौ': 100
+  };
+
   // Conversational leading filler prefixes to strip
   const FILLER_PREFIXES = [
     /^i think (the answer is|it is|it's)\s+/i,
     /^(the answer is|my answer is|answer is)\s+/i,
     /^i think\s+/i,
     /^(it is|it's|is it)\s+/i,
-    /^(well maybe|maybe|well)\s+/i
+    /^(well maybe|maybe|well)\s+/i,
+    /^(?:मुझे लगता है(?: कि)?|मेरा उत्तर(?: है)?|सही उत्तर(?: है)?|उत्तर(?: है)?|शायद)\s+/i
   ];
+
+  function convertDevanagariAndHindiNums(str) {
+    // 1. Convert Devanagari digits ०-९ to ASCII 0-9
+    str = str.replace(/[०-९]/g, function(ch) {
+      return String(ch.charCodeAt(0) - 0x0966);
+    });
+    // 2. Replace standalone Hindi number words (Unicode space boundaries)
+    Object.keys(HINDI_NUMS).forEach(function(word) {
+      const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      str = str.replace(new RegExp('(^|\\s)' + escaped + '(?=\\s|$)', 'g'), '$1' + String(HINDI_NUMS[word]));
+    });
+    return str;
+  }
 
   // Isolated filler hesitation words
   const HESITATION_WORDS = /\b(um|uh|erm|er|ah|like|you know)\b/gi;
@@ -94,11 +118,16 @@
 
     let s = text.toLowerCase().trim();
 
+    // Normalize Hindi diacritics (chandrabindu -> anusvara, strip nukta) when Devanagari present
+    if (/[\u0900-\u097F]/.test(s)) {
+      s = s.replace(/\u0901/g, '\u0902').replace(/\u093C/g, '');
+    }
+
     // Replace hyphens in numbers with space (e.g. "twenty-five" -> "twenty five")
     s = s.replace(/-/g, ' ');
 
-    // Strip punctuation
-    s = s.replace(/[.,\/#!$%\^&\*;:{}=\_`~()?"'–—]/g, ' ');
+    // Strip punctuation (including Hindi danda '।' / double danda '॥')
+    s = s.replace(/[.,\/#!$%\^&\*;:{}=\_`~()?"'–—।॥]/g, ' ');
 
     // Collapse multiple spaces
     s = s.replace(/\s+/g, ' ').trim();
@@ -118,7 +147,8 @@
       }
     }
 
-    // Convert spoken numbers
+    // Convert spoken numbers (English + Devanagari/Hindi)
+    s = convertDevanagariAndHindiNums(s);
     s = convertSpokenNumbers(s);
 
     // Final whitespace collapse & trim

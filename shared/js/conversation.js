@@ -57,41 +57,47 @@
       patterns: [
         /\brepeat\b/i, /\bsay that again\b/i, /\bsay again\b/i, /\bpardon\b/i,
         /\bonce more\b/i, /\bcome again\b/i, /\bphir se\b/i, /\bfir se\b/i,
-        /\bdobara\b/i, /\bek baar aur\b/i, /\bsunai nahi diya\b/i
+        /\bdobara\b/i, /\bek baar aur\b/i, /\bsunai nahi diya\b/i,
+        /दोहराओ|दोहराइए|फिर से बोलो|फिर से बताओ|दुबारा बोलो|एक बार और|सुनाई नहीं दिया/
       ]
     },
     {
       intent: 'hint',
       patterns: [
         /\bhint\b/i, /\bclue\b/i, /\bhelp me\b/i, /\bgive me a hint\b/i,
-        /\bmadad\b/i, /\bishara\b/i, /\bhint do\b/i
+        /\bmadad\b/i, /\bishara\b/i, /\bhint do\b/i,
+        /मदद|संकेत|इशारा|हिंट/
       ]
     },
     {
       intent: 'idk',
       patterns: [
         /\bi don'?t know\b/i, /\bi do not know\b/i, /\bno idea\b/i, /\bnot sure\b/i,
-        /\bpata nahi\b/i, /\bnahi pata\b/i, /\bmaloom nahi\b/i, /\bmujhe nahi pata\b/i
+        /\bpata nahi\b/i, /\bnahi pata\b/i, /\bmaloom nahi\b/i, /\bmujhe nahi pata\b/i,
+        /पता नहीं|नहीं पता|मालूम नहीं|नहीं आता/
       ]
     },
     {
       intent: 'skip',
       patterns: [
         /\bskip\b/i, /\bpass\b/i, /\bchhodo\b/i, /\bchodo\b/i,
-        /\baage badho\b/i, /\bdusra sawal\b/i, /\bskip karo\b/i
+        /\baage badho\b/i, /\bdusra sawal\b/i, /\bskip karo\b/i,
+        /छोड़ो|छोड़ दो|आगे बढ़ो|दूसरा सवाल/
       ]
     },
     {
       intent: 'next',
       patterns: [
-        /\bnext question\b/i, /\bmove on\b/i, /^next$/i, /\bagla\b/i, /\bagla sawal\b/i
+        /\bnext question\b/i, /\bmove on\b/i, /^next$/i, /\bagla\b/i, /\bagla sawal\b/i,
+        /अगला सवाल|अगला प्रश्न|^अगला$/
       ]
     },
     {
       intent: 'pause',
       patterns: [
         /\bpause\b/i, /\bhold on\b/i, /\bwait\b/i, /\bgive me a minute\b/i,
-        /\bek minute\b/i, /\bthoda ruko\b/i, /\bthahro\b/i
+        /\bek minute\b/i, /\bthoda ruko\b/i, /\bthahro\b/i,
+        /रुको|रुकिए|ठहरो|एक मिनट/
       ]
     },
     {
@@ -99,20 +105,23 @@
       patterns: [
         /^(?:please\s+)?stop(?:\s+(?:now|please|listening|talking|session|this))?$/i,
         /\bstop session\b/i, /\bend session\b/i, /\bquit\b/i, /\bexit\b/i,
-        /\bgoodbye\b/i, /\bbye bye\b/i, /\bband karo\b/i, /^ruko$/i, /^bas$/i
+        /\bgoodbye\b/i, /\bbye bye\b/i, /\bband karo\b/i, /^ruko$/i, /^bas$/i,
+        /बंद करो|बस करो|बातचीत बंद|रोक दो/
       ]
     },
     {
       intent: 'resume',
       patterns: [
-        /\bresume\b/i, /\bcontinue\b/i, /\bcarry on\b/i, /\bchalu karo\b/i, /\bshuru karo\b/i
+        /\bresume\b/i, /\bcontinue\b/i, /\bcarry on\b/i, /\bchalu karo\b/i, /\bshuru karo\b/i,
+        /शुरू करो|चालू करो|जारी रखो/
       ]
     },
     {
       intent: 'slower',
       patterns: [
         /\bslower\b/i, /\bslow down\b/i, /\btoo fast\b/i,
-        /\bdheere bolo\b/i, /\baahista\b/i, /\bslow bolo\b/i
+        /\bdheere bolo\b/i, /\baahista\b/i, /\bslow bolo\b/i,
+        /धीरे बोलो|धीरे बोलिए|आहिस्ता|बहुत तेज़/
       ]
     },
     {
@@ -124,7 +133,8 @@
         /\bread\s+(?:the\s+|out\s+the\s+)?(?:options|choices)\b/i,
         /\bwhat\s+are\s+(?:the\s+)?(?:options|choices)\b/i,
         /\boptions\s+(?:do|batao|bataiye)\b/i,
-        /\bvikalp\b/i
+        /\bvikalp\b/i,
+        /विकल्प/
       ]
     }
   ];
