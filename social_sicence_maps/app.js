@@ -417,7 +417,8 @@ const state = {
   timeTotal: 0,
   bestScores: {},
   tooltip: null,
-  worksheetType: 'blank'
+  worksheetType: 'blank',
+  voiceMode: false
 };
 
 
@@ -452,7 +453,8 @@ function saveActiveState() {
     if (state.currentMap) {
       const payload = {
         currentMapId: state.currentMap.id,
-        currentMode: state.currentMode
+        currentMode: state.currentMode,
+        voiceMode: Boolean(state.voiceMode)
       };
       if (state.currentMode === 'quiz' && state.quizQueue && state.quizQueue.length > 0) {
         payload.quizSession = {
@@ -684,6 +686,7 @@ function renderInfoPanel() {
             '</div>' +
             '<div class="prompt-text" id="prompt-text">Loading...</div>' +
             '<div class="prompt-hint" id="prompt-hint"></div></div>';
+    html += '<div id="voice-mode-mount" class="no-print" style="margin-bottom:10px;"></div>';
   }
 
   html += '<div class="timer-bar ' + (state.currentMode === 'timed' ? 'visible' : '') + '" id="timer-bar">' +
@@ -708,6 +711,39 @@ function renderInfoPanel() {
   }
 
   panel.innerHTML = html;
+
+  const voiceMount = document.getElementById('voice-mode-mount');
+  if (voiceMount && typeof window !== 'undefined' && window.ClassicVoiceDock) {
+    const mapQs = getMapVoiceQuestions();
+    const curTarget = state.quizQueue && state.quizQueue[state.quizIndex];
+    const curVoiceQ = curTarget ? (mapQs.find(q => q.id === 'map_' + state.currentMap.id + '_' + curTarget.id) || mapQs[0]) : mapQs[0];
+    window.ClassicVoiceDock.mount(voiceMount, {
+      lang: 'en-IN',
+      voiceMode: Boolean(state.voiceMode),
+      isAnswered: false,
+      question: curVoiceQ,
+      onToggleVoiceMode: () => {
+        state.voiceMode = !state.voiceMode;
+        if (window.VoiceIO) { window.VoiceIO.stopSpeaking(); window.VoiceIO.stopListening(); }
+        saveActiveState();
+        renderInfoPanel();
+        if (curTarget) showNextQuestion();
+        if (state.voiceMode && curVoiceQ) {
+          setTimeout(() => window.ClassicVoiceDock.speakPrompt(curVoiceQ.spokenPrompt || curVoiceQ.prompt, 'en-IN'), 300);
+        }
+      },
+      onLaunchConversation: () => launchMapConversationMode(),
+      onAnswerEvaluated: (res) => onMapVoiceResult(res),
+      onSkip: () => {
+        if (state.quizQueue && state.quizIndex < state.quizQueue.length) {
+          state.quizIndex++;
+          state.score.total = Math.max(0, state.score.total - 1);
+          saveActiveState();
+          showNextQuestion();
+        }
+      }
+    });
+  }
 }
 
 
@@ -1318,6 +1354,9 @@ function init() {
   setupZoomControls();
 
   const active = loadActiveState();
+  if (active && typeof active.voiceMode === 'boolean') {
+    state.voiceMode = active.voiceMode;
+  }
   if (active && active.currentMapId && MAP_DATA[active.currentMapId]) {
     selectMap(active.currentMapId, active.currentMode || 'learn', true);
   } else {
@@ -1370,6 +1409,116 @@ function init() {
       closeWorksheetModal();
     }
   });
+}
+
+// ============================================
+// PER-SUBJECT VOICE & CONVERSATION HOOKS (Phase 4B)
+// ============================================
+function getMapVoiceQuestions() {
+  const mapObj = state.currentMap || MAP_DATA.saudiArabia;
+  return getMapConversationItems(mapObj ? mapObj.id : 'saudiArabia');
+}
+
+function onMapVoiceResult({ id, correct }) {
+  if (!state.currentMap || !state.quizQueue || state.quizIndex >= state.quizQueue.length) return;
+  const target = state.quizQueue[state.quizIndex];
+  if (correct) {
+    state.score.correct++;
+    state.score.total = Math.max(0, state.score.total - 1);
+    const el = document.querySelector('#region-' + target.id.replace(/[^a-zA-Z0-9-]/g, ''));
+    if (el) el.classList.add('answered');
+    showFeedback(true, target.name);
+  } else {
+    state.score.incorrect++;
+    state.score.total = Math.max(0, state.score.total - 1);
+    showFeedback(false);
+  }
+  state.quizIndex++;
+  saveActiveState();
+  if (state.quizIndex >= state.quizQueue.length) {
+    endQuiz();
+  } else {
+    showNextQuestion();
+  }
+}
+
+function getMapConversationItems(mapId) {
+  const targetMap = MAP_DATA[mapId] || state.currentMap || MAP_DATA.saudiArabia;
+  if (!targetMap || !Array.isArray(targetMap.regions)) return [];
+  const quizRegions = targetMap.regions.filter(r =>
+    !r.isContinent && !r.isBackground && !r.isIndia &&
+    r.id !== 'saudi-arabia' && r.id !== 'drc' && r.id !== 'saudi-bg' && r.id !== 'africa-bg'
+  );
+
+  return quizRegions.map(reg => {
+    if (typeof window !== 'undefined' && window.VisualAdapter && typeof window.VisualAdapter.adaptMapQuestion === 'function') {
+      return window.VisualAdapter.adaptMapQuestion(targetMap, reg);
+    }
+    return {
+      id: `map_${targetMap.id}_${reg.id}`,
+      prompt: `Identify this region on the ${targetMap.title} map: ${reg.direction ? 'located to the ' + reg.direction : ''}`,
+      lang: 'en-IN',
+      type: 'closed',
+      accepted: [reg.name],
+      expected: reg.name,
+      explanation: reg.info || reg.name,
+      visual: null
+    };
+  }).filter(Boolean);
+}
+
+const _convMapTally = {};
+
+function onMapConversationResult({ id, verdict }) {
+  if (!id) return;
+  let mapId = state.currentMap ? state.currentMap.id : null;
+  if (!mapId || id.indexOf('map_' + mapId + '_') !== 0) {
+    mapId = Object.keys(MAP_DATA).find(k => id.indexOf('map_' + k + '_') === 0) || 'saudiArabia';
+  }
+  const mapObj = MAP_DATA[mapId];
+  const quizRegions = mapObj
+    ? mapObj.regions.filter(r => !r.isContinent && !r.isBackground && !r.isIndia && r.id !== 'saudi-arabia' && r.id !== 'drc' && r.id !== 'saudi-bg' && r.id !== 'africa-bg')
+    : [];
+  const total = quizRegions.length || 1;
+  _convMapTally[mapId] = _convMapTally[mapId] || {};
+  _convMapTally[mapId][id] = verdict === 'correct';
+  const correctCount = Object.values(_convMapTally[mapId]).filter(Boolean).length;
+
+  if (!state.bestScores[mapId] || correctCount > state.bestScores[mapId].correct) {
+    state.bestScores[mapId] = { correct: correctCount, total: total };
+    saveProgress();
+  }
+  renderSidebar();
+  updateScoreDisplay();
+}
+
+function launchMapConversationMode() {
+  if (typeof window === 'undefined' || !window.ConversationUI) return;
+  const mapObj = state.currentMap || MAP_DATA.saudiArabia;
+  const items = getMapConversationItems(mapObj.id);
+  window.ConversationUI.open({
+    topicId: mapObj.id,
+    topicTitle: `${mapObj.icon || '🗺️'} ${mapObj.title}`,
+    items: items,
+    homeUrl: '../index.html',
+    onResult: onMapConversationResult,
+    onUseClassicVoice: () => {
+      if (!state.currentMap) selectMap(mapObj.id, 'quiz');
+      else setMode('quiz');
+      state.voiceMode = true;
+      saveActiveState();
+      renderInfoPanel();
+      showNextQuestion();
+    }
+  });
+}
+
+if (typeof window !== 'undefined') {
+  window.getVoiceQuestions = getMapVoiceQuestions;
+  window.onVoiceResult = onMapVoiceResult;
+  window.getConversationItems = getMapConversationItems;
+  window.onConversationResult = onMapConversationResult;
+  window.launchConversationMode = launchMapConversationMode;
 }
 
 document.addEventListener('DOMContentLoaded', init);

@@ -53,6 +53,7 @@ class SSTApp {
     
     // In-progress Practice Session
     this.practiceIndex = 0;
+    this.voiceMode = false;
     this.practiceAnswered = {}; // { qId: { answered: bool, correct: bool, studentAnswer: str, revealed: bool } }
     this.practiceScore = { correct: 0, incorrect: 0 };
     this.studentDrafts = {}; // { qId: text }
@@ -111,7 +112,8 @@ class SSTApp {
         practiceAnswered: this.practiceAnswered,
         practiceScore: this.practiceScore,
         studentDrafts: this.studentDrafts,
-        chapterProgress: this.chapterProgress
+        chapterProgress: this.chapterProgress,
+        voiceMode: Boolean(this.voiceMode)
       };
       localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(stateObj));
     } catch (e) {
@@ -140,6 +142,7 @@ class SSTApp {
         if (parsed.practiceScore) this.practiceScore = parsed.practiceScore;
         if (parsed.studentDrafts) this.studentDrafts = parsed.studentDrafts;
         if (parsed.chapterProgress) this.chapterProgress = parsed.chapterProgress;
+        if (typeof parsed.voiceMode === 'boolean') this.voiceMode = parsed.voiceMode;
       }
     } catch (e) {
       console.warn('LocalStorage load failed:', e);
@@ -1037,6 +1040,10 @@ class SSTApp {
     });
     wrap.appendChild(statsBar);
 
+    const voiceMount = document.createElement('div');
+    voiceMount.id = 'voice-mode-mount';
+    wrap.appendChild(voiceMount);
+
     // 3. Render Specific Question Card
     const qCard = document.createElement('div');
     qCard.className = 'question-card';
@@ -1147,6 +1154,35 @@ class SSTApp {
     wrap.appendChild(qCard);
     this.bindMasteryBannerEvents(wrap, chap.id);
     container.appendChild(wrap);
+
+    if (typeof window !== 'undefined' && window.ClassicVoiceDock) {
+      const voiceItems = typeof window.getVoiceQuestions === 'function' ? window.getVoiceQuestions() : [];
+      const curVoiceQ = voiceItems.find(it => it.id === currentQ.id || (it.id && it.id.indexOf(currentQ.id + '_') === 0)) || voiceItems[0] || null;
+      window.ClassicVoiceDock.mount(voiceMount, {
+        lang: 'en-IN',
+        voiceMode: this.voiceMode,
+        isAnswered: Boolean(qState.answered),
+        question: curVoiceQ,
+        onToggleVoiceMode: () => {
+          this.voiceMode = !this.voiceMode;
+          if (window.VoiceIO) { window.VoiceIO.stopSpeaking(); window.VoiceIO.stopListening(); }
+          this.saveActiveState();
+          this.renderPracticeMode(container);
+          if (this.voiceMode && !qState.answered && curVoiceQ) {
+            setTimeout(() => window.ClassicVoiceDock.speakPrompt(curVoiceQ.spokenPrompt || curVoiceQ.prompt, 'en-IN'), 300);
+          }
+        },
+        onLaunchConversation: () => window.launchConversationMode && window.launchConversationMode(),
+        onAnswerEvaluated: (res) => window.onVoiceResult && window.onVoiceResult(res),
+        onSkip: () => {
+          if (this.practiceIndex + 1 < filteredQuestions.length) {
+            this.practiceIndex++;
+            this.saveActiveState();
+            this.renderPracticeMode(container);
+          }
+        }
+      });
+    }
   }
 
   // ==================== INTERACTION RENDERERS ====================
@@ -2125,6 +2161,105 @@ class SSTApp {
       };
     }
   }
+}
+
+// ==================== PER-SUBJECT VOICE & CONVERSATION HOOKS (Phase 4A) ====================
+function getSSTVoiceQuestions() {
+  const app = typeof window !== 'undefined' ? window.sstApp : null;
+  const chapId = app ? app.activeChapterId : 'ch5_drc';
+  return getSSTConversationItems(chapId);
+}
+
+function onSSTVoiceResult({ id, correct, transcript }) {
+  const app = typeof window !== 'undefined' ? window.sstApp : null;
+  if (!app || !id) return;
+  const baseId = String(id).replace(/_p\d+$/, '');
+  const prev = app.practiceAnswered[baseId];
+  app.practiceAnswered[baseId] = {
+    answered: true,
+    correct: Boolean(correct),
+    studentAnswer: transcript || ''
+  };
+  if (!prev) {
+    if (correct) {
+      app.practiceScore.correct++;
+      sfx.correct();
+      app.flashFeedback('correct');
+    } else {
+      app.practiceScore.incorrect++;
+      sfx.wrong();
+      app.flashFeedback('wrong');
+    }
+  }
+  app.saveActiveState();
+  app.evaluateAndAwardStars(app.activeChapterId);
+  const vp = document.getElementById('content-viewport');
+  if (vp && app.activeMode === 'practice') app.renderPracticeMode(vp);
+}
+
+function getSSTConversationItems(chapterId) {
+  const app = typeof window !== 'undefined' ? window.sstApp : null;
+  const tid = chapterId || (app ? app.activeChapterId : 'ch5_drc');
+  const chap = CHAPTERS_DATA.find(c => c.id === tid) || CHAPTERS_DATA[0];
+  if (!chap) return [];
+  if (typeof window !== 'undefined' && window.VisualAdapter && typeof window.VisualAdapter.adaptSSTQuestions === 'function') {
+    return window.VisualAdapter.adaptSSTQuestions(chap, '');
+  }
+  return [];
+}
+
+function onSSTConversationResult({ id, verdict }) {
+  const app = typeof window !== 'undefined' ? window.sstApp : null;
+  if (!app || !id) return;
+  const baseId = String(id).replace(/_p\d+$/, '');
+  const chap = CHAPTERS_DATA.find(c => Array.isArray(c.practiceQuestions) && c.practiceQuestions.some(q => q.id === baseId))
+    || CHAPTERS_DATA.find(c => c.id === app.activeChapterId)
+    || CHAPTERS_DATA[0];
+  const isCorrect = verdict === 'correct';
+  const prev = app.practiceAnswered[baseId];
+  app.practiceAnswered[baseId] = {
+    answered: true,
+    correct: isCorrect,
+    studentAnswer: prev ? prev.studentAnswer : ''
+  };
+  if (!prev) {
+    if (isCorrect) app.practiceScore.correct++;
+    else if (verdict !== 'skipped') app.practiceScore.incorrect++;
+  }
+  app.saveActiveState();
+  if (chap) app.evaluateAndAwardStars(chap.id, true);
+  app.updateProgressHUD();
+  app.renderSidebar();
+}
+
+function launchSSTConversationMode() {
+  if (typeof window === 'undefined' || !window.ConversationUI) return;
+  const app = window.sstApp;
+  const chapId = app ? app.activeChapterId : 'ch5_drc';
+  const chap = CHAPTERS_DATA.find(c => c.id === chapId) || CHAPTERS_DATA[0];
+  window.ConversationUI.open({
+    topicId: chap ? chap.id : chapId,
+    topicTitle: chap ? `${chap.number}: ${chap.title}` : 'SST Chapters',
+    items: getSSTConversationItems(chap ? chap.id : chapId),
+    homeUrl: '../index.html',
+    onResult: onSSTConversationResult,
+    onUseClassicVoice: () => {
+      if (app) {
+        app.voiceMode = true;
+        app.saveActiveState();
+        const vp = document.getElementById('content-viewport');
+        if (vp) app.renderPracticeMode(vp);
+      }
+    }
+  });
+}
+
+if (typeof window !== 'undefined') {
+  window.getVoiceQuestions = getSSTVoiceQuestions;
+  window.onVoiceResult = onSSTVoiceResult;
+  window.getConversationItems = getSSTConversationItems;
+  window.onConversationResult = onSSTConversationResult;
+  window.launchConversationMode = launchSSTConversationMode;
 }
 
 // ==================== INITIALIZE ON DOM READY ====================

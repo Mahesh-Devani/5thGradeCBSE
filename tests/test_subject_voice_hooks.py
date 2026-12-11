@@ -17,6 +17,9 @@ JSC_BIN = Path('/System/Library/Frameworks/JavaScriptCore.framework/Versions/Cur
 
 MOCK_BROWSER_JS = """
 var window = this;
+window.addEventListener = function() {};
+window.removeEventListener = function() {};
+window.scrollTo = function() {};
 var _store = {};
 var localStorage = {
     getItem: function(k) { return _store.hasOwnProperty(k) ? _store[k] : null; },
@@ -27,11 +30,11 @@ window.localStorage = localStorage;
 var console = { log: function(){}, warn: function(){}, error: function(){} };
 function makeEl() {
     return {
-        innerHTML: '', textContent: '', value: '', style: {}, className: '',
+        innerHTML: '', textContent: '', value: '', style: {}, className: '', dataset: {},
         classList: { add: function(){}, remove: function(){}, toggle: function(){}, contains: function(){ return false; } },
         setAttribute: function(){}, getAttribute: function(){ return ''; },
         addEventListener: function(){}, removeEventListener: function(){},
-        querySelector: function(){ return null; }, querySelectorAll: function(){ return []; },
+        querySelector: function(){ return makeEl(); }, querySelectorAll: function(){ return []; },
         appendChild: function(){}, focus: function(){}, click: function(){}
     };
 }
@@ -134,6 +137,108 @@ class TestSubjectVoiceHooks(unittest.TestCase):
         """
         res = run_jsc(shared + sci_data, test_script)
         self.assertIn("SCIENCE_HOOKS_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
+
+    def test_sst_chapters_voice_and_conversation_hooks(self):
+        """Phase 4A: SST Chapters exposes Voice & Conversation hooks across blank, tf, match, short, long & diagrams."""
+        sst_html = (PROJECT_ROOT / 'sst_chapters' / 'index.html').read_text(encoding='utf-8')
+        for script_ref in ['classic-voice.js', 'conversation.js', 'conversation-audio.js', 'visual-adapter.js', 'conversation-ui.js']:
+            self.assertIn(script_ref, sst_html, f'sst_chapters/index.html missing {script_ref}')
+        self.assertIn('conversation.css', sst_html, 'sst_chapters/index.html missing conversation.css')
+
+        shared = [
+            PROJECT_ROOT / 'shared' / 'js' / 'grader.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'voice.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'llm-providers.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation-audio.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'visual-adapter.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation-ui.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'classic-voice.js',
+        ]
+        sst_data = [
+            PROJECT_ROOT / 'sst_chapters' / 'data' / 'chapter_l5_drc.js',
+            PROJECT_ROOT / 'sst_chapters' / 'data' / 'chapter_l6_greenland.js',
+            PROJECT_ROOT / 'sst_chapters' / 'data' / 'chapter_l7_saudi.js',
+            PROJECT_ROOT / 'sst_chapters' / 'data' / 'chapter_l17_revolt1857.js',
+            PROJECT_ROOT / 'sst_chapters' / 'data' / 'chapter_l18_struggle.js',
+            PROJECT_ROOT / 'sst_chapters' / 'data' / 'chapter_l19_freedom.js',
+            PROJECT_ROOT / 'sst_chapters' / 'data' / 'chapter_l20_government.js',
+            PROJECT_ROOT / 'sst_chapters' / 'data' / 'milestones.js',
+            PROJECT_ROOT / 'sst_chapters' / 'app.js',
+        ]
+        test_script = """
+        // Simulate DOMContentLoaded initialization or inspect global hooks
+        if (!window.sstApp && typeof SSTApp !== 'undefined') {
+            window.sstApp = new SSTApp();
+            window.sstApp.init();
+        }
+        if (typeof window.getVoiceQuestions !== 'function') throw new Error('SST getVoiceQuestions missing');
+        if (typeof window.onVoiceResult !== 'function') throw new Error('SST onVoiceResult missing');
+        if (typeof window.getConversationItems !== 'function') throw new Error('SST getConversationItems missing');
+        if (typeof window.onConversationResult !== 'function') throw new Error('SST onConversationResult missing');
+
+        var grnItems = window.getConversationItems('ch6_greenland');
+        if (!grnItems || grnItems.length < 15) throw new Error('Expected >=15 Greenland items');
+        var withImg = grnItems.filter(function(it) { return it.visual && it.visual.kind === 'image'; });
+        if (withImg.length < 3) throw new Error('Expected >=3 Greenland diagram visuals, got ' + withImg.length);
+        var openLong = grnItems.find(function(it) { return it.type === 'open' && it.rubric; });
+        if (!openLong) throw new Error('Expected open/rubric SST items');
+
+        window.onConversationResult({ id: grnItems[0].id, verdict: 'correct', attempts: 1, hintsUsed: 0 });
+        var saved = JSON.parse(localStorage.getItem('cbse5_sst_active_state') || '{}');
+        if (!saved.practiceAnswered || !saved.practiceAnswered[grnItems[0].id] || !saved.practiceAnswered[grnItems[0].id].correct) {
+            throw new Error('onConversationResult did not persist SST practiceAnswered: ' + JSON.stringify(saved));
+        }
+        print('SST_CHAPTERS_HOOKS_OK');
+        """
+        res = run_jsc(shared + sst_data, test_script)
+        self.assertIn("SST_CHAPTERS_HOOKS_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
+
+    def test_sst_maps_voice_and_conversation_hooks(self):
+        """Phase 4B: Social Science Maps exposes SVG Map Conversation & Classic Voice hooks."""
+        map_html = (PROJECT_ROOT / 'social_sicence_maps' / 'index.html').read_text(encoding='utf-8')
+        for script_ref in ['classic-voice.js', 'conversation.js', 'conversation-audio.js', 'visual-adapter.js', 'conversation-ui.js']:
+            self.assertIn(script_ref, map_html, f'social_sicence_maps/index.html missing {script_ref}')
+        self.assertIn('conversation.css', map_html, 'social_sicence_maps/index.html missing conversation.css')
+
+        shared = [
+            PROJECT_ROOT / 'shared' / 'js' / 'grader.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'voice.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'llm-providers.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation-audio.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'visual-adapter.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation-ui.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'classic-voice.js',
+            PROJECT_ROOT / 'social_sicence_maps' / 'app.js',
+        ]
+        test_script = """
+        if (typeof window.getVoiceQuestions !== 'function') throw new Error('Maps getVoiceQuestions missing');
+        if (typeof window.onVoiceResult !== 'function') throw new Error('Maps onVoiceResult missing');
+        if (typeof window.getConversationItems !== 'function') throw new Error('Maps getConversationItems missing');
+        if (typeof window.onConversationResult !== 'function') throw new Error('Maps onConversationResult missing');
+
+        var saudiItems = window.getConversationItems('saudiArabia');
+        if (!Array.isArray(saudiItems) || saudiItems.length < 5) {
+            throw new Error('Expected >=5 Saudi map items, got ' + (saudiItems ? saudiItems.length : 0));
+        }
+        var sample = saudiItems[0];
+        if (!sample.visual || sample.visual.kind !== 'svg' || sample.visual.ref.indexOf('<svg') === -1) {
+            throw new Error('Expected SVG visual card on map item: ' + JSON.stringify(sample));
+        }
+        if (sample.visual.ref.indexOf(sample.expected) !== -1 || sample.visual.description.indexOf(sample.expected) !== -1) {
+            throw new Error('Map SVG/description leaked answer name: ' + sample.expected);
+        }
+
+        window.onConversationResult({ id: sample.id, verdict: 'correct', attempts: 1, hintsUsed: 0 });
+        var prog = JSON.parse(localStorage.getItem('sst-map-progress') || '{}');
+        if (!prog.saudiArabia || prog.saudiArabia.correct < 1) {
+            throw new Error('onConversationResult did not update sst-map-progress: ' + JSON.stringify(prog));
+        }
+        print('SST_MAPS_HOOKS_OK');
+        """
+        res = run_jsc(shared, test_script)
+        self.assertIn("SST_MAPS_HOOKS_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
 
 
 if __name__ == '__main__':
