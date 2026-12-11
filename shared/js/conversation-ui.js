@@ -185,8 +185,58 @@
     var interimBubbleRow = null;
     var activeTutorBubble = null;
     var activeTutorText = '';
+    var pendingItemVisual = null;
 
-    function appendBubble(role, text, isInterim) {
+    function bindVisualCardEvents(containerEl) {
+      if (!containerEl) return;
+      var modeToggleBtn = containerEl.querySelector('.conv-visual-mode-toggle');
+      if (modeToggleBtn) {
+        modeToggleBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          var imgElStage = containerEl.querySelector('.conv-visual-img');
+          var svgBoxStage = containerEl.querySelector('.conv-visual-alt-svg');
+          var nextMode = modeToggleBtn.getAttribute('data-mode') === 'photo' ? 'svg' : 'photo';
+          modeToggleBtn.setAttribute('data-mode', nextMode);
+          if (imgElStage) imgElStage.style.display = nextMode === 'photo' ? 'block' : 'none';
+          if (svgBoxStage) svgBoxStage.style.display = nextMode === 'svg' ? 'block' : 'none';
+          var tapBtnCur = containerEl.querySelector('.conv-visual-tap');
+          if (tapBtnCur) tapBtnCur.setAttribute('data-enlarge-kind', nextMode === 'svg' ? 'svg' : 'image');
+        });
+      }
+      var imgNode = containerEl.querySelector('.conv-visual-img');
+      if (imgNode && imgNode.addEventListener) {
+        imgNode.addEventListener('error', function() {
+          var fallbackMsg = containerEl.querySelector('.conv-visual-zoom-hint');
+          if (fallbackMsg) fallbackMsg.textContent = '⚠️ Diagram image could not load';
+        });
+      }
+      var tapBtn = containerEl.querySelector('.conv-visual-tap');
+      if (tapBtn) {
+        tapBtn.addEventListener('click', function() {
+          var imgEl = document.getElementById('conv-lightbox-img');
+          var svgLb = document.getElementById('conv-lightbox-svg');
+          var enlargeKind = tapBtn.getAttribute('data-enlarge-kind') || 'image';
+          if (enlargeKind === 'svg') {
+            var activeSvg = containerEl.querySelector('.conv-visual-alt-svg svg') || containerEl.querySelector('.conv-visual-svg svg');
+            if (imgEl) imgEl.style.display = 'none';
+            if (svgLb) {
+              svgLb.innerHTML = activeSvg ? activeSvg.outerHTML : '';
+              svgLb.style.display = 'flex';
+            }
+          } else {
+            if (svgLb) { svgLb.innerHTML = ''; svgLb.style.display = 'none'; }
+            if (imgEl) {
+              imgEl.style.display = 'block';
+              imgEl.src = tapBtn.getAttribute('data-enlarge-ref') || '';
+              imgEl.alt = tapBtn.getAttribute('data-enlarge-alt') || '';
+            }
+          }
+          lightbox.classList.add('active');
+        });
+      }
+    }
+
+    function appendBubble(role, text, isInterim, visualObj) {
       if (isInterim) {
         if (!interimBubbleRow) {
           interimBubbleRow = document.createElement('div');
@@ -208,13 +258,25 @@
       row.className = 'conv-bubble-row ' + role;
       var bubble = document.createElement('div');
       bubble.className = 'conv-bubble ' + role;
-      bubble.textContent = text;
+      var textWrap = document.createElement('div');
+      textWrap.className = 'conv-bubble-text';
+      textWrap.textContent = text;
+      bubble.appendChild(textWrap);
+
+      if (role === 'tutor' && visualObj && root.VisualAdapter) {
+        var visualBox = document.createElement('div');
+        visualBox.className = 'conv-bubble-visual';
+        visualBox.innerHTML = root.VisualAdapter.renderVisualCardHtml(visualObj);
+        bindVisualCardEvents(visualBox);
+        bubble.appendChild(visualBox);
+      }
+
       row.appendChild(bubble);
       chatScroll.appendChild(row);
       chatScroll.scrollTop = chatScroll.scrollHeight;
 
       if (role === 'tutor') {
-        activeTutorBubble = bubble;
+        activeTutorBubble = textWrap;
         activeTutorText = text;
       }
     }
@@ -338,7 +400,9 @@
       },
       onEvent: function(ev) {
         if (ev.type === 'tutor_say' && ev.text) {
-          appendBubble('tutor', ev.text, false);
+          var visualForBubble = pendingItemVisual;
+          pendingItemVisual = null;
+          appendBubble('tutor', ev.text, false, visualForBubble);
         } else if (ev.type === 'student_say' && ev.text) {
           appendBubble('student', ev.text, false);
         } else if (ev.type === 'notice' && ev.text) {
@@ -363,47 +427,39 @@
             btnOptions.style.display = showOptBtn ? 'inline-flex' : 'none';
           }
           if (ev.item && ev.item.visual && root.VisualAdapter) {
-            visualStage.innerHTML = root.VisualAdapter.renderVisualCardHtml(ev.item.visual);
+            pendingItemVisual = ev.item.visual;
+            // Compact sticky quick-zoom bar for active visual question (full visual also stays pinned inside Q bubble)
+            visualStage.innerHTML =
+              '<button type="button" class="conv-visual-stage-pill" aria-label="View active question diagram fullscreen">' +
+                '🖼️ Question ' + (ev.index + 1) + ' Diagram Attached — 🔍 Tap to Enlarge' +
+              '</button>';
             visualStage.style.display = 'block';
-            var modeToggleBtn = visualStage.querySelector('.conv-visual-mode-toggle');
-            if (modeToggleBtn) {
-              modeToggleBtn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                var imgElStage = visualStage.querySelector('.conv-visual-img');
-                var svgBoxStage = visualStage.querySelector('.conv-visual-alt-svg');
-                var nextMode = modeToggleBtn.getAttribute('data-mode') === 'photo' ? 'svg' : 'photo';
-                modeToggleBtn.setAttribute('data-mode', nextMode);
-                if (imgElStage) imgElStage.style.display = nextMode === 'photo' ? 'block' : 'none';
-                if (svgBoxStage) svgBoxStage.style.display = nextMode === 'svg' ? 'block' : 'none';
-                var tapBtnCur = visualStage.querySelector('.conv-visual-tap');
-                if (tapBtnCur) tapBtnCur.setAttribute('data-enlarge-kind', nextMode === 'svg' ? 'svg' : 'image');
-              });
-            }
-            var tapBtn = visualStage.querySelector('.conv-visual-tap');
-            if (tapBtn) {
-              tapBtn.addEventListener('click', function() {
+            var stagePill = visualStage.querySelector('.conv-visual-stage-pill');
+            if (stagePill) {
+              var activeVisSnap = ev.item.visual;
+              stagePill.addEventListener('click', function() {
                 var imgEl = document.getElementById('conv-lightbox-img');
                 var svgLb = document.getElementById('conv-lightbox-svg');
-                var enlargeKind = tapBtn.getAttribute('data-enlarge-kind') || 'image';
-                if (enlargeKind === 'svg') {
-                  var activeSvg = visualStage.querySelector('.conv-visual-alt-svg svg') || visualStage.querySelector('.conv-visual-svg svg');
+                if (activeVisSnap.kind === 'svg') {
                   if (imgEl) imgEl.style.display = 'none';
                   if (svgLb) {
-                    svgLb.innerHTML = activeSvg ? activeSvg.outerHTML : '';
+                    var inlineCardSvg = chatScroll.querySelector('.conv-visual-card[data-visual-id="' + activeVisSnap.id + '"] svg');
+                    svgLb.innerHTML = inlineCardSvg ? inlineCardSvg.outerHTML : '';
                     svgLb.style.display = 'flex';
                   }
                 } else {
                   if (svgLb) { svgLb.innerHTML = ''; svgLb.style.display = 'none'; }
                   if (imgEl) {
                     imgEl.style.display = 'block';
-                    imgEl.src = tapBtn.getAttribute('data-enlarge-ref') || '';
-                    imgEl.alt = tapBtn.getAttribute('data-enlarge-alt') || '';
+                    imgEl.src = activeVisSnap.ref || '';
+                    imgEl.alt = activeVisSnap.alt || '';
                   }
                 }
                 lightbox.classList.add('active');
               });
             }
           } else {
+            pendingItemVisual = null;
             visualStage.innerHTML = '';
             visualStage.style.display = 'none';
           }

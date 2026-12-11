@@ -271,6 +271,173 @@ class TestVisualAdapter(unittest.TestCase):
         res = run_jsc([self.adapter_file, chitra_file], test_script)
         self.assertIn("HINDI_CHITRA_ADAPTER_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
 
+    def test_conversation_ui_persists_inline_visual_across_questions(self):
+        """Science Q2 diagram stays rendered inside Q2 bubble even after Q3 (no visual) starts."""
+        sci_l3 = PROJECT_ROOT / 'science' / 'data' / 'chapter_l3_skeletal.js'
+        llm_file = PROJECT_ROOT / 'shared' / 'js' / 'llm-providers.js'
+        grader_file = PROJECT_ROOT / 'shared' / 'js' / 'grader.js'
+        conv_file = PROJECT_ROOT / 'shared' / 'js' / 'conversation.js'
+        audio_file = PROJECT_ROOT / 'shared' / 'js' / 'conversation-audio.js'
+        ui_file = PROJECT_ROOT / 'shared' / 'js' / 'conversation-ui.js'
+
+        test_script = """
+        // Stateful in-memory localStorage for settings persistence
+        var _store = {};
+        localStorage.getItem = function(k) { return Object.prototype.hasOwnProperty.call(_store, k) ? _store[k] : null; };
+        localStorage.setItem = function(k, v) { _store[k] = String(v); };
+        localStorage.removeItem = function(k) { delete _store[k]; };
+
+        // Minimal interactive DOM tree stub for ConversationUI
+        var nodesById = {};
+        function createStubEl(tag) {
+            var el = {
+                tagName: (tag || 'div').toUpperCase(),
+                id: '',
+                className: '',
+                style: {},
+                children: [],
+                attrs: {},
+                dataset: {},
+                listeners: {},
+                _html: '',
+                _text: '',
+                parentNode: null,
+                classList: {
+                    add: function(c) { el.className = (el.className + ' ' + c).trim(); },
+                    remove: function(c) { el.className = el.className.replace(c, '').trim(); },
+                    contains: function(c) { return el.className.indexOf(c) !== -1; }
+                },
+                setAttribute: function(k, v) { el.attrs[k] = String(v); },
+                getAttribute: function(k) { return el.attrs[k] || null; },
+                addEventListener: function(ev, fn) { (el.listeners[ev] = el.listeners[ev] || []).push(fn); },
+                appendChild: function(child) {
+                    child.parentNode = el;
+                    el.children.push(child);
+                    if (child.id) nodesById[child.id] = child;
+                    registerSubtreeIds(child);
+                    return child;
+                },
+                removeChild: function(child) {
+                    el.children = el.children.filter(function(c) { return c !== child; });
+                    return child;
+                },
+                querySelector: function(sel) {
+                    return el.querySelectorAll(sel)[0] || null;
+                },
+                querySelectorAll: function(sel) {
+                    var out = [];
+                    var cls = sel.indexOf('.') === 0 ? sel.slice(1) : null;
+                    function walk(node) {
+                        var h = node._html || '';
+                        if (cls && ((node.className && node.className.indexOf(cls) !== -1) || h.indexOf(cls) !== -1)) {
+                            out.push(node);
+                        }
+                        for (var i = 0; i < (node.children || []).length; i++) walk(node.children[i]);
+                    }
+                    walk(el);
+                    return out;
+                }
+            };
+            Object.defineProperty(el, 'innerHTML', {
+                get: function() { return el._html; },
+                set: function(v) {
+                    el._html = String(v || '');
+                    var re = /id=["']([^"']+)["']/g, m;
+                    while ((m = re.exec(el._html)) !== null) {
+                        if (!nodesById[m[1]]) nodesById[m[1]] = createStubEl('div');
+                    }
+                }
+            });
+            Object.defineProperty(el, 'textContent', {
+                get: function() { return el._text; },
+                set: function(v) { el._text = String(v || ''); el._html = el._text; }
+            });
+            return el;
+        }
+        function registerSubtreeIds(node) {
+            if (node._html) {
+                var re = /id=["']([^"']+)["']/g, m;
+                while ((m = re.exec(node._html)) !== null) {
+                    if (!nodesById[m[1]]) nodesById[m[1]] = createStubEl('div');
+                }
+            }
+        }
+        document.body = createStubEl('body');
+        document.createElement = function(tag) { return createStubEl(tag); };
+        document.getElementById = function(id) { return nodesById[id] || null; };
+        window.addEventListener = function() {};
+        window.removeEventListener = function() {};
+
+        LLMProviders.saveSettings({ provider: 'ollama' });
+        var items = VisualAdapter.adaptScienceQuestions(CHAPTER_L3_SKELETAL, '');
+        var q1 = items[0]; // l3_ws1_q1 (has visual)
+        var q2 = items[1]; // l3_ws1_q2 (has visual)
+        var q3 = items[2]; // l3_ws1_q3 (NO visual)
+        if (!q2 || !q2.visual || q2.visual.ref !== 'images/l3_ws1_hip_joint.png') {
+            throw new Error('q2 missing visual: ' + JSON.stringify(q2));
+        }
+
+        var cardHtml = VisualAdapter.renderVisualCardHtml(q2.visual);
+        if (cardHtml.indexOf('loading="eager"') === -1) {
+            throw new Error('Expected eager image loading on conversation visual card: ' + cardHtml);
+        }
+
+        // Capture event handler passed to ConversationEngine.createEngine
+        var capturedHooks = null;
+        var origCreate = ConversationEngine.createEngine;
+        ConversationEngine.createEngine = function(cfg) {
+            capturedHooks = cfg;
+            return {
+                start: function() {},
+                stop: function() {},
+                pause: function() {},
+                resume: function() {},
+                setMuted: function() {},
+                toggleMute: function() {},
+                skipSpeaking: function() {},
+                requestHint: function() {},
+                requestOptions: function() {},
+                skipItem: function() {},
+                repeatItem: function() {},
+                submitText: function() {},
+                getState: function() { return 'ASKING'; }
+            };
+        };
+
+        ConversationUI.open({
+            topicId: 'l3',
+            topicTitle: 'L-3 Skeletal',
+            items: [q1, q2, q3],
+            onResult: function() {},
+            onUseClassicVoice: function() {}
+        });
+
+        capturedHooks.onEvent({ type: 'item', item: q2, index: 1, total: 3, state: 'ASKING', speaking: false, listening: false, muted: false });
+        capturedHooks.onEvent({ type: 'tutor_say', text: 'Question 2: ' + q2.prompt, lang: 'en-IN', state: 'ASKING', speaking: true, listening: false, muted: false });
+        // Now advance to Q3 which has NO visual
+        capturedHooks.onEvent({ type: 'item', item: q3, index: 2, total: 3, state: 'ASKING', speaking: false, listening: false, muted: false });
+        capturedHooks.onEvent({ type: 'tutor_say', text: 'Question 3: ' + q3.prompt, lang: 'en-IN', state: 'ASKING', speaking: true, listening: false, muted: false });
+
+        function collectHtml(node) {
+            var s = node._html || '';
+            for (var i = 0; i < (node.children || []).length; i++) {
+                s += collectHtml(node.children[i]);
+            }
+            return s;
+        }
+        var chatScroll = document.getElementById('conv-chat-scroll');
+        var q2InlineVisuals = chatScroll.children.filter(function(row) {
+            var txt = collectHtml(row);
+            return txt.indexOf('images/l3_ws1_hip_joint.png') !== -1;
+        });
+        if (q2InlineVisuals.length === 0) {
+            throw new Error('Q2 diagram vanished or was not rendered inline inside Q2 chat bubble!');
+        }
+        print('CONV_UI_INLINE_VISUAL_PERSISTS_OK');
+        """
+        res = run_jsc([self.adapter_file, sci_l3, llm_file, grader_file, conv_file, audio_file, ui_file], test_script)
+        self.assertIn("CONV_UI_INLINE_VISUAL_PERSISTS_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
+
 
 if __name__ == '__main__':
     unittest.main()

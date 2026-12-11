@@ -543,7 +543,7 @@
         '<div class="conv-visual-card" data-visual-id="' + escapeAttr(visual.id) + '">' +
           modeToggleHtml +
           '<button type="button" class="conv-visual-tap" data-enlarge-kind="image" data-enlarge-ref="' + escapeAttr(visual.ref) + '" data-enlarge-alt="' + escapeAttr(visual.alt) + '" aria-label="Tap to enlarge picture">' +
-            '<img src="' + escapeAttr(visual.ref) + '" alt="' + escapeAttr(visual.alt) + '" class="conv-visual-img" loading="lazy" />' +
+            '<img src="' + escapeAttr(visual.ref) + '" alt="' + escapeAttr(visual.alt) + '" class="conv-visual-img" loading="eager" decoding="async" />' +
             altSvgBox +
             '<span class="conv-visual-zoom-hint">🔍 Tap to enlarge</span>' +
           '</button>' +
