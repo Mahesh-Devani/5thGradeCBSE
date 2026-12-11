@@ -95,6 +95,7 @@
     lightbox.className = 'conv-lightbox';
     lightbox.innerHTML =
       '<img id="conv-lightbox-img" src="" alt="" />' +
+      '<div id="conv-lightbox-svg" class="conv-lightbox-svg" style="display:none;"></div>' +
       '<button type="button" class="conv-lightbox-close" id="conv-lightbox-close">✕ Close Picture</button>';
 
     document.body.appendChild(overlay);
@@ -364,13 +365,40 @@
           if (ev.item && ev.item.visual && root.VisualAdapter) {
             visualStage.innerHTML = root.VisualAdapter.renderVisualCardHtml(ev.item.visual);
             visualStage.style.display = 'block';
+            var modeToggleBtn = visualStage.querySelector('.conv-visual-mode-toggle');
+            if (modeToggleBtn) {
+              modeToggleBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                var imgElStage = visualStage.querySelector('.conv-visual-img');
+                var svgBoxStage = visualStage.querySelector('.conv-visual-alt-svg');
+                var nextMode = modeToggleBtn.getAttribute('data-mode') === 'photo' ? 'svg' : 'photo';
+                modeToggleBtn.setAttribute('data-mode', nextMode);
+                if (imgElStage) imgElStage.style.display = nextMode === 'photo' ? 'block' : 'none';
+                if (svgBoxStage) svgBoxStage.style.display = nextMode === 'svg' ? 'block' : 'none';
+                var tapBtnCur = visualStage.querySelector('.conv-visual-tap');
+                if (tapBtnCur) tapBtnCur.setAttribute('data-enlarge-kind', nextMode === 'svg' ? 'svg' : 'image');
+              });
+            }
             var tapBtn = visualStage.querySelector('.conv-visual-tap');
             if (tapBtn) {
               tapBtn.addEventListener('click', function() {
                 var imgEl = document.getElementById('conv-lightbox-img');
-                if (imgEl) {
-                  imgEl.src = tapBtn.getAttribute('data-enlarge-ref') || '';
-                  imgEl.alt = tapBtn.getAttribute('data-enlarge-alt') || '';
+                var svgLb = document.getElementById('conv-lightbox-svg');
+                var enlargeKind = tapBtn.getAttribute('data-enlarge-kind') || 'image';
+                if (enlargeKind === 'svg') {
+                  var activeSvg = visualStage.querySelector('.conv-visual-alt-svg svg') || visualStage.querySelector('.conv-visual-svg svg');
+                  if (imgEl) imgEl.style.display = 'none';
+                  if (svgLb) {
+                    svgLb.innerHTML = activeSvg ? activeSvg.outerHTML : '';
+                    svgLb.style.display = 'flex';
+                  }
+                } else {
+                  if (svgLb) { svgLb.innerHTML = ''; svgLb.style.display = 'none'; }
+                  if (imgEl) {
+                    imgEl.style.display = 'block';
+                    imgEl.src = tapBtn.getAttribute('data-enlarge-ref') || '';
+                    imgEl.alt = tapBtn.getAttribute('data-enlarge-alt') || '';
+                  }
                 }
                 lightbox.classList.add('active');
               });

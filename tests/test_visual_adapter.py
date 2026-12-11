@@ -137,6 +137,140 @@ class TestVisualAdapter(unittest.TestCase):
         res = run_jsc([self.adapter_file, self.sci_l2], test_script)
         self.assertIn("SCIENCE_VISUAL_ADAPTER_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
 
+    def test_science_all_chapters_options_and_non_spoiler_descriptions(self):
+        """Phase 2: All Science chapters adapt with options, requiresOptions, and spoiler-free visual descriptions."""
+        sci_files = sorted((PROJECT_ROOT / 'science' / 'data').glob('chapter_*.js'))
+        test_script = """
+        if (typeof VisualAdapter === 'undefined') throw new Error('VisualAdapter not defined');
+        var chapters = [
+            typeof CHAPTER_L2_ANIMALS !== 'undefined' ? CHAPTER_L2_ANIMALS : null,
+            typeof CHAPTER_L3_SKELETAL !== 'undefined' ? CHAPTER_L3_SKELETAL : null,
+            typeof CHAPTER_L4_NERVOUS !== 'undefined' ? CHAPTER_L4_NERVOUS : null,
+            typeof CHAPTER_L5_HEALTH !== 'undefined' ? CHAPTER_L5_HEALTH : null,
+            typeof CHAPTER_L7_AIR_WATER !== 'undefined' ? CHAPTER_L7_AIR_WATER : null,
+            typeof CHAPTER_L11_ROCKS !== 'undefined' ? CHAPTER_L11_ROCKS : null,
+            typeof CHAPTER_L13_MATTER !== 'undefined' ? CHAPTER_L13_MATTER : null
+        ].filter(Boolean);
+
+        var totalVisuals = 0;
+        var foundChoiceWithOptions = false;
+        chapters.forEach(function(ch) {
+            var items = VisualAdapter.adaptScienceQuestions(ch, '../science/');
+            items.forEach(function(it) {
+                if (it.visual) {
+                    totalVisuals++;
+                    if (!it.visual.description || it.visual.description.length < 10) {
+                        throw new Error('Empty visual description on ' + it.id);
+                    }
+                    // Ensure choices were preserved
+                    if (it.id === 'l3_ws1_q1') {
+                        if (!Array.isArray(it.options) || it.options.length < 4 || !it.requiresOptions) {
+                            throw new Error('Choice-based diagram item l3_ws1_q1 missing options/requiresOptions: ' + JSON.stringify(it));
+                        }
+                        foundChoiceWithOptions = true;
+                    }
+                }
+            });
+        });
+
+        if (totalVisuals !== 57) throw new Error('Expected 57 total Science visual items, got ' + totalVisuals);
+        if (!foundChoiceWithOptions) throw new Error('Did not inspect choice-required Science item l3_ws1_q1');
+        print('SCIENCE_ALL_VISUALS_OK');
+        """
+        res = run_jsc([self.adapter_file] + sci_files, test_script)
+        self.assertIn("SCIENCE_ALL_VISUALS_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
+
+    def test_sst_chapters_mixed_types_and_greenland_diagrams(self):
+        """Phase 2: VisualAdapter.adaptSSTQuestions handles blank, tf, match, short, long & attaches Greenland diagrams."""
+        sst_drc = PROJECT_ROOT / 'sst_chapters' / 'data' / 'chapter_l5_drc.js'
+        sst_grn = PROJECT_ROOT / 'sst_chapters' / 'data' / 'chapter_l6_greenland.js'
+        test_script = """
+        if (typeof VisualAdapter.adaptSSTQuestions !== 'function') {
+            throw new Error('VisualAdapter.adaptSSTQuestions missing');
+        }
+        var drcItems = VisualAdapter.adaptSSTQuestions(CHAPTER_L5_DRC, '../sst_chapters/');
+        if (drcItems.length < 10) throw new Error('Expected >=10 DRC items, got ' + drcItems.length);
+
+        var longItem = drcItems.find(function(it) { return it.id && it.id.indexOf('drc_l1') === 0; });
+        if (!longItem || longItem.type !== 'open' || !longItem.rubric || longItem.rubric.indexOf('Canopy') === -1) {
+            throw new Error('Long answer DRC item invalid: ' + JSON.stringify(longItem));
+        }
+        var tfItem = drcItems.find(function(it) { return it.id === 'drc_tf1'; });
+        if (!tfItem || tfItem.type !== 'closed' || tfItem.expected !== 'False') {
+            throw new Error('TF DRC item invalid: ' + JSON.stringify(tfItem));
+        }
+
+        var grnItems = VisualAdapter.adaptSSTQuestions(CHAPTER_L6_GREENLAND, '../sst_chapters/');
+        var withImg = grnItems.filter(function(it) { return it.visual && it.visual.kind === 'image'; });
+        if (withImg.length < 3) {
+            throw new Error('Expected >=3 Greenland diagram visual attachments, got ' + withImg.length);
+        }
+        print('SST_ADAPTER_OK');
+        """
+        res = run_jsc([self.adapter_file, sst_drc, sst_grn], test_script)
+        self.assertIn("SST_ADAPTER_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
+
+    def test_map_svg_adapter_strips_answer_labels(self):
+        """Phase 2: VisualAdapter.adaptMapQuestion builds sanitized unlabeled SVG visual cards for maps."""
+        test_script = """
+        if (typeof VisualAdapter.adaptMapQuestion !== 'function') {
+            throw new Error('VisualAdapter.adaptMapQuestion missing');
+        }
+        var fakeMap = {
+            id: 'saudiArabia',
+            title: 'Saudi Arabia & Neighbours',
+            viewBox: '0 0 750 650',
+            regions: [
+                { id: 'bg', name: 'Surrounding Region', isBackground: true, color: '#94a3c8', path: 'M 0,0 L 100,0 L 100,100 Z' },
+                { id: 'jordan', name: 'Jordan', direction: 'North', info: 'Capital: Amman.', color: '#3b82f6', path: 'M 10,10 L 50,10 L 50,50 Z' },
+                { id: 'oman', name: 'Oman', direction: 'South', info: 'Capital: Muscat.', color: '#10b981', path: 'M 60,60 L 90,60 L 90,90 Z' }
+            ]
+        };
+        var item = VisualAdapter.adaptMapQuestion(fakeMap, fakeMap.regions[1]);
+        if (!item || !item.visual || item.visual.kind !== 'svg') {
+            throw new Error('Expected SVG visual map item: ' + JSON.stringify(item));
+        }
+        if (item.visual.ref.indexOf('<svg') === -1 || item.visual.ref.indexOf('Jordan') !== -1 || item.visual.description.indexOf('Jordan') !== -1) {
+            throw new Error('Answer leaked in SVG or visual description: ' + JSON.stringify(item.visual));
+        }
+        if (item.visual.description.indexOf('North') === -1) {
+            throw new Error('Map visual description should give non-spoiler position clue (North)');
+        }
+        var html = VisualAdapter.renderVisualCardHtml(item.visual);
+        if (html.indexOf('conv-visual-svg') === -1 || html.indexOf('conv-visual-tap') === -1) {
+            throw new Error('SVG visual card missing tap-to-enlarge markup: ' + html);
+        }
+        print('MAP_SVG_ADAPTER_OK');
+        """
+        res = run_jsc([self.adapter_file], test_script)
+        self.assertIn("MAP_SVG_ADAPTER_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
+
+    def test_hindi_chitra_scenes_adapter_and_dual_visuals(self):
+        """Phase 2: VisualAdapter.adaptHindiChitraScenes adapts all 6 Chitra Varnan scenes with dual photo/SVG support."""
+        chitra_file = PROJECT_ROOT / 'hindi_vyakaran' / 'data' / 'chitra_varnan.js'
+        test_script = """
+        if (typeof VisualAdapter.adaptHindiChitraScenes !== 'function') {
+            throw new Error('VisualAdapter.adaptHindiChitraScenes missing');
+        }
+        if (typeof SCENE_DATA === 'undefined') throw new Error('SCENE_DATA not loaded');
+        var items = VisualAdapter.adaptHindiChitraScenes(SCENE_DATA, '../hindi_vyakaran/');
+        if (items.length !== 6) throw new Error('Expected 6 Chitra Varnan scenes, got ' + items.length);
+        var first = items[0];
+        if (first.lang !== 'hi-IN' || first.type !== 'open') {
+            throw new Error('Expected hi-IN open item: ' + JSON.stringify(first));
+        }
+        if (!first.visual || !first.visual.ref || first.visual.ref.indexOf('../hindi_vyakaran/images/') !== 0 || !first.visual.altSvg) {
+            throw new Error('Expected realImage ref + altSvg fallback on Chitra item: ' + JSON.stringify(first.visual));
+        }
+        var html = VisualAdapter.renderVisualCardHtml(first.visual);
+        if (html.indexOf('conv-visual-mode-toggle') === -1) {
+            throw new Error('Expected Photo/Cartoon toggle button for dual visual card: ' + html);
+        }
+        print('HINDI_CHITRA_ADAPTER_OK');
+        """
+        res = run_jsc([self.adapter_file, chitra_file], test_script)
+        self.assertIn("HINDI_CHITRA_ADAPTER_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
+
 
 if __name__ == '__main__':
     unittest.main()
