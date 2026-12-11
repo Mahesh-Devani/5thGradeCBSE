@@ -187,6 +187,7 @@ const AppState = {
   activeMode: "learn",
   activeCategory: "all",
   activeArcadeGame: "game-donald-cipher",
+  voiceMode: false,
 
   // In-Progress Quiz Session
   quizSession: {
@@ -249,6 +250,7 @@ function saveState() {
       activeMode: AppState.activeMode,
       activeCategory: AppState.activeCategory,
       activeArcadeGame: AppState.activeArcadeGame,
+      voiceMode: Boolean(AppState.voiceMode),
       quizSession: AppState.quizSession,
       pictureSession: AppState.pictureSession,
       arcadeProgress: AppState.arcadeProgress
@@ -287,6 +289,9 @@ function loadState() {
       }
       if (parsed.activeArcadeGame) {
         AppState.activeArcadeGame = parsed.activeArcadeGame;
+      }
+      if (typeof parsed.voiceMode === "boolean") {
+        AppState.voiceMode = parsed.voiceMode;
       }
       if (parsed.quizSession && parsed.quizSession.month === AppState.activeMonth) {
         AppState.quizSession = parsed.quizSession;
@@ -1083,9 +1088,19 @@ function renderQuizMode(container) {
           <h3>Monthly Pull-out Quick Quiz</h3>
           <p>Classroom practice questions from the official ${GK_DATA.months.find(m => m.id === AppState.activeMonth).name} booklet</p>
         </div>
-        <div class="quiz-progress-text">
+      <div class="quiz-progress-text">
           Question ${session.currentIndex + 1} of ${quizList.length}
         </div>
+      </div>
+
+      <div class="voice-mode-toggle-bar">
+        <button type="button" class="voice-toggle-btn ${AppState.voiceMode ? "active" : ""}" id="btn-classic-voice-toggle">
+          🎙️ Classic Voice: ${AppState.voiceMode ? "ON" : "OFF"}
+        </button>
+        <button type="button" class="conv-launch-btn" id="btn-launch-conversation">
+          💬 Live Conversation
+        </button>
+        <a href="../index.html#voice-settings" class="voice-toggle-btn" style="text-decoration:none;" title="Configure AI & Voice Settings">⚙️ AI Settings</a>
       </div>
 
       <div class="question-card">
@@ -1095,6 +1110,8 @@ function renderQuizMode(container) {
         </div>
 
         <h3 class="question-text">${currentQ.question}</h3>
+
+        <div id="voice-mode-mount"></div>
 
         <div class="options-grid">
           ${currentQ.options.map((opt, optIdx) => {
@@ -1141,6 +1158,14 @@ function renderQuizMode(container) {
   `;
 
   // Attach option clicks
+  const picConvBtn = document.getElementById("btn-launch-pic-conversation");
+  if (picConvBtn) {
+    picConvBtn.addEventListener("click", () => {
+      AudioController.click();
+      launchConversationMode({ pictureFirst: true });
+    });
+  }
+
   container.querySelectorAll(".option-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       if (isAnswered) return;
@@ -1188,6 +1213,50 @@ function renderQuizMode(container) {
         AudioController.click();
       }
     });
+  }
+
+  // Classic Voice & Conversation bindings
+  const classicToggle = document.getElementById("btn-classic-voice-toggle");
+  if (classicToggle) {
+    classicToggle.addEventListener("click", () => {
+      AppState.voiceMode = !AppState.voiceMode;
+      saveState();
+      AudioController.click();
+      renderQuizMode(container);
+    });
+  }
+  const convBtn = document.getElementById("btn-launch-conversation");
+  if (convBtn) {
+    convBtn.addEventListener("click", () => {
+      AudioController.click();
+      launchConversationMode();
+    });
+  }
+  if (AppState.voiceMode && typeof window !== "undefined" && window.ClassicVoiceDock) {
+    const mountEl = document.getElementById("voice-mode-mount");
+    const qVoice = formatGkQuizItem(currentQ, session.currentIndex, AppState.activeMonth);
+    if (mountEl && qVoice) {
+      window.ClassicVoiceDock.mount(mountEl, {
+        question: qVoice,
+        answered: isAnswered,
+        onResult: (res) => onVoiceResult(res),
+        onNext: () => {
+          if (!isLastQuestion) {
+            session.currentIndex++;
+            saveState();
+            renderQuizMode(container);
+          }
+        },
+        onPrev: () => {
+          if (session.currentIndex > 0) {
+            session.currentIndex--;
+            saveState();
+            renderQuizMode(container);
+          }
+        },
+        onSwitchToConversation: () => launchConversationMode()
+      });
+    }
   }
 }
 
@@ -1252,6 +1321,12 @@ function renderPictureMode(container) {
         </div>
       </div>
 
+      <div class="voice-mode-toggle-bar">
+        <button type="button" class="conv-launch-btn" id="btn-launch-pic-conversation">
+          💬 Talk Through Picture Clues (Live AI)
+        </button>
+      </div>
+
       <div class="picture-quiz-grid">
         ${picList.map((item, idx) => {
           const answered = session.answers[idx];
@@ -1296,6 +1371,14 @@ function renderPictureMode(container) {
       </div>
     </div>
   `;
+
+  const picConvBtn = document.getElementById("btn-launch-pic-conversation");
+  if (picConvBtn) {
+    picConvBtn.addEventListener("click", () => {
+      AudioController.click();
+      launchConversationMode({ pictureFirst: true });
+    });
+  }
 
   container.querySelectorAll(".option-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -1622,4 +1705,186 @@ function showResultsModal(data) {
 function closeModal() {
   const modal = document.getElementById("results-modal");
   if (modal) modal.classList.remove("open");
+}
+
+// ==========================================================================
+// 11. PER-SUBJECT VOICE & LIVE CONVERSATION HOOKS
+// ==========================================================================
+function stripGkHtml(str) {
+  return String(str || "")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function formatGkQuizItem(q, idx, monthId) {
+  if (!q) return null;
+  const opts = Array.isArray(q.options) ? q.options : [];
+  const expected = String(opts[q.answer] !== undefined ? opts[q.answer] : "").trim();
+  const letters = ["a", "b", "c", "d"];
+  const letter = letters[q.answer] || "";
+  const accepted = expected ? [expected] : [];
+  if (letter) accepted.push(letter, `option ${letter}`, `choice ${letter}`);
+  const promptText = stripGkHtml(q.question || "");
+  const reqOpts = (typeof window !== "undefined" && window.VisualAdapter && typeof window.VisualAdapter.isChoiceRequiredQuestion === "function")
+    ? window.VisualAdapter.isChoiceRequiredQuestion(promptText, opts)
+    : false;
+  return {
+    id: `gk_${monthId || AppState.activeMonth}_q_${idx}`,
+    prompt: promptText,
+    spokenPrompt: promptText.replace(/_{2,}/g, "blank"),
+    lang: "en-IN",
+    type: opts.length ? "closed" : "open",
+    options: opts,
+    requiresOptions: reqOpts,
+    accepted: accepted,
+    expected: expected,
+    explanation: stripGkHtml(q.explanation || ""),
+    hint: stripGkHtml(q.explanation || ""),
+    rubric: stripGkHtml(q.explanation || "")
+  };
+}
+
+function getVoiceQuestions() {
+  const m = AppState.activeMonth || "june";
+  const quizList = (typeof GK_DATA !== "undefined" && GK_DATA.quizzes && GK_DATA.quizzes[m]) ? GK_DATA.quizzes[m] : [];
+  return quizList.map((q, idx) => formatGkQuizItem(q, idx, m)).filter(Boolean);
+}
+
+function recordGkOutcome(id, isCorrect, verdict) {
+  if (!id || typeof GK_DATA === "undefined") return;
+  const picMatch = String(id).match(/^gk_pic_([^_]+)_(\d+)$/);
+  let matchedPicMonth = null;
+  let matchedPicIdx = -1;
+  if (picMatch) {
+    matchedPicMonth = picMatch[1];
+    matchedPicIdx = parseInt(picMatch[2], 10);
+  } else if (GK_DATA.pictureQuizzes) {
+    const mKeys = Object.keys(GK_DATA.pictureQuizzes);
+    for (let mi = 0; mi < mKeys.length; mi++) {
+      const mList = GK_DATA.pictureQuizzes[mKeys[mi]] || [];
+      const foundIdx = mList.findIndex(p => p && p.id === id);
+      if (foundIdx !== -1) {
+        matchedPicMonth = mKeys[mi];
+        matchedPicIdx = foundIdx;
+        break;
+      }
+    }
+  }
+  if (matchedPicMonth && matchedPicIdx >= 0) {
+    const m = matchedPicMonth;
+    const pIdx = matchedPicIdx;
+    const picList = (GK_DATA.pictureQuizzes && GK_DATA.pictureQuizzes[m]) || [];
+    const item = picList[pIdx];
+    if (AppState.pictureSession.month !== m) {
+      AppState.pictureSession.month = m;
+      AppState.pictureSession.answers = {};
+      AppState.pictureSession.correctCount = 0;
+    }
+    const prev = AppState.pictureSession.answers[pIdx];
+    const chosen = (item && typeof item.answer === "number")
+      ? (isCorrect ? item.answer : (item.answer === 0 ? 1 : 0))
+      : (isCorrect ? 0 : 1);
+    AppState.pictureSession.answers[pIdx] = chosen;
+    if (prev === undefined && isCorrect) {
+      AppState.pictureSession.correctCount++;
+    }
+    saveState();
+    return;
+  }
+
+  const qMatch = String(id).match(/^gk_([^_]+)_q_(\d+)$/);
+  const m = qMatch ? qMatch[1] : (AppState.activeMonth || "june");
+  const qIdx = qMatch ? parseInt(qMatch[2], 10) : AppState.quizSession.currentIndex;
+  const quizList = (GK_DATA.quizzes && GK_DATA.quizzes[m]) || [];
+  const q = quizList[qIdx];
+  if (AppState.quizSession.month !== m) {
+    AppState.quizSession.month = m;
+    AppState.quizSession.currentIndex = 0;
+    AppState.quizSession.answers = {};
+    AppState.quizSession.correctCount = 0;
+    AppState.quizSession.wrongCount = 0;
+  }
+  const already = AppState.quizSession.answers[qIdx] !== undefined;
+  const chosen = (q && typeof q.answer === "number")
+    ? (isCorrect ? q.answer : (q.answer === 0 ? 1 : 0))
+    : (isCorrect ? 0 : 1);
+  AppState.quizSession.answers[qIdx] = chosen;
+  if (!already) {
+    if (isCorrect) AppState.quizSession.correctCount++;
+    else if (verdict !== "skipped") AppState.quizSession.wrongCount++;
+  }
+  // Progressive milestone stars while answering by voice
+  const c = AppState.quizSession.correctCount;
+  const earned = c >= 9 ? 3 : (c >= 6 ? 2 : (c >= 2 ? 1 : 0));
+  if (earned > (AppState.stars[m] || 0)) {
+    AppState.stars[m] = earned;
+  }
+  saveState();
+  if (typeof updateProgressUI === "function") updateProgressUI();
+}
+
+function onVoiceResult({ id, correct }) {
+  recordGkOutcome(id, Boolean(correct), correct ? "correct" : "incorrect");
+  if (Boolean(correct)) {
+    AudioController.correct();
+    flashScreen("correct");
+  } else {
+    AudioController.wrong();
+    flashScreen("wrong");
+  }
+  const vp = document.getElementById("content-viewport");
+  if (vp && AppState.activeMode === "quiz") renderQuizMode(vp);
+}
+
+function getConversationItems(monthId) {
+  const m = monthId || AppState.activeMonth || "june";
+  const quizList = (typeof GK_DATA !== "undefined" && GK_DATA.quizzes && GK_DATA.quizzes[m]) ? GK_DATA.quizzes[m] : [];
+  const quizItems = quizList.map((q, idx) => formatGkQuizItem(q, idx, m)).filter(Boolean);
+  const picItems = (typeof window !== "undefined" && window.VisualAdapter && typeof window.VisualAdapter.adaptGKPictureRounds === "function" && typeof GK_DATA !== "undefined")
+    ? window.VisualAdapter.adaptGKPictureRounds(GK_DATA, m)
+    : [];
+  return quizItems.concat(picItems);
+}
+
+function onConversationResult({ id, verdict }) {
+  recordGkOutcome(id, verdict === "correct", verdict);
+}
+
+function launchConversationMode(opts) {
+  if (typeof window === "undefined" || !window.ConversationUI) return;
+  opts = opts || {};
+  const m = AppState.activeMonth || "june";
+  const mMeta = (typeof GK_DATA !== "undefined" && Array.isArray(GK_DATA.months))
+    ? GK_DATA.months.find(x => x.id === m)
+    : null;
+  let items = getConversationItems(m);
+  if (opts.pictureFirst) {
+    const pics = items.filter(it => it.visual);
+    const rest = items.filter(it => !it.visual);
+    items = pics.concat(rest);
+  }
+  window.ConversationUI.open({
+    topicId: m,
+    topicTitle: mMeta ? `🌍 ${mMeta.name}` : "🌍 GK Master",
+    items: items,
+    homeUrl: "../index.html",
+    onResult: onConversationResult,
+    onUseClassicVoice: () => {
+      AppState.voiceMode = true;
+      AppState.activeMode = "quiz";
+      saveState();
+      const vp = document.getElementById("content-viewport");
+      if (vp) renderQuizMode(vp);
+    }
+  });
+}
+
+if (typeof window !== "undefined") {
+  window.getVoiceQuestions = getVoiceQuestions;
+  window.onVoiceResult = onVoiceResult;
+  window.getConversationItems = getConversationItems;
+  window.onConversationResult = onConversationResult;
+  window.launchConversationMode = launchConversationMode;
 }

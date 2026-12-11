@@ -382,6 +382,59 @@ class TestSubjectVoiceHooks(unittest.TestCase):
         res = run_jsc(shared + maths_files, test_script)
         self.assertIn("MATHS_HOOKS_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
 
+    def test_gk_voice_and_conversation_hooks(self):
+        """GK Master exposes en-IN Voice & Conversation hooks including Picture Rounds."""
+        gk_html = (PROJECT_ROOT / 'general_knowledge' / 'index.html').read_text(encoding='utf-8')
+        for script_ref in ['classic-voice.js', 'conversation.js', 'conversation-audio.js', 'visual-adapter.js', 'conversation-ui.js']:
+            self.assertIn(script_ref, gk_html, f'general_knowledge/index.html missing {script_ref}')
+        self.assertIn('conversation.css', gk_html, 'general_knowledge/index.html missing conversation.css')
+
+        shared = [
+            PROJECT_ROOT / 'shared' / 'js' / 'storage.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'grader.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'voice.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'llm-providers.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation-audio.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'visual-adapter.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'conversation-ui.js',
+            PROJECT_ROOT / 'shared' / 'js' / 'classic-voice.js',
+        ]
+        gk_files = [
+            PROJECT_ROOT / 'general_knowledge' / 'data.js',
+            PROJECT_ROOT / 'general_knowledge' / 'app.js',
+        ]
+        test_script = """
+        if (typeof window.getVoiceQuestions !== 'function') throw new Error('GK getVoiceQuestions missing');
+        if (typeof window.onVoiceResult !== 'function') throw new Error('GK onVoiceResult missing');
+        if (typeof window.getConversationItems !== 'function') throw new Error('GK getConversationItems missing');
+        if (typeof window.onConversationResult !== 'function') throw new Error('GK onConversationResult missing');
+        if (typeof window.launchConversationMode !== 'function') throw new Error('GK launchConversationMode missing');
+
+        var juneItems = window.getConversationItems('june');
+        if (!Array.isArray(juneItems) || juneItems.length < 14) {
+            throw new Error('Expected 14 June items (10 quiz + 4 picture), got ' + (juneItems ? juneItems.length : 0));
+        }
+        var picItem = juneItems.find(function(it) { return it.visual && it.visual.kind === 'custom'; });
+        if (!picItem || !picItem.expected) {
+            throw new Error('Expected visual picture round item in GK June items: ' + JSON.stringify(juneItems));
+        }
+
+        AppState.activeMonth = 'june';
+        window.onConversationResult({ id: juneItems[0].id, verdict: 'correct', attempts: 1, hintsUsed: 0 });
+        window.onConversationResult({ id: picItem.id, verdict: 'correct', attempts: 1, hintsUsed: 0 });
+        var active = JSON.parse(localStorage.getItem('cbse5_gk_active_state') || '{}');
+        if (!active.quizSession || active.quizSession.correctCount < 1) {
+            throw new Error('onConversationResult did not update GK quizSession: ' + JSON.stringify(active));
+        }
+        if (!active.pictureSession || active.pictureSession.correctCount < 1) {
+            throw new Error('onConversationResult did not update GK pictureSession: ' + JSON.stringify(active));
+        }
+        print('GK_HOOKS_OK');
+        """
+        res = run_jsc(shared + gk_files, test_script)
+        self.assertIn("GK_HOOKS_OK", res.stdout, f"Failed:\n{res.stdout}\n{res.stderr}")
+
 
 if __name__ == '__main__':
     unittest.main()

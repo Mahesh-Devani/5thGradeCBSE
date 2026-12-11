@@ -42,7 +42,19 @@ On page reload (`DOMContentLoaded`), `loadState()` restores the user's active mo
 
 ---
 
-## 4. Front-End Gotchas & Verification
+## 4. Voice Q&A & Live Conversation Mode
+
+- **Classic Voice (`🎙️ Classic Voice`)**: Mounts `ClassicVoiceDock` inside `#voice-mode-mount` within Monthly Quiz Mode (`renderQuizMode`).
+- **Live Conversation (`💬 Live Conversation` & Picture Rounds)**: Opens `ConversationUI` across both the 10 monthly MCQs (`GK_DATA.quizzes[month]`) AND all 4 visual Picture Rounds (`VisualAdapter.adaptGKPictureRounds(GK_DATA, month)`). Picture Mode puts Picture Clue items first when launched from Picture Rounds.
+- **Global Subject Hooks**:
+  - `getVoiceQuestions()` / `onVoiceResult({ id, correct, transcript, feedback })`
+  - `getConversationItems(monthId)` / `onConversationResult({ id, verdict, attempts, hintsUsed })`
+  - `launchConversationMode(opts)`
+- **State Persistence**: `voiceMode` is stored inside `cbse5_gk_active_state`; no new top-level `localStorage` keys were introduced.
+
+---
+
+## 5. Front-End Gotchas & Verification
 
 1. **CSS Open Braces Rule**:
    Before committing, verify that `styles.css` has `Open braces: 0`:
