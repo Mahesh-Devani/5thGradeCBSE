@@ -26,6 +26,7 @@ Usage:
 """
 
 import argparse
+from collections import OrderedDict
 import functools
 import json
 import os
@@ -204,8 +205,37 @@ def _discover_tts_backend():
     }
 
 
-def _default_tts_synthesize(text, lang='en-IN', rate=1.0, voice=''):
-    """Synthesize clean mono 22kHz WAV audio using macOS say + afconvert (or optional neural engine)."""
+def make_cached_tts_synthesizer(synth_fn, max_items=128):
+    """Wrap a TTS synthesis function with a thread-safe in-memory LRU cache."""
+    cache = OrderedDict()
+    lock = threading.Lock()
+
+    def _cached(text, lang='en-IN', rate=1.0, voice='', audio_format='wav'):
+        clean = re.sub(r'\s+', ' ', str(text or '')).strip()
+        fmt = 'm4a' if str(audio_format or '').lower() in ('m4a', 'mp4', 'aac') else 'wav'
+        key = (clean, str(lang or 'en-IN'), round(float(rate or 1.0), 2), str(voice or '').strip(), fmt)
+        with lock:
+            if key in cache:
+                cache.move_to_end(key)
+                return cache[key]
+
+        try:
+            res = synth_fn(text=clean, lang=lang, rate=rate, voice=voice, audio_format=fmt)
+        except TypeError:
+            res = synth_fn(text=clean, lang=lang, rate=rate, voice=voice)
+
+        with lock:
+            cache[key] = res
+            cache.move_to_end(key)
+            while len(cache) > max_items:
+                cache.popitem(last=False)
+        return res
+
+    return _cached
+
+
+def _default_tts_synthesize(text, lang='en-IN', rate=1.0, voice='', audio_format='wav'):
+    """Synthesize compact m4a/aac or mono 22kHz WAV audio using macOS say + afconvert."""
     clean_text = re.sub(r'\s+', ' ', str(text or '')).strip()
     if not clean_text or len(clean_text) > 1500:
         raise ValueError('Text must be 1..1500 characters.')
@@ -222,10 +252,12 @@ def _default_tts_synthesize(text, lang='en-IN', rate=1.0, voice=''):
         chosen_voice = 'Lekha' if str(lang or '').lower().startswith('hi') else 'Aman'
 
     wpm = max(110, min(260, int(175 * float(rate or 1.0))))
+    want_m4a = str(audio_format or 'wav').lower() in ('m4a', 'mp4', 'aac')
+    out_suffix = '.m4a' if want_m4a else '.wav'
     aiff_fd, aiff_path = tempfile.mkstemp(suffix='.aiff')
-    wav_fd, wav_path = tempfile.mkstemp(suffix='.wav')
+    out_fd, out_path = tempfile.mkstemp(suffix=out_suffix)
     os.close(aiff_fd)
-    os.close(wav_fd)
+    os.close(out_fd)
 
     try:
         subprocess.run(
@@ -234,16 +266,27 @@ def _default_tts_synthesize(text, lang='en-IN', rate=1.0, voice=''):
             capture_output=True,
             timeout=20,
         )
+        if want_m4a:
+            try:
+                subprocess.run(
+                    [afconvert_bin, '-f', 'm4af', '-d', 'aac', '-b', '32000', aiff_path, out_path],
+                    check=True,
+                    capture_output=True,
+                    timeout=10,
+                )
+                return Path(out_path).read_bytes(), 'audio/mp4'
+            except Exception:
+                pass
         subprocess.run(
-            [afconvert_bin, '-f', 'WAVE', '-d', 'LEI16@22050', aiff_path, wav_path],
+            [afconvert_bin, '-f', 'WAVE', '-d', 'LEI16@22050', aiff_path, out_path],
             check=True,
             capture_output=True,
             timeout=10,
         )
-        return Path(wav_path).read_bytes(), 'audio/wav'
+        return Path(out_path).read_bytes(), 'audio/wav'
     finally:
         Path(aiff_path).unlink(missing_ok=True)
-        Path(wav_path).unlink(missing_ok=True)
+        Path(out_path).unlink(missing_ok=True)
 
 
 def create_bridge_server(
@@ -258,7 +301,7 @@ def create_bridge_server(
     """Create a multi-threaded HTTP bridge server with CORS, PNA, streaming proxy, optional TTS & static files."""
     upstream_base = ollama_url.rstrip('/')
     static_root = str(serve_static_dir) if serve_static_dir else None
-    synth_fn = tts_synthesizer or _default_tts_synthesize
+    synth_fn = tts_synthesizer or make_cached_tts_synthesizer(_default_tts_synthesize, max_items=128)
     info_fn = tts_info_fn or _discover_tts_backend
 
     class OllamaBridgeHandler(SimpleHTTPRequestHandler):
@@ -416,12 +459,22 @@ def create_bridge_server(
                         self.end_headers()
                         self.wfile.write(err)
                         return
-                    audio_bytes, ctype = synth_fn(
-                        text=text,
-                        lang=body.get('lang', 'en-IN'),
-                        rate=body.get('rate', 1.0),
-                        voice=body.get('voice', ''),
-                    )
+                    req_fmt = str(body.get('format') or 'wav').strip().lower()
+                    try:
+                        audio_bytes, ctype = synth_fn(
+                            text=text,
+                            lang=body.get('lang', 'en-IN'),
+                            rate=body.get('rate', 1.0),
+                            voice=body.get('voice', ''),
+                            audio_format=req_fmt,
+                        )
+                    except TypeError:
+                        audio_bytes, ctype = synth_fn(
+                            text=text,
+                            lang=body.get('lang', 'en-IN'),
+                            rate=body.get('rate', 1.0),
+                            voice=body.get('voice', ''),
+                        )
                     self.send_response(200)
                     self._write_cors_headers()
                     self.send_header('Content-Type', ctype or 'audio/wav')

@@ -1,6 +1,6 @@
 # Community 12
 
-> 18 nodes
+> 16 nodes
 
 ## Key Concepts
 
@@ -12,10 +12,8 @@
 - **showResultsModal()** (6 connections) — `maths/app.js`
 - **switchTopic()** (6 connections) — `maths/app.js`
 - **playFanfare()** (4 connections) — `maths/app.js`
-- **getTopicProgressData()** (3 connections) — `maths/app.js`
 - **loadAllProgress()** (3 connections) — `maths/app.js`
 - **loadProgress()** (3 connections) — `maths/app.js`
-- **openLearningPassport()** (3 connections) — `maths/app.js`
 - **saveProgress()** (3 connections) — `maths/app.js`
 - **setTopicStars()** (3 connections) — `maths/app.js`
 - **updateProgressUI()** (3 connections) — `maths/app.js`
@@ -25,10 +23,9 @@
 
 ## Relationships
 
-- [Community 3](Community_3.md) (17 shared connections)
-- [Community 73](Community_73.md) (7 shared connections)
-- [Community 11](Community_11.md) (7 shared connections)
-- [Community 74](Community_74.md) (1 shared connections)
+- [Community 3](Community_3.md) (15 shared connections)
+- [Community 74](Community_74.md) (10 shared connections)
+- [Community 11](Community_11.md) (5 shared connections)
 
 ## Source Files
 
@@ -36,7 +33,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 60 (100%)
+- EXTRACTED: 56 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

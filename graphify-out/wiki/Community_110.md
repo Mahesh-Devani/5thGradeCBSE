@@ -1,12 +1,11 @@
 # Community 110
 
-> 21 nodes
+> 19 nodes
 
 ## Key Concepts
 
 - **run_jsc()** (11 connections) — `tests/test_visual_adapter.py`
 - **TestVisualAdapter** (10 connections) — `tests/test_visual_adapter.py`
-- **test_visual_adapter.py** (7 connections) — `tests/test_visual_adapter.py`
 - **.test_conversation_ui_persists_inline_visual_across_questions()** (3 connections) — `tests/test_visual_adapter.py`
 - **.test_gk_picture_rounds_reference_end_to_end()** (3 connections) — `tests/test_visual_adapter.py`
 - **.test_hindi_chitra_scenes_adapter_and_dual_visuals()** (3 connections) — `tests/test_visual_adapter.py`
@@ -19,7 +18,6 @@
 - **Generic schema adapter handles Science image questions cleanly.** (1 connections) — `tests/test_visual_adapter.py`
 - **Phase 2: All Science chapters adapt with options, requiresOptions, and spoiler-…** (1 connections) — `tests/test_visual_adapter.py`
 - **Phase 2: VisualAdapter.adaptSSTQuestions handles blank, tf, match, short, long…** (1 connections) — `tests/test_visual_adapter.py`
-- **tests/test_visual_adapter.py — Tests for Visual Question Adapter & Reference…** (1 connections) — `tests/test_visual_adapter.py`
 - **Phase 2: VisualAdapter.adaptMapQuestion builds sanitized unlabeled SVG visual…** (1 connections) — `tests/test_visual_adapter.py`
 - **Phase 2: VisualAdapter.adaptHindiChitraScenes adapts all 6 Chitra Varnan scenes…** (1 connections) — `tests/test_visual_adapter.py`
 - **Science Q2 diagram stays rendered inside Q2 bubble even after Q3 (no visual)…** (1 connections) — `tests/test_visual_adapter.py`
@@ -28,9 +26,7 @@
 
 ## Relationships
 
-- [Community 103](Community_103.md) (2 shared connections)
-- [Community 49](Community_49.md) (2 shared connections)
-- [Community 29](Community_29.md) (2 shared connections)
+- [Community 29](Community_29.md) (4 shared connections)
 
 ## Source Files
 
@@ -38,7 +34,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 34 (100%)
+- EXTRACTED: 29 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

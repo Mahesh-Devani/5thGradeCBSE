@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- **create_bridge_server()** (12 connections) — `scripts/ollama_bridge.py`
+- **create_bridge_server()** (14 connections) — `scripts/ollama_bridge.py`
 - **do_GET()** (7 connections) — `scripts/ollama_bridge.py`
 - **_write_cors_headers()** (6 connections) — `scripts/ollama_bridge.py`
 - **_check_auth()** (5 connections) — `scripts/ollama_bridge.py`
@@ -18,7 +18,7 @@
 
 ## Relationships
 
-- [Community 49](Community_49.md) (2 shared connections)
+- [Community 49](Community_49.md) (4 shared connections)
 
 ## Source Files
 
@@ -26,8 +26,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 26 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 27 (96%)
+- INFERRED: 1 (4%)
 - AMBIGUOUS: 0 (0%)
 
 ---

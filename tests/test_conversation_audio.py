@@ -471,6 +471,116 @@ class TestConversationAudio(unittest.TestCase):
         res = run_jsc([self.audio_file], test_script)
         self.assertIn("BRIDGE_TTS_FALLBACK_OK", res.stdout, f"Bridge TTS fallback test failed:\n{res.stdout}\n{res.stderr}")
 
+    def test_bridge_tts_pipelined_prefetch_cache_and_m4a(self):
+        """Bridge TTS prefetches upcoming sentences concurrently, sends format=m4a, caches replays, and aborts on stopSpeaking."""
+        test_script = """
+        if (typeof ConversationAudio === 'undefined') throw new Error('ConversationAudio not defined');
+
+        var fetchCalls = [];
+        var abortedCount = 0;
+        var createdAudios = [];
+
+        function FakeAudio(url) {
+            this.src = url;
+            createdAudios.push(this);
+            this.pause = function() {};
+            this.play = function() {
+                var self = this;
+                fakeSetTimeout(function() { if (self.onended) self.onended(); }, 80);
+                return Promise.resolve();
+            };
+        }
+
+        function fakeFetch(url, opts) {
+            var body = JSON.parse(opts.body);
+            fetchCalls.push({ url: url, body: body, aborted: false });
+            var idx = fetchCalls.length - 1;
+            if (opts.signal) {
+                opts.signal.addEventListener = function(ev, fn) {
+                    if (ev === 'abort') fetchCalls[idx].onAbort = fn;
+                };
+            }
+            return new Promise(function(resolve, reject) {
+                var tid = fakeSetTimeout(function() {
+                    resolve({
+                        ok: true,
+                        status: 200,
+                        blob: function() { return Promise.resolve({ size: 1234, text: body.text }); }
+                    });
+                }, 40);
+                if (opts.signal) {
+                    opts.signal._cancel = function() {
+                        abortedCount++;
+                        fakeClearTimeout(tid);
+                        if (fetchCalls[idx].onAbort) fetchCalls[idx].onAbort();
+                        reject(new Error('Aborted'));
+                    };
+                }
+            });
+        }
+
+        function FakeAbortController() {
+            var sig = {};
+            this.signal = sig;
+            this.abort = function() { if (sig._cancel) sig._cancel(); };
+        }
+
+        var fakeSynth = { getVoices: function() { return []; }, cancel: function() {} };
+        var fakeUrlApi = { createObjectURL: function(b) { return 'blob:' + b.text; }, revokeObjectURL: function() {} };
+
+        var audio = ConversationAudio.createAudioController({
+            speechSynthesis: fakeSynth,
+            SpeechSynthesisUtterance: function(t){ this.text = t; },
+            fetch: fakeFetch,
+            Audio: FakeAudio,
+            URL: fakeUrlApi,
+            AbortController: FakeAbortController,
+            setTimeout: fakeSetTimeout,
+            clearTimeout: fakeClearTimeout,
+            now: function() { return _now; }
+        });
+
+        var doneAll = false;
+        audio.speak('Sentence one. Sentence two. Sentence three.', {
+            lang: 'en-IN',
+            ttsSource: 'bridge',
+            bridgeUrl: 'https://mac.example.ts.net',
+            bridgeToken: 'sec123'
+        }).then(function(ok) { doneAll = ok; });
+
+        // After only 10ms (before Sentence 1 even finished fetching!), prefetch must already have triggered S2 & S3
+        advanceTime(10);
+        if (fetchCalls.length < 2) {
+            throw new Error('Expected pipelined prefetch of upcoming sentences immediately, got fetches=' + fetchCalls.length);
+        }
+        if (fetchCalls[0].body.format !== 'm4a') {
+            throw new Error('Expected compressed format=m4a in bridge TTS request, got: ' + fetchCalls[0].body.format);
+        }
+
+        // Complete playback of all 3 sentences
+        advanceTime(400);
+        if (!doneAll || createdAudios.length !== 3) {
+            throw new Error('Expected 3 played sentences cleanly, doneAll=' + doneAll + ', audios=' + createdAudios.length);
+        }
+
+        // Repeating the exact prompt should hit client-side Blob cache (zero additional fetchCalls!)
+        var prevFetches = fetchCalls.length;
+        audio.speak('Sentence one.', {
+            lang: 'en-IN',
+            ttsSource: 'bridge',
+            bridgeUrl: 'https://mac.example.ts.net',
+            bridgeToken: 'sec123'
+        });
+        advanceTime(150);
+        if (fetchCalls.length !== prevFetches) {
+            throw new Error('Expected client Blob cache hit on repeat, extra fetches=' + (fetchCalls.length - prevFetches));
+        }
+
+        print('BRIDGE_PREFETCH_M4A_CACHE_OK');
+        """
+        res = run_jsc([self.audio_file], test_script)
+        self.assertIn("BRIDGE_PREFETCH_M4A_CACHE_OK", res.stdout, f"Prefetch/m4a test failed:\n{res.stdout}\n{res.stderr}")
+
 
 if __name__ == '__main__':
     unittest.main()

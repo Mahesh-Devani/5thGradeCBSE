@@ -224,6 +224,31 @@ class TestOllamaBridge(unittest.TestCase):
         if ollama_bridge.find_tunnel_binary('cloudflared'):
             self.assertEqual(detected[0], 'cloudflare')
 
+    def test_tts_cache_and_compressed_m4a_synthesis(self):
+        """TTS endpoint caches repeated phrases in memory and supports compact m4a format when requested."""
+        import ollama_bridge
+
+        synth_calls = []
+
+        def fake_synth(text, lang='en-IN', rate=1.0, voice='', audio_format='wav'):
+            synth_calls.append((text, lang, rate, voice, audio_format))
+            return b'ftypM4A_FAKE' if audio_format == 'm4a' else b'RIFF_FAKE', (
+                'audio/mp4' if audio_format == 'm4a' else 'audio/wav'
+            )
+
+        cached_fn = ollama_bridge.make_cached_tts_synthesizer(fake_synth, max_items=16)
+        b1, ct1 = cached_fn('Option A: Triangle.', 'en-IN', 1.0, 'Aman', 'm4a')
+        b2, ct2 = cached_fn('Option A: Triangle.', 'en-IN', 1.0, 'Aman', 'm4a')
+        self.assertEqual(len(synth_calls), 1, 'Expected LRU cache hit on repeated TTS text!')
+        self.assertEqual(ct1, 'audio/mp4')
+        self.assertEqual(b1, b2)
+
+        # Also test real macOS m4a output when running on macOS with say + afconvert
+        if ollama_bridge.shutil.which('say') and ollama_bridge.shutil.which('afconvert'):
+            real_bytes, real_ct = ollama_bridge._default_tts_synthesize('Hello class five!', 'en-IN', 1.0, 'Aman', 'm4a')
+            self.assertEqual(real_ct, 'audio/mp4')
+            self.assertGreater(len(real_bytes), 1000)
+
 
 if __name__ == '__main__':
     unittest.main()

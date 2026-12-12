@@ -1,6 +1,6 @@
 # Community 92
 
-> 30 nodes
+> 29 nodes
 
 ## Key Concepts
 
@@ -29,16 +29,14 @@
 - **ZB()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.cleanupIncompleteCheckpoints()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.getManifestRebuildInputs()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- *... and 5 more nodes in this community*
+- *... and 4 more nodes in this community*
 
 ## Relationships
 
-- [Community 98](Community_98.md) (22 shared connections)
+- [Community 98](Community_98.md) (23 shared connections)
+- [Community 28](Community_28.md) (11 shared connections)
 - [Community 75](Community_75.md) (10 shared connections)
-- [Community 28](Community_28.md) (9 shared connections)
-- [Community 122](Community_122.md) (2 shared connections)
-- [Community 115](Community_115.md) (1 shared connections)
-- [Community 130](Community_130.md) (1 shared connections)
+- [Community 88](Community_88.md) (1 shared connections)
 - [Community 118](Community_118.md) (1 shared connections)
 - [Community 107](Community_107.md) (1 shared connections)
 
@@ -48,7 +46,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 111 (99%)
+- EXTRACTED: 110 (99%)
 - INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 

@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1797019525.4377992,
-    "seen": 1797019537.043589,
-    "ast_hash": "5db777d5b4390f05c6b2b39d27020af8",
+    "mtime": 1797048986.4771516,
+    "seen": 1797049002.3539772,
+    "ast_hash": "b03db66093d6d240f7b20e0ffe2be790",
     "semantic_hash": ""
   },
   "tests/__init__.py": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "scripts/ollama_bridge.py": {
-    "mtime": 1797019479.8242762,
-    "seen": 1797019537.0435698,
-    "ast_hash": "b639bb1684d8a88c0f9e6587e18cfb31",
+    "mtime": 1797048959.2451634,
+    "seen": 1797049002.353956,
+    "ast_hash": "e77921cc6622ddf299036935bb76fa22",
     "semantic_hash": ""
   },
   "shared/js/classic-voice.js": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "shared/js/conversation-audio.js": {
-    "mtime": 1797009593.6206176,
-    "seen": 1797011105.534865,
-    "ast_hash": "58889f8374ce5a3d2a2ea35b17bd2115",
+    "mtime": 1797048986.4627318,
+    "seen": 1797049002.3539588,
+    "ast_hash": "6427dc8b5dad1da0a48d5c1c5fd3c783",
     "semantic_hash": ""
   },
   "shared/js/conversation-ui.js": {
@@ -1086,15 +1086,15 @@
     "semantic_hash": ""
   },
   "tests/test_conversation_audio.py": {
-    "mtime": 1797009542.6390343,
-    "seen": 1797011105.534886,
-    "ast_hash": "f421f7db7087b3e4e597ea61d0371eb0",
+    "mtime": 1797048929.2110116,
+    "seen": 1797049002.3539789,
+    "ast_hash": "0faca7763fddf4dce4e14b2b826c5385",
     "semantic_hash": ""
   },
   "tests/test_ollama_bridge.py": {
-    "mtime": 1797019455.8041768,
-    "seen": 1797019537.043593,
-    "ast_hash": "25c96fd10940e70132e1892ae5c50af7",
+    "mtime": 1797048929.1988046,
+    "seen": 1797049002.353981,
+    "ast_hash": "216bd7f4fa8eb99908c0d3c104a46a3b",
     "semantic_hash": ""
   },
   "tests/test_subject_voice_hooks.py": {

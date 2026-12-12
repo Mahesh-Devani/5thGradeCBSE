@@ -155,6 +155,11 @@
     var setTimer = deps.setTimeout || (typeof setTimeout === 'function' ? setTimeout : null);
     var clearTimer = deps.clearTimeout || (typeof clearTimeout === 'function' ? clearTimeout : null);
 
+    var fetchFn = deps.fetch || (typeof fetch === 'function' ? fetch : null);
+    var AudioCtor = deps.Audio || (typeof Audio !== 'undefined' ? Audio : null);
+    var UrlApi = deps.URL || (typeof URL !== 'undefined' ? URL : null);
+    var AbortCtrl = deps.AbortController || (typeof AbortController !== 'undefined' ? AbortController : null);
+
     var speakEpoch = 0;
     var activeRec = null;
     var listenSession = null;
@@ -163,6 +168,10 @@
     var isListeningNow = false;
     var activeBridgeCancel = null;
     var bridgeUnavailableUntil = 0;
+    var bridgeBlobCache = {};
+    var bridgeBlobOrder = [];
+    var inflightPrefetches = {};
+    var MAX_BLOB_CACHE = 32;
 
     function resolveBridgeUrl(opts) {
       if (opts && opts.bridgeUrl) return String(opts.bridgeUrl).trim().replace(/\/+$/, '');
@@ -187,24 +196,114 @@
       return '';
     }
 
+    function makeBridgeCacheKey(sentence, opts) {
+      var bridgeBase = resolveBridgeUrl(opts);
+      var lang = (opts && opts.lang) || 'en-IN';
+      var rate = (opts && opts.rate) || 1.0;
+      var voice = (opts && opts.voiceName) || '';
+      return bridgeBase + '|' + lang + '|' + rate + '|' + voice + '|' + String(sentence || '');
+    }
+
+    function storeCachedBlob(key, blob) {
+      if (!key || !blob) return;
+      if (!bridgeBlobCache[key]) bridgeBlobOrder.push(key);
+      bridgeBlobCache[key] = blob;
+      while (bridgeBlobOrder.length > MAX_BLOB_CACHE) {
+        var oldest = bridgeBlobOrder.shift();
+        delete bridgeBlobCache[oldest];
+      }
+    }
+
+    function fetchBridgeBlob(sentence, opts) {
+      var bridgeBase = resolveBridgeUrl(opts);
+      if (!bridgeBase || !fetchFn) {
+        return { promise: Promise.reject(new Error('bridge_unavailable')), abort: function() {} };
+      }
+      if (win && win.location && win.location.protocol === 'https:' && bridgeBase.indexOf('http://') === 0) {
+        return { promise: Promise.reject(new Error('mixed_content')), abort: function() {} };
+      }
+      var cacheKey = makeBridgeCacheKey(sentence, opts);
+      if (bridgeBlobCache[cacheKey]) {
+        return { promise: Promise.resolve(bridgeBlobCache[cacheKey]), abort: function() {} };
+      }
+      if (inflightPrefetches[cacheKey]) {
+        return inflightPrefetches[cacheKey];
+      }
+
+      var controller = AbortCtrl ? new AbortCtrl() : null;
+      var headers = { 'Content-Type': 'application/json' };
+      var token = resolveBridgeToken(opts);
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
+      var entry = {
+        abort: function() {
+          delete inflightPrefetches[cacheKey];
+          if (controller) try { controller.abort(); } catch (e) {}
+        },
+        promise: null
+      };
+
+      entry.promise = fetchFn(bridgeBase + '/api/tts', {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({
+          text: sentence,
+          lang: (opts && opts.lang) || 'en-IN',
+          rate: (opts && opts.rate) || 1.0,
+          voice: (opts && opts.voiceName) || '',
+          format: 'm4a'
+        }),
+        signal: controller ? controller.signal : undefined
+      }).then(function(resp) {
+        if (!resp.ok) throw new Error('Bridge TTS HTTP ' + resp.status);
+        return resp.blob();
+      }).then(function(blob) {
+        delete inflightPrefetches[cacheKey];
+        storeCachedBlob(cacheKey, blob);
+        return blob;
+      }).catch(function(err) {
+        delete inflightPrefetches[cacheKey];
+        throw err;
+      });
+
+      inflightPrefetches[cacheKey] = entry;
+      return entry;
+    }
+
+    function prefetchBridgeSentence(sentence, opts) {
+      if (!sentence || !shouldUseBridge(opts) || typeof deps.bridgeSpeak === 'function') return;
+      try {
+        var entry = fetchBridgeBlob(sentence, opts);
+        if (entry && entry.promise && typeof entry.promise.catch === 'function') {
+          entry.promise.catch(function() {});
+        }
+      } catch (e) {}
+    }
+
+    function abortAllPrefetches() {
+      var keys = Object.keys(inflightPrefetches);
+      for (var i = 0; i < keys.length; i++) {
+        var item = inflightPrefetches[keys[i]];
+        if (item && typeof item.abort === 'function') {
+          try { item.abort(); } catch (e) {}
+        }
+      }
+      inflightPrefetches = {};
+    }
+
     function defaultBridgeSpeak(sentence, opts, onCancelRegister) {
       var bridgeBase = resolveBridgeUrl(opts);
-      if (!bridgeBase || typeof fetch !== 'function' || typeof Audio === 'undefined') {
+      if (!bridgeBase || !fetchFn || !AudioCtor || !UrlApi) {
         return Promise.reject(new Error('bridge_unavailable'));
       }
-      // Avoid mixed-content block if running on https page pointing at plain http
       if (win && win.location && win.location.protocol === 'https:' && bridgeBase.indexOf('http://') === 0) {
         return Promise.reject(new Error('mixed_content'));
       }
 
-      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var audioEl = null;
       var objectUrl = null;
       var settled = false;
-
-      var headers = { 'Content-Type': 'application/json' };
-      var token = resolveBridgeToken(opts);
-      if (token) headers['Authorization'] = 'Bearer ' + token;
+      var fetchHandle = fetchBridgeBlob(sentence, opts);
 
       return new Promise(function(resolve, reject) {
         function cleanup() {
@@ -212,8 +311,8 @@
             try { audioEl.pause(); audioEl.src = ''; } catch (e) {}
             audioEl = null;
           }
-          if (objectUrl && typeof URL !== 'undefined' && URL.revokeObjectURL) {
-            try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+          if (objectUrl && UrlApi && UrlApi.revokeObjectURL) {
+            try { UrlApi.revokeObjectURL(objectUrl); } catch (e) {}
             objectUrl = null;
           }
         }
@@ -222,29 +321,16 @@
           onCancelRegister(function() {
             if (settled) return;
             settled = true;
-            if (controller) try { controller.abort(); } catch (e) {}
+            if (fetchHandle && fetchHandle.abort) fetchHandle.abort();
             cleanup();
             resolve(false);
           });
         }
 
-        fetch(bridgeBase + '/api/tts', {
-          method: 'POST',
-          headers: headers,
-          body: JSON.stringify({
-            text: sentence,
-            lang: (opts && opts.lang) || 'en-IN',
-            rate: (opts && opts.rate) || 1.0,
-            voice: (opts && opts.voiceName) || ''
-          }),
-          signal: controller ? controller.signal : undefined
-        }).then(function(resp) {
-          if (!resp.ok) throw new Error('Bridge TTS HTTP ' + resp.status);
-          return resp.blob();
-        }).then(function(blob) {
+        fetchHandle.promise.then(function(blob) {
           if (settled) { cleanup(); return; }
-          objectUrl = URL.createObjectURL(blob);
-          audioEl = new Audio(objectUrl);
+          objectUrl = UrlApi.createObjectURL(blob);
+          audioEl = new AudioCtor(objectUrl);
           audioEl.onended = function() {
             if (settled) return;
             settled = true;
@@ -278,6 +364,7 @@
     function stopSpeaking() {
       speakEpoch++;
       isSpeakingNow = false;
+      abortAllPrefetches();
       if (activeBridgeCancel) {
         var cancelFn = activeBridgeCancel;
         activeBridgeCancel = null;
@@ -352,8 +439,8 @@
       }
       if (!bridgeUrl) return false;
       if (ttsSource === 'bridge') return true;
-      // In 'auto' mode, only probe /api/tts if bridge endpoint uses :11435 or same-origin bridge
-      return /:11435\b/i.test(bridgeUrl) || (win && win.location && String(win.location.port) === '11435');
+      // In 'auto' mode, probe /api/tts for :11435, same-origin bridge, or Tailscale/Cloudflare tunnel URLs
+      return /:11435\b|\.ts\.net\b|\.trycloudflare\.com\b/i.test(bridgeUrl) || (win && win.location && String(win.location.port) === '11435');
     }
 
     async function speakSentence(sentence, opts, myEpoch) {
@@ -371,6 +458,7 @@
             voice: prefVoice,
             voiceName: prefVoice,
             bridgeUrl: resolveBridgeUrl(opts),
+            bridgeToken: resolveBridgeToken(opts),
             onCancelRegister: function(fn) { activeBridgeCancel = fn; }
           });
           activeBridgeCancel = null;
@@ -401,6 +489,9 @@
 
       for (var i = 0; i < sentences.length; i++) {
         if (myEpoch !== speakEpoch) break;
+        // Pipeline: prefetch the next 2 sentences while the current sentence downloads/plays
+        if (i + 1 < sentences.length) prefetchBridgeSentence(sentences[i + 1], opts);
+        if (i + 2 < sentences.length) prefetchBridgeSentence(sentences[i + 2], opts);
         await speakSentence(sentences[i], opts, myEpoch);
       }
 
@@ -427,6 +518,7 @@
         enqueue: function(sentence) {
           if (!sentence || myEpoch !== speakEpoch) return;
           isSpeakingNow = true;
+          prefetchBridgeSentence(sentence, opts);
           chain = chain.then(function() {
             if (myEpoch !== speakEpoch) return false;
             return speakSentence(sentence, opts, myEpoch);
