@@ -249,6 +249,63 @@ class TestOllamaBridge(unittest.TestCase):
             self.assertEqual(real_ct, 'audio/mp4')
             self.assertGreater(len(real_bytes), 1000)
 
+    def test_dual_bridge_lan_and_loopback_tunnel_servers(self):
+        """When using --https + --remote together, bridge serves LAN TLS and plain HTTP loopback sharing one TTS cache."""
+        import ollama_bridge
+
+        upstream = HTTPServer(('127.0.0.1', 0), FakeOllamaHandler)
+        up_port = upstream.server_address[1]
+        threading.Thread(target=upstream.serve_forever, daemon=True).start()
+
+        synth_calls = []
+
+        def fake_synth(text, lang='en-IN', rate=1.0, voice='', audio_format='wav'):
+            synth_calls.append(text)
+            return b'ftypM4A_DUAL', 'audio/mp4'
+
+        shared_synth = ollama_bridge.make_cached_tts_synthesizer(fake_synth, max_items=32)
+
+        dual = ollama_bridge.create_dual_bridge_pair(
+            bind_host='127.0.0.1',
+            lan_port=0,
+            tunnel_port=0,
+            ollama_url=f'http://127.0.0.1:{up_port}',
+            auth_token='dual-secret',
+            shared_tts_synthesizer=shared_synth,
+            serve_static_dir=None,
+        )
+        lan_port = dual['primary'].server_address[1]
+        tun_port = dual['tunnel'].server_address[1]
+        threading.Thread(target=dual['primary'].serve_forever, daemon=True).start()
+        threading.Thread(target=dual['tunnel'].serve_forever, daemon=True).start()
+
+        try:
+            self.assertNotEqual(lan_port, tun_port)
+            # First hit via LAN server populates shared cache; second hit via Tunnel server hits cache!
+            r1 = urllib.request.Request(
+                f'http://127.0.0.1:{lan_port}/api/tts',
+                data=json.dumps({'text': 'Dual check', 'format': 'm4a'}).encode('utf-8'),
+                method='POST',
+                headers={'Authorization': 'Bearer dual-secret', 'Content-Type': 'application/json'},
+            )
+            with urllib.request.urlopen(r1) as resp1:
+                self.assertEqual(resp1.read(), b'ftypM4A_DUAL')
+
+            r2 = urllib.request.Request(
+                f'http://127.0.0.1:{tun_port}/api/tts',
+                data=json.dumps({'text': 'Dual check', 'format': 'm4a'}).encode('utf-8'),
+                method='POST',
+                headers={'Authorization': 'Bearer dual-secret', 'Content-Type': 'application/json'},
+            )
+            with urllib.request.urlopen(r2) as resp2:
+                self.assertEqual(resp2.read(), b'ftypM4A_DUAL')
+
+            self.assertEqual(len(synth_calls), 1, 'Expected shared TTS cache hit across LAN + Tunnel servers!')
+        finally:
+            dual['shutdown']()
+            upstream.shutdown()
+            upstream.server_close()
+
 
 if __name__ == '__main__':
     unittest.main()

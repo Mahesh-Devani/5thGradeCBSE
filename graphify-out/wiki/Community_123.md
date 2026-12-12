@@ -1,6 +1,6 @@
 # Community 123
 
-> 9 nodes
+> 8 nodes
 
 ## Key Concepts
 
@@ -8,7 +8,6 @@
 - **Co** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **Do** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **Eo** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.makeStreamFinalChunk()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **bC** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
@@ -17,9 +16,9 @@
 ## Relationships
 
 - [Community 28](Community_28.md) (5 shared connections)
-- [Community 47](Community_47.md) (2 shared connections)
-- [Community 98](Community_98.md) (1 shared connections)
+- [Community 108](Community_108.md) (1 shared connections)
 - [Community 96](Community_96.md) (1 shared connections)
+- [Community 47](Community_47.md) (1 shared connections)
 
 ## Source Files
 
@@ -27,7 +26,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 17 (100%)
+- EXTRACTED: 15 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

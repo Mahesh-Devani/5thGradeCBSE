@@ -956,6 +956,9 @@
     const panelCloud = document.getElementById('panel-cloud-provider');
     const panelLocal = document.getElementById('panel-local-webllm');
     const panelOllama = document.getElementById('panel-ollama-provider');
+    const selectOllamaUrl = document.getElementById('select-ollama-url');
+    const btnSaveOllamaUrl = document.getElementById('btn-save-ollama-url');
+    const btnRemoveOllamaUrl = document.getElementById('btn-remove-ollama-url');
     const inputOllamaUrl = document.getElementById('input-ollama-url');
     const ollamaMixedWarn = document.getElementById('ollama-mixed-content-warn');
     const inputOllamaModel = document.getElementById('input-ollama-model');
@@ -1002,6 +1005,27 @@
       ollamaMixedWarn.style.display = risky ? 'block' : 'none';
     }
 
+    function populateOllamaUrlSelect(activeUrl) {
+      if (!selectOllamaUrl || !window.LLMProviders) return;
+      const savedList = LLMProviders.getSavedOllamaUrls();
+      const targetUrl = activeUrl ? LLMProviders.normalizeEndpointUrl(activeUrl) : '';
+      selectOllamaUrl.innerHTML = '';
+      savedList.forEach(entry => {
+        const opt = document.createElement('option');
+        opt.value = entry.url;
+        opt.textContent = `${entry.label} — ${entry.url}`;
+        selectOllamaUrl.appendChild(opt);
+      });
+      if (targetUrl && savedList.some(e => e.url === targetUrl)) {
+        selectOllamaUrl.value = targetUrl;
+      } else if (savedList.length > 0) {
+        selectOllamaUrl.value = savedList[0].url;
+      }
+      if (btnRemoveOllamaUrl) {
+        btnRemoveOllamaUrl.style.display = savedList.length > 1 ? 'inline-block' : 'none';
+      }
+    }
+
     // Populate WebLLM options
     if (selectWebLlmModel && window.LLMProviders && LLMProviders.PREBUILT_LOCAL_MODELS) {
       selectWebLlmModel.innerHTML = '';
@@ -1037,7 +1061,9 @@
       if (isOllama && window.LLMProviders) {
         const settings = LLMProviders.getSettings();
         const keys = LLMProviders.getKeys();
-        if (inputOllamaUrl) inputOllamaUrl.value = (settings.endpoints && settings.endpoints.ollama) || 'http://localhost:11434';
+        const activeUrl = (settings.endpoints && settings.endpoints.ollama) || 'http://localhost:11434';
+        if (inputOllamaUrl) inputOllamaUrl.value = activeUrl;
+        populateOllamaUrlSelect(activeUrl);
         if (inputOllamaModel) inputOllamaModel.value = (settings.models && settings.models.ollama) || 'llama3.2:3b';
         if (inputOllamaToken) inputOllamaToken.value = keys.ollama || '';
         if (testOllamaStatus) testOllamaStatus.textContent = '';
@@ -1139,6 +1165,48 @@
       inputOllamaUrl.addEventListener('input', updateOllamaMixedWarning);
     }
 
+    if (selectOllamaUrl && inputOllamaUrl && window.LLMProviders) {
+      selectOllamaUrl.addEventListener('change', () => {
+        if (!selectOllamaUrl.value) return;
+        inputOllamaUrl.value = selectOllamaUrl.value;
+        LLMProviders.saveOllamaUrlEntry(selectOllamaUrl.value, '', true);
+        updateOllamaMixedWarning();
+        if (testOllamaStatus) {
+          testOllamaStatus.textContent = 'Switched server URL — click 🧪 Test to verify';
+          testOllamaStatus.style.color = '#93c5fd';
+        }
+      });
+    }
+
+    if (btnSaveOllamaUrl && inputOllamaUrl && window.LLMProviders) {
+      btnSaveOllamaUrl.addEventListener('click', () => {
+        const raw = inputOllamaUrl.value.trim();
+        if (!raw) return;
+        const norm = LLMProviders.normalizeEndpointUrl(raw);
+        inputOllamaUrl.value = norm;
+        LLMProviders.saveOllamaUrlEntry(norm, '', true);
+        populateOllamaUrlSelect(norm);
+        updateOllamaMixedWarning();
+        if (testOllamaStatus) {
+          testOllamaStatus.textContent = '✅ Saved URL to switcher list';
+          testOllamaStatus.style.color = '#86efac';
+        }
+      });
+    }
+
+    if (btnRemoveOllamaUrl && selectOllamaUrl && inputOllamaUrl && window.LLMProviders) {
+      btnRemoveOllamaUrl.addEventListener('click', () => {
+        const cur = selectOllamaUrl.value || inputOllamaUrl.value.trim();
+        if (!cur) return;
+        LLMProviders.removeSavedOllamaUrl(cur);
+        const s = LLMProviders.getSettings();
+        const nextUrl = (s.endpoints && s.endpoints.ollama) || 'http://localhost:11434';
+        inputOllamaUrl.value = nextUrl;
+        populateOllamaUrlSelect(nextUrl);
+        updateOllamaMixedWarning();
+      });
+    }
+
     if (btnToggleOllamaToken && inputOllamaToken) {
       btnToggleOllamaToken.addEventListener('click', () => {
         ollamaTokenVisible = !ollamaTokenVisible;
@@ -1214,6 +1282,11 @@
         const res = await LLMProviders.testConnection('ollama', tok, modelId, url);
         btnTestOllama.disabled = false;
         if (res.success) {
+          if (url) {
+            const norm = LLMProviders.normalizeEndpointUrl(url);
+            LLMProviders.saveOllamaUrlEntry(norm, '', true);
+            populateOllamaUrlSelect(norm);
+          }
           testOllamaStatus.textContent = `✅ ${res.message}`;
           testOllamaStatus.style.color = '#86efac';
         } else {
@@ -1383,7 +1456,12 @@
           }
         } else if (p === 'ollama') {
           if (inputOllamaUrl && inputOllamaUrl.value.trim()) {
-            currentEndpoints.ollama = LLMProviders.normalizeEndpointUrl(inputOllamaUrl.value.trim());
+            const normUrl = LLMProviders.normalizeEndpointUrl(inputOllamaUrl.value.trim());
+            currentEndpoints.ollama = normUrl;
+            const existingList = Array.isArray(currentEndpoints.ollamaSavedUrls) ? currentEndpoints.ollamaSavedUrls.slice() : LLMProviders.getSavedOllamaUrls();
+            const deduped = existingList.filter(e => (e && e.url) !== normUrl);
+            deduped.unshift({ url: normUrl, label: LLMProviders.suggestOllamaUrlLabel(normUrl) });
+            currentEndpoints.ollamaSavedUrls = deduped.slice(0, 12);
           }
           if (inputOllamaModel && inputOllamaModel.value.trim()) {
             currentModels.ollama = inputOllamaModel.value.trim();

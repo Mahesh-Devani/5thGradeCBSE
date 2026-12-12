@@ -683,6 +683,49 @@ def start_remote_tunnel(remote_mode, port, auth_token):
     return {'tool': 'tailscale', 'url': funnel_url, 'stop': _stop_ts}
 
 
+def create_dual_bridge_pair(
+    bind_host='0.0.0.0',
+    lan_port=11435,
+    tunnel_port=11436,
+    ollama_url='http://127.0.0.1:11434',
+    auth_token=None,
+    serve_static_dir=None,
+    shared_tts_synthesizer=None,
+    tts_info_fn=None,
+):
+    """Create primary server plus an internal plain-HTTP tunnel server sharing one TTS cache."""
+    shared_synth = shared_tts_synthesizer or make_cached_tts_synthesizer(_default_tts_synthesize, max_items=128)
+    primary = create_bridge_server(
+        bind_host=bind_host,
+        port=lan_port,
+        ollama_url=ollama_url,
+        auth_token=auth_token,
+        serve_static_dir=serve_static_dir,
+        tts_synthesizer=shared_synth,
+        tts_info_fn=tts_info_fn,
+    )
+    tunnel = None
+    if tunnel_port is not None:
+        tunnel = create_bridge_server(
+            bind_host='127.0.0.1',
+            port=tunnel_port,
+            ollama_url=ollama_url,
+            auth_token=auth_token,
+            serve_static_dir=serve_static_dir,
+            tts_synthesizer=shared_synth,
+            tts_info_fn=tts_info_fn,
+        )
+
+    def _shutdown():
+        primary.shutdown()
+        primary.server_close()
+        if tunnel:
+            tunnel.shutdown()
+            tunnel.server_close()
+
+    return {'primary': primary, 'tunnel': tunnel, 'shutdown': _shutdown}
+
+
 def main():
     parser = argparse.ArgumentParser(description='5thGradeCBSE Local & LAN Wi-Fi Ollama Bridge')
     parser.add_argument('--ollama-url', default='http://127.0.0.1:11434', help='Upstream Ollama URL (default: http://127.0.0.1:11434)')
@@ -707,13 +750,17 @@ def main():
     lan_ip = get_lan_ip()
     installed_models = ensure_ollama_ready(args.ollama_url, model=args.model, auto_pull=args.pull)
 
-    bridge = create_bridge_server(
+    need_dual_tunnel = args.https and args.remote != 'none'
+    pair = create_dual_bridge_pair(
         bind_host='0.0.0.0',
-        port=args.port,
+        lan_port=args.port,
+        tunnel_port=(args.port + 1) if need_dual_tunnel else None,
         ollama_url=args.ollama_url,
         auth_token=effective_token,
         serve_static_dir=None if args.no_app else PROJECT_ROOT,
     )
+    bridge = pair['primary']
+    tunnel_upstream = pair['tunnel']
 
     proto = 'http'
     if args.https:
@@ -724,6 +771,9 @@ def main():
             ctx.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
             bridge.socket = ctx.wrap_socket(bridge.socket, server_side=True)
             proto = 'https'
+
+    if tunnel_upstream:
+        threading.Thread(target=tunnel_upstream.serve_forever, daemon=True).start()
 
     app_server = None
     bound_app_port = None
@@ -747,23 +797,23 @@ def main():
         print(f'  Extra App Port (HTTP) : http://{lan_ip}:{bound_app_port}/')
     print(f'  Installed Models      : {", ".join(installed_models) if installed_models else "(none found yet)"}')
     if effective_token:
-        print('  Bearer Auth           : ENABLED (enter token in Voice & AI settings)')
+        print(f'  Bearer Auth Token     : {effective_token}')
     if proto == 'https':
         print(f'  TLS Note              : On your phone/iPad, visit {proto}://{lan_ip}:{args.port}/ once and accept the local cert.')
     else:
         print('  Tip for GitHub Pages / Mobile Mic: Pass --https (LAN) or --remote (Cloudflare / Tailscale HTTPS).')
     print('-' * 66)
     print('  In Voice & AI Settings -> Provider = Ollama -> Server URL:')
-    print(f'    Enter: {proto}://{lan_ip}:{args.port}')
-    print('  Press Ctrl+C to stop.\n')
+    print(f'    LAN Wi-Fi URL : {proto}://{lan_ip}:{args.port}')
 
     tunnel_handle = None
     if args.remote != 'none':
-        # Note: tunnel forwards plain HTTP 127.0.0.1:{port} unless --https wasn't set
-        if args.https:
-            print('[Remote Tunnel] Note: Omit --https when pairing with --remote; the tunnel provides public TLS.')
-        else:
-            tunnel_handle = start_remote_tunnel(args.remote, args.port, effective_token)
+        target_tunnel_port = tunnel_upstream.server_address[1] if tunnel_upstream else args.port
+        tunnel_handle = start_remote_tunnel(args.remote, target_tunnel_port, effective_token)
+        if tunnel_handle and tunnel_handle.get('url'):
+            print(f'    Remote URL    : {tunnel_handle["url"]}')
+
+    print('  Press Ctrl+C to stop.\n')
 
     try:
         bridge.serve_forever()
@@ -771,8 +821,7 @@ def main():
         print('\nShutting down Ollama bridge...')
         if tunnel_handle and callable(tunnel_handle.get('stop')):
             tunnel_handle['stop']()
-        bridge.shutdown()
-        bridge.server_close()
+        pair['shutdown']()
         if app_server:
             app_server.shutdown()
             app_server.server_close()

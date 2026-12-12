@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "hub.js": {
-    "mtime": 1797009676.4411476,
-    "seen": 1797011105.534846,
-    "ast_hash": "8886d742c55f253fa795e24ca605e632",
+    "mtime": 1797050795.3001802,
+    "seen": 1797050825.380688,
+    "ast_hash": "b471aa77e637db3a64167b2b2c093bbd",
     "semantic_hash": ""
   },
   "maths/app.js": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1797048986.4771516,
-    "seen": 1797049002.3539772,
-    "ast_hash": "b03db66093d6d240f7b20e0ffe2be790",
+    "mtime": 1797050810.9101105,
+    "seen": 1797050825.380723,
+    "ast_hash": "0c4c8c11b25ae7b94986dea59f103774",
     "semantic_hash": ""
   },
   "tests/__init__.py": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797019525.409279,
-    "seen": 1797019537.043597,
-    "ast_hash": "139c4ebbc2374f3e08ab0a455448fb58",
+    "mtime": 1797050810.8731127,
+    "seen": 1797050825.3807309,
+    "ast_hash": "fb4b82173f94ed148d0e1a00d91f2f7c",
     "semantic_hash": ""
   },
   "SCHEMAS.md": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797019511.339438,
-    "seen": 1797019537.043604,
-    "ast_hash": "f880c66bd0038ca9e269c44cd375bc05",
+    "mtime": 1797050810.8920867,
+    "seen": 1797050825.380738,
+    "ast_hash": "06e6f1a1db945a5997cfb26a8203c7d5",
     "semantic_hash": ""
   },
   "maths/AGENTS.md": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "scripts/ollama_bridge.py": {
-    "mtime": 1797048959.2451634,
-    "seen": 1797049002.353956,
-    "ast_hash": "e77921cc6622ddf299036935bb76fa22",
+    "mtime": 1797050795.2428176,
+    "seen": 1797050825.380704,
+    "ast_hash": "c8fe4f64b8d54ff51ee75c3468c637e9",
     "semantic_hash": ""
   },
   "shared/js/classic-voice.js": {
@@ -1056,9 +1056,9 @@
     "semantic_hash": ""
   },
   "shared/js/llm-providers.js": {
-    "mtime": 1797009568.352927,
-    "seen": 1797011105.534869,
-    "ast_hash": "dfa3e22f01c26e9c7f739c2e4bd8161a",
+    "mtime": 1797050795.2647526,
+    "seen": 1797050825.3807108,
+    "ast_hash": "edd079ab6060e6229f50078260d1d834",
     "semantic_hash": ""
   },
   "shared/js/visual-adapter.js": {
@@ -1092,9 +1092,9 @@
     "semantic_hash": ""
   },
   "tests/test_ollama_bridge.py": {
-    "mtime": 1797048929.1988046,
-    "seen": 1797049002.353981,
-    "ast_hash": "216bd7f4fa8eb99908c0d3c104a46a3b",
+    "mtime": 1797050753.837383,
+    "seen": 1797050825.380727,
+    "ast_hash": "1ed0ef8d8cd55aa4c4ebd66a3e9ceab7",
     "semantic_hash": ""
   },
   "tests/test_subject_voice_hooks.py": {
@@ -1110,9 +1110,9 @@
     "semantic_hash": ""
   },
   "tests/test_voice_grader.py": {
-    "mtime": 1797010183.4926763,
-    "seen": 1797011105.534891,
-    "ast_hash": "7d8f310efce218e17c4baf0198ed77a9",
+    "mtime": 1797050753.854868,
+    "seen": 1797050825.3807292,
+    "ast_hash": "18cb74f78864b50ca401a1c5d887396f",
     "semantic_hash": ""
   }
 }

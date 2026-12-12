@@ -535,8 +535,15 @@
               </p>
 
               <div class="form-group" style="margin-bottom: 8px;">
-                <label for="input-ollama-url" style="font-size: 0.78rem;">Ollama Server URL (Local, Wi-Fi LAN, or Remote HTTPS Tunnel)</label>
-                <input type="url" id="input-ollama-url" class="form-input" style="font-family: monospace; font-size: 0.8rem;" placeholder="https://your-tunnel.trycloudflare.com or http://localhost:11434" />
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px;">
+                  <label for="select-ollama-url" style="font-size: 0.78rem;">Saved Ollama Servers (Quick Switch)</label>
+                  <button type="button" class="btn-text-toggle" id="btn-remove-ollama-url" style="font-size: 0.74rem; color: #fca5a5;" title="Remove selected server URL from list">🗑️ Remove</button>
+                </div>
+                <select id="select-ollama-url" class="form-input form-select" style="font-size: 0.8rem; margin-bottom: 6px;" aria-label="Switch saved Ollama Server URL"></select>
+                <div style="display: flex; gap: 6px; align-items: center;">
+                  <input type="url" id="input-ollama-url" class="form-input" style="font-family: monospace; font-size: 0.8rem; flex: 1; min-width: 0;" placeholder="https://your-tunnel.ts.net or https://192.168.x.x:11435" />
+                  <button type="button" class="btn-backup" id="btn-save-ollama-url" style="font-size: 0.76rem; padding: 6px 10px; min-height: 38px; flex-shrink: 0;" title="Add this URL to saved list">➕ Save</button>
+                </div>
               </div>
 
               <div id="ollama-mixed-content-warn" style="display: none; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 6px; padding: 7px 9px; margin-bottom: 8px; font-size: 0.74rem; color: #fde047; line-height: 1.4;">
@@ -579,7 +586,9 @@
                     <code style="display: block; max-width: 100%; overflow-wrap: anywhere; margin: 2px 0 6px 0; padding: 4px 6px; background: rgba(2,6,23,0.8); border-radius: 4px; color: #86efac;">brew install cloudflared<br/>python3 scripts/ollama_bridge.py --remote</code>
                     <p style="margin: 0 0 4px 0;"><strong>Option 2 — Permanent URL (Tailscale Funnel, never changes across reboots):</strong></p>
                     <code style="display: block; max-width: 100%; overflow-wrap: anywhere; margin: 2px 0 6px 0; padding: 4px 6px; background: rgba(2,6,23,0.8); border-radius: 4px; color: #93c5fd;">brew install --cask tailscale<br/>python3 scripts/ollama_bridge.py --remote tailscale</code>
-                    <p style="margin: 0;">Copy the printed <strong>HTTPS URL</strong> and auto-generated <strong>Access Token</strong> into the two boxes above, then tap <strong>Test Ollama Connection</strong>. The token protects your Mac Studio from public access and is never synced or exported.</p>
+                    <p style="margin: 0 0 4px 0;"><strong>Run BOTH Home Wi-Fi HTTPS + Remote Funnel at Once:</strong></p>
+                    <code style="display: block; max-width: 100%; overflow-wrap: anywhere; margin: 2px 0 6px 0; padding: 4px 6px; background: rgba(2,6,23,0.8); border-radius: 4px; color: #fde047;">python3 scripts/ollama_bridge.py --https --remote tailscale --auth-token YOUR_SECRET</code>
+                    <p style="margin: 0;">Save both the <strong>Wi-Fi LAN URL</strong> and <strong>Remote HTTPS URL</strong> using <strong>➕ Save</strong>, then switch between them anytime from the <strong>Saved Ollama Servers</strong> dropdown above.</p>
                   </div>
                 </details>
               </div>

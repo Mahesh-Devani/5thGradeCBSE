@@ -1,6 +1,6 @@
 # Community 24
 
-> 39 nodes
+> 38 nodes
 
 ## Key Concepts
 
@@ -29,12 +29,12 @@
 - **generateTablesPracticeQueue()** (2 connections) — `maths/engines/tables_lab.js`
 - **renderSpotExamTrapsModule()** (2 connections) — `maths/engines/tables_lab.js`
 - **updateTablesMasteryStars()** (2 connections) — `maths/engines/tables_lab.js`
-- *... and 14 more nodes in this community*
+- *... and 13 more nodes in this community*
 
 ## Relationships
 
-- [Community 74](Community_74.md) (1 shared connections)
 - [Community 33](Community_33.md) (1 shared connections)
+- [Community 74](Community_74.md) (1 shared connections)
 
 ## Source Files
 
@@ -43,8 +43,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 68 (94%)
-- INFERRED: 4 (6%)
+- EXTRACTED: 68 (96%)
+- INFERRED: 3 (4%)
 - AMBIGUOUS: 0 (0%)
 
 ---

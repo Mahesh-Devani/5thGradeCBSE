@@ -700,6 +700,41 @@ class TestVoiceGrader(unittest.TestCase):
         res = run_jsc_simulation([self.grader_file], test_script)
         self.assertIn("HINDI_GRADER_OK", res.stdout, f"Hindi grader test failed:\n{res.stdout}\n{res.stderr}")
 
+    def test_saved_ollama_urls_list_and_auto_labels(self):
+        """Verify LLMProviders saves, deduplicates, switches, auto-labels, and removes saved Ollama URLs."""
+        test_script = """
+        if (typeof LLMProviders.saveOllamaUrlEntry !== 'function') throw new Error('saveOllamaUrlEntry missing');
+        if (typeof LLMProviders.getSavedOllamaUrls !== 'function') throw new Error('getSavedOllamaUrls missing');
+        if (typeof LLMProviders.removeSavedOllamaUrl !== 'function') throw new Error('removeSavedOllamaUrl missing');
+
+        LLMProviders.saveOllamaUrlEntry('https://192.168.0.110:11435/');
+        LLMProviders.saveOllamaUrlEntry('https://maheshs-mac-studio.tailc62bde.ts.net');
+        LLMProviders.saveOllamaUrlEntry('https://192.168.0.110:11435', '', true);
+
+        var list = LLMProviders.getSavedOllamaUrls();
+        if (list.length < 2) throw new Error('Expected >= 2 deduplicated saved URLs, got ' + JSON.stringify(list));
+        var tsEntry = list.find(function(x) { return x.url.indexOf('.ts.net') !== -1; });
+        var lanEntry = list.find(function(x) { return x.url.indexOf('192.168.0.110') !== -1; });
+        if (!tsEntry || tsEntry.label.indexOf('Tailscale') === -1) {
+            throw new Error('Expected Tailscale auto-label, got: ' + JSON.stringify(tsEntry));
+        }
+        if (!lanEntry || lanEntry.label.indexOf('Wi-Fi') === -1) {
+            throw new Error('Expected Wi-Fi auto-label, got: ' + JSON.stringify(lanEntry));
+        }
+        if (LLMProviders.getSettings().endpoints.ollama !== 'https://192.168.0.110:11435') {
+            throw new Error('Expected active endpoint updated when makeActive=true');
+        }
+
+        LLMProviders.removeSavedOllamaUrl('https://maheshs-mac-studio.tailc62bde.ts.net');
+        var listAfter = LLMProviders.getSavedOllamaUrls();
+        if (listAfter.some(function(x) { return x.url.indexOf('.ts.net') !== -1; })) {
+            throw new Error('Failed to remove saved Tailscale URL');
+        }
+        print('OLLAMA_URL_LIST_OK');
+        """
+        res = run_jsc_simulation([self.llm_file], test_script)
+        self.assertIn("OLLAMA_URL_LIST_OK", res.stdout, f"Ollama URL list test failed:\n{res.stdout}\n{res.stderr}")
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,26 +1,34 @@
 # Community 73
 
-> 5 nodes
+> 12 nodes
 
 ## Key Concepts
 
-- **8. Google Drive Family Sync Contract (`window.GoogleDriveSync`)** (5 connections) — `SCHEMAS.md`
-- **API Reference (`window.GoogleDriveSync`)** (1 connections) — `SCHEMAS.md`
-- **Merging Strategy** (1 connections) — `SCHEMAS.md`
-- **Session Schema** (1 connections) — `SCHEMAS.md`
-- **Storage & OAuth Configuration** (1 connections) — `SCHEMAS.md`
+- **run_jsc_simulation()** (8 connections) — `tests/test_milestones.py`
+- **TestMilestoneProgression** (6 connections) — `tests/test_milestones.py`
+- **.test_maths_area_volume_learn_checkpoints()** (3 connections) — `tests/test_milestones.py`
+- **.test_maths_star_reset()** (3 connections) — `tests/test_milestones.py`
+- **.test_science_star_reset()** (3 connections) — `tests/test_milestones.py`
+- **.test_sst_greenland_star_progression()** (3 connections) — `tests/test_milestones.py`
+- **.setUpClass()** (1 connections) — `tests/test_milestones.py`
+- **Verify Science resetChapterProgress resets stars to 0 and clears chapter state.** (1 connections) — `tests/test_milestones.py`
+- **Verify Maths setTopicStars accepts 0 on reset.** (1 connections) — `tests/test_milestones.py`
+- **Verify that Area & Volume Learn mode checkpoints award stars monotonically.** (1 connections) — `tests/test_milestones.py`
+- **Run sequential JS source files with browser mocks followed by test script.** (1 connections) — `tests/test_milestones.py`
+- **Simulate solving 10 questions in SST Greenland and verify star progression.** (1 connections) — `tests/test_milestones.py`
 
 ## Relationships
 
-- [Community 16](Community_16.md) (1 shared connections)
+- [Community 29](Community_29.md) (3 shared connections)
+- [Community 103](Community_103.md) (1 shared connections)
 
 ## Source Files
 
-- `SCHEMAS.md`
+- `tests/test_milestones.py`
 
 ## Audit Trail
 
-- EXTRACTED: 5 (100%)
+- EXTRACTED: 18 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

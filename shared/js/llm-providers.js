@@ -41,7 +41,8 @@
       ollama: 'llama3.2:3b'
     },
     endpoints: {
-      ollama: 'http://localhost:11434'
+      ollama: 'http://localhost:11434',
+      ollamaSavedUrls: []
     },
     conversation: {
       enabled: true,
@@ -82,7 +83,11 @@
         ttsVoice: Object.assign({}, DEFAULT_SETTINGS.ttsVoice, parsed.ttsVoice || {}),
         provider: parsed.provider || DEFAULT_SETTINGS.provider,
         models: Object.assign({}, DEFAULT_SETTINGS.models, parsed.models || {}),
-        endpoints: Object.assign({}, DEFAULT_SETTINGS.endpoints, parsed.endpoints || {}),
+        endpoints: Object.assign({}, DEFAULT_SETTINGS.endpoints, parsed.endpoints || {}, {
+          ollamaSavedUrls: Array.isArray(parsed.endpoints && parsed.endpoints.ollamaSavedUrls)
+            ? parsed.endpoints.ollamaSavedUrls
+            : []
+        }),
         conversation: Object.assign({}, DEFAULT_SETTINGS.conversation, parsed.conversation || {})
       };
     } catch (e) {
@@ -100,7 +105,11 @@
       ttsVoice: Object.assign({}, DEFAULT_SETTINGS.ttsVoice, current.ttsVoice || {}, settings.ttsVoice || {}),
       provider: settings.provider || current.provider,
       models: Object.assign({}, current.models, settings.models || {}),
-      endpoints: Object.assign({}, current.endpoints, settings.endpoints || {}),
+      endpoints: Object.assign({}, current.endpoints, settings.endpoints || {}, {
+        ollamaSavedUrls: Array.isArray(settings.endpoints && settings.endpoints.ollamaSavedUrls)
+          ? settings.endpoints.ollamaSavedUrls
+          : (Array.isArray(current.endpoints && current.endpoints.ollamaSavedUrls) ? current.endpoints.ollamaSavedUrls : [])
+      }),
       conversation: Object.assign({}, current.conversation, settings.conversation || {})
     };
     if (typeof localStorage !== 'undefined') {
@@ -557,6 +566,74 @@
     s = s.replace(/\/+$/, '');
     s = s.replace(/\/(api\/chat|api\/generate|api\/tags|v1\/chat\/completions|v1)$/i, '');
     return s.replace(/\/+$/, '');
+  }
+
+  function suggestOllamaUrlLabel(url) {
+    var norm = normalizeEndpointUrl(url);
+    if (/\.ts\.net\b/i.test(norm)) return '🌍 Tailscale Remote';
+    if (/\.trycloudflare\.com\b/i.test(norm)) return '☁️ Cloudflare Remote';
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)\b/i.test(norm)) return '💻 Localhost';
+    if (/^https:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(norm)) return '📶 Home Wi-Fi (HTTPS)';
+    if (/^http:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(norm)) return '📶 Home Wi-Fi (HTTP)';
+    return '🔗 Remote / Custom Server';
+  }
+
+  function getSavedOllamaUrls() {
+    var s = getSettings();
+    var rawList = (s.endpoints && Array.isArray(s.endpoints.ollamaSavedUrls)) ? s.endpoints.ollamaSavedUrls : [];
+    var seen = {};
+    var out = [];
+    for (var i = 0; i < rawList.length; i++) {
+      var item = rawList[i];
+      var u = item && typeof item === 'object' ? item.url : item;
+      if (!u) continue;
+      var norm = normalizeEndpointUrl(u);
+      if (seen[norm]) continue;
+      seen[norm] = true;
+      out.push({
+        url: norm,
+        label: (item && typeof item === 'object' && item.label) ? String(item.label).trim() : suggestOllamaUrlLabel(norm)
+      });
+    }
+    // Always ensure active endpoint is represented in list
+    var activeNorm = normalizeEndpointUrl((s.endpoints && s.endpoints.ollama) || DEFAULT_SETTINGS.endpoints.ollama);
+    if (activeNorm && !seen[activeNorm]) {
+      out.unshift({ url: activeNorm, label: suggestOllamaUrlLabel(activeNorm) });
+    }
+    return out;
+  }
+
+  function saveOllamaUrlEntry(url, label, makeActive) {
+    var trimmed = String(url || '').trim();
+    if (!trimmed) return getSavedOllamaUrls();
+    var norm = normalizeEndpointUrl(trimmed);
+    var resolvedLabel = (label && String(label).trim()) || suggestOllamaUrlLabel(norm);
+    var list = getSavedOllamaUrls().filter(function(entry) { return entry.url !== norm; });
+    list.unshift({ url: norm, label: resolvedLabel });
+    if (list.length > 12) list = list.slice(0, 12);
+
+    var s = getSettings();
+    var nextEndpoints = Object.assign({}, s.endpoints || {}, { ollamaSavedUrls: list });
+    if (makeActive) nextEndpoints.ollama = norm;
+    saveSettings({ endpoints: nextEndpoints });
+    return list;
+  }
+
+  function removeSavedOllamaUrl(url) {
+    var norm = normalizeEndpointUrl(url);
+    var s = getSettings();
+    var nextList = getSavedOllamaUrls().filter(function(entry) { return entry.url !== norm; });
+    var nextActive = normalizeEndpointUrl((s.endpoints && s.endpoints.ollama) || DEFAULT_SETTINGS.endpoints.ollama);
+    if (nextActive === norm) {
+      nextActive = nextList.length > 0 ? nextList[0].url : DEFAULT_SETTINGS.endpoints.ollama;
+    }
+    saveSettings({
+      endpoints: Object.assign({}, s.endpoints || {}, {
+        ollama: nextActive,
+        ollamaSavedUrls: nextList
+      })
+    });
+    return nextList;
   }
 
   function isMixedContentRisk(endpointUrl) {
@@ -1149,6 +1226,10 @@
     extractSSEToken: extractSSEToken,
     extractOllamaToken: extractOllamaToken,
     normalizeEndpointUrl: normalizeEndpointUrl,
+    suggestOllamaUrlLabel: suggestOllamaUrlLabel,
+    getSavedOllamaUrls: getSavedOllamaUrls,
+    saveOllamaUrlEntry: saveOllamaUrlEntry,
+    removeSavedOllamaUrl: removeSavedOllamaUrl,
     isMixedContentRisk: isMixedContentRisk,
 
     // WebLLM & Ollama Helpers

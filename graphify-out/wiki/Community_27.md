@@ -1,23 +1,38 @@
 # Community 27
 
-> 6 nodes
+> 14 nodes
 
 ## Key Concepts
 
-- **KI()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **JI()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **wC()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **og()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **CA()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **zA()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.getArtifactPrefillChunks()** (12 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **qQ** (11 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.forwardPrefill()** (10 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.getInputData()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.getArtifactImageEmbeddings()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **qD** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **rE** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.sliceTensorRows()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.getArtifactAudioEmbeddings()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.dtypeBytes()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.getArtifactPromptSegments()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 
 ## Relationships
 
-- [Community 95](Community_95.md) (6 shared connections)
-- [Community 106](Community_106.md) (3 shared connections)
-- [Community 94](Community_94.md) (2 shared connections)
-- [Community 109](Community_109.md) (1 shared connections)
-- [Community 90](Community_90.md) (1 shared connections)
+- [Community 96](Community_96.md) (8 shared connections)
+- [Community 108](Community_108.md) (4 shared connections)
+- [Community 28](Community_28.md) (3 shared connections)
+- [Community 101](Community_101.md) (3 shared connections)
+- [Community 137](Community_137.md) (3 shared connections)
+- [Community 119](Community_119.md) (2 shared connections)
+- [Community 100](Community_100.md) (2 shared connections)
+- [Community 88](Community_88.md) (2 shared connections)
+- [Community 47](Community_47.md) (1 shared connections)
+- [Community 114](Community_114.md) (1 shared connections)
+- [Community 99](Community_99.md) (1 shared connections)
+- [Community 86](Community_86.md) (1 shared connections)
 
 ## Source Files
 
@@ -25,8 +40,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 18 (95%)
-- INFERRED: 1 (5%)
+- EXTRACTED: 49 (100%)
+- INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

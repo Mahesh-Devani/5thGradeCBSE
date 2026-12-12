@@ -1,6 +1,6 @@
 # Community 102
 
-> 23 nodes
+> 25 nodes
 
 ## Key Concepts
 
@@ -10,9 +10,11 @@
 - **.recordEngineError()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.nextSeqNo()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.writeInitialRecords()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **DN()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.recordCheckpointCommit()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.recordGeneratedToken()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.recordGenerationEnd()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.flush()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.begin()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.attachExistingSession()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.constructor()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
@@ -30,10 +32,10 @@
 
 ## Relationships
 
-- [Community 98](Community_98.md) (9 shared connections)
-- [Community 28](Community_28.md) (5 shared connections)
-- [Community 108](Community_108.md) (3 shared connections)
+- [Community 108](Community_108.md) (13 shared connections)
+- [Community 28](Community_28.md) (6 shared connections)
 - [Community 75](Community_75.md) (2 shared connections)
+- [Community 86](Community_86.md) (1 shared connections)
 
 ## Source Files
 
@@ -41,7 +43,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 58 (100%)
+- EXTRACTED: 64 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
