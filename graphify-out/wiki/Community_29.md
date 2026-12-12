@@ -1,6 +1,6 @@
 # Community 29
 
-> 27 nodes
+> 29 nodes
 
 ## Key Concepts
 
@@ -9,6 +9,7 @@
 - **pathlib** (11 connections)
 - **unittest** (10 connections)
 - **test_voice_grader.py** (8 connections) — `tests/test_voice_grader.py`
+- **ensure_ollama_ready()** (7 connections) — `scripts/ollama_bridge.py`
 - **test_conversation_audio.py** (7 connections) — `tests/test_conversation_audio.py`
 - **test_milestones.py** (7 connections) — `tests/test_milestones.py`
 - **test_subject_voice_hooks.py** (7 connections) — `tests/test_subject_voice_hooks.py`
@@ -24,16 +25,15 @@
 - **Run specified unittest modules and print styled output.** (1 connections) — `run-regressions.py`
 - **run-regressions.py — Change-Aware Regression Test Runner for 5thGradeCBSE…** (1 connections) — `run-regressions.py`
 - **Detect uncommitted and unstaged files via git status and diff.** (1 connections) — `run-regressions.py`
+- **Ensure local Ollama daemon is running and optionally verify/pull model.** (1 connections) — `scripts/ollama_bridge.py`
 - **tests/test_conversation_audio.py — Tests for Patient Endpointing & Audio Loop…** (1 connections) — `tests/test_conversation_audio.py`
 - **tests/test_invariants.py ======================== Unit test wrapper for…** (1 connections) — `tests/test_invariants.py`
 - **tests/test_milestones.py ======================== Automated regression tests…** (1 connections) — `tests/test_milestones.py`
-- **tests/test_subject_voice_hooks.py — Tests for Subject Voice & Conversation…** (1 connections) — `tests/test_subject_voice_hooks.py`
-- **tests/test_visual_adapter.py — Tests for Visual Question Adapter & Reference…** (1 connections) — `tests/test_visual_adapter.py`
-- *... and 2 more nodes in this community*
+- *... and 4 more nodes in this community*
 
 ## Relationships
 
-- [Community 49](Community_49.md) (16 shared connections)
+- [Community 49](Community_49.md) (18 shared connections)
 - [Community 103](Community_103.md) (9 shared connections)
 - [Community 10](Community_10.md) (7 shared connections)
 - [Community 112](Community_112.md) (3 shared connections)
@@ -46,6 +46,7 @@
 ## Source Files
 
 - `run-regressions.py`
+- `scripts/ollama_bridge.py`
 - `tests/test_conversation_audio.py`
 - `tests/test_invariants.py`
 - `tests/test_milestones.py`
@@ -55,7 +56,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 93 (100%)
+- EXTRACTED: 98 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

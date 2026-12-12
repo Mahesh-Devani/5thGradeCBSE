@@ -1020,9 +1020,9 @@
     "semantic_hash": ""
   },
   "scripts/ollama_bridge.py": {
-    "mtime": 1797050795.2428176,
-    "seen": 1797050825.380704,
-    "ast_hash": "c8fe4f64b8d54ff51ee75c3468c637e9",
+    "mtime": 1797053176.590652,
+    "seen": 1797053190.289153,
+    "ast_hash": "2dbccdd50020906b5338e94cbc180dd4",
     "semantic_hash": ""
   },
   "shared/js/classic-voice.js": {
@@ -1092,9 +1092,9 @@
     "semantic_hash": ""
   },
   "tests/test_ollama_bridge.py": {
-    "mtime": 1797050753.837383,
-    "seen": 1797050825.380727,
-    "ast_hash": "1ed0ef8d8cd55aa4c4ebd66a3e9ceab7",
+    "mtime": 1797053148.2796435,
+    "seen": 1797053190.2891772,
+    "ast_hash": "a5bb883575119ef8367fc6dd11a7c418",
     "semantic_hash": ""
   },
   "tests/test_subject_voice_hooks.py": {

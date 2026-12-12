@@ -1,50 +1,50 @@
 # Community 96
 
-> 34 nodes
+> 92 nodes
 
 ## Key Concepts
 
 - **iQ** (92 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.chatCompletion()** (19 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.exportPromptCheckpoint()** (8 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.importPromptCheckpoint()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.tryExportPromptCheckpoint()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.copyTensorToCPUBytes()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getFinishReason()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getKVCheckpointFunc()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.setSeed()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.checkpointGroupInfo()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.curRoundRuntimeStatsText()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getTokenLogprob()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.resolveKVCheckpointFuncs()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.asyncLoadWebGPUPipelines()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.copyTensorRawBytes()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getConversationObject()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getCurRoundCompletionTotalTokens()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getCurRoundDecodingTokensPerSec()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getCurRoundDecodingTotalTime()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getCurRoundDecodingTotalTokens()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getCurRoundGrammarInitTotalTime()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getCurRoundGrammarPerTokenTotalTime()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getCurRoundLatencyBreakdown()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getCurRoundPrefillTokensPerSec()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.getCurRoundPrefillTotalTime()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- *... and 9 more nodes in this community*
+- **.replayFromPromptCheckpoint()** (17 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.constructor()** (15 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.replayGenerationTokens()** (15 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.sampleFromRawLogits()** (14 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.embedAndForward()** (12 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.getArtifactPrefillChunks()** (12 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.samplePrefillStep()** (11 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.preparePrefillInput()** (11 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.forwardPrefill()** (10 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.forwardTokensAndSample()** (9 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.prepareGrammarMatcherForSampling()** (9 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.dispose()** (9 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.artifactPrefillAndForward()** (8 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.commitSampledStep()** (8 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.evaluate()** (8 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.artifactDecodeAndForward()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.forwardDecodeToken()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.forwardKnownTokens()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.getImageEmbeddings()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.getInputData()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **YC()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **gw()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.commitSampledToken()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- *... and 67 more nodes in this community*
 
 ## Relationships
 
-- [Community 100](Community_100.md) (22 shared connections)
-- [Community 101](Community_101.md) (12 shared connections)
-- [Community 47](Community_47.md) (11 shared connections)
-- [Community 137](Community_137.md) (11 shared connections)
-- [Community 27](Community_27.md) (8 shared connections)
-- [Community 108](Community_108.md) (7 shared connections)
-- [Community 119](Community_119.md) (6 shared connections)
-- [Community 75](Community_75.md) (5 shared connections)
-- [Community 88](Community_88.md) (4 shared connections)
-- [Community 28](Community_28.md) (2 shared connections)
-- [Community 123](Community_123.md) (1 shared connections)
-- [Community 105](Community_105.md) (1 shared connections)
+- [Community 98](Community_98.md) (24 shared connections)
+- [Community 28](Community_28.md) (15 shared connections)
+- [Community 75](Community_75.md) (14 shared connections)
+- [Community 116](Community_116.md) (12 shared connections)
+- [Community 100](Community_100.md) (10 shared connections)
+- [Community 27](Community_27.md) (6 shared connections)
+- [Community 47](Community_47.md) (5 shared connections)
+- [Community 105](Community_105.md) (3 shared connections)
+- [Community 115](Community_115.md) (3 shared connections)
+- [Community 99](Community_99.md) (2 shared connections)
+- [Community 90](Community_90.md) (1 shared connections)
+- [Community 88](Community_88.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,8 +52,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 144 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 319 (100%)
+- INFERRED: 1 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

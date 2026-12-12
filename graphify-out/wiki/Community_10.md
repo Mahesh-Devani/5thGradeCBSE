@@ -1,6 +1,6 @@
 # Community 10
 
-> 37 nodes
+> 36 nodes
 
 ## Key Concepts
 
@@ -23,13 +23,13 @@
 - **format_remediation_box()** (4 connections) — `tests/invariant_metadata.py`
 - **invariant_metadata.py** (3 connections) — `tests/invariant_metadata.py`
 - **.__str__()** (2 connections) — `check-invariants.py`
-- **check_drc_bbox.py** (2 connections) — `social_sicence_maps/scripts/check_drc_bbox.py`
 - **.__init__()** (1 connections) — `check-invariants.py`
 - **Verify zero external runtime frameworks or unapproved CDN scripts.** (1 connections) — `check-invariants.py`
 - **Verify all JS files compile cleanly via WebKit JavaScriptCore (jsc).** (1 connections) — `check-invariants.py`
 - **check-invariants.py — Automated Architectural Invariant Verifier for…** (1 connections) — `check-invariants.py`
 - **Verify every image referenced in JS or HTML actually exists on disk.** (1 connections) — `check-invariants.py`
-- *... and 12 more nodes in this community*
+- **Verify that question items in topic/chapter data have unique IDs and required…** (1 connections) — `check-invariants.py`
+- *... and 11 more nodes in this community*
 
 ## Relationships
 
@@ -40,13 +40,12 @@
 
 - `check-invariants.py`
 - `scripts/ollama_bridge.py`
-- `social_sicence_maps/scripts/check_drc_bbox.py`
 - `tests/invariant_metadata.py`
 
 ## Audit Trail
 
-- EXTRACTED: 71 (87%)
-- INFERRED: 11 (13%)
+- EXTRACTED: 70 (86%)
+- INFERRED: 11 (14%)
 - AMBIGUOUS: 0 (0%)
 
 ---

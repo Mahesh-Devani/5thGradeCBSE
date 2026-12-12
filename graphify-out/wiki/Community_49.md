@@ -1,6 +1,6 @@
 # Community 49
 
-> 51 nodes
+> 50 nodes
 
 ## Key Concepts
 
@@ -10,7 +10,6 @@
 - **test_ollama_bridge.py** (11 connections) — `tests/test_ollama_bridge.py`
 - **_default_tts_synthesize()** (9 connections) — `scripts/ollama_bridge.py`
 - **create_dual_bridge_pair()** (7 connections) — `scripts/ollama_bridge.py`
-- **ensure_ollama_ready()** (7 connections) — `scripts/ollama_bridge.py`
 - **json** (7 connections)
 - **os** (7 connections)
 - **detect_remote_tunnel_tool()** (6 connections) — `scripts/ollama_bridge.py`
@@ -25,15 +24,16 @@
 - **get_lan_ip()** (4 connections) — `scripts/ollama_bridge.py`
 - **resolve_remote_auth_token()** (4 connections) — `scripts/ollama_bridge.py`
 - **_build_direct_opener()** (2 connections) — `scripts/ollama_bridge.py`
+- **check_drc_bbox.py** (2 connections) — `social_sicence_maps/scripts/check_drc_bbox.py`
 - **argparse** (2 connections)
 - **functools** (2 connections)
 - **http_server** (2 connections)
 - **secrets** (2 connections)
-- *... and 26 more nodes in this community*
+- *... and 25 more nodes in this community*
 
 ## Relationships
 
-- [Community 29](Community_29.md) (16 shared connections)
+- [Community 29](Community_29.md) (18 shared connections)
 - [Community 10](Community_10.md) (7 shared connections)
 - [Community 121](Community_121.md) (4 shared connections)
 - [Community 103](Community_103.md) (2 shared connections)
@@ -44,11 +44,12 @@
 ## Source Files
 
 - `scripts/ollama_bridge.py`
+- `social_sicence_maps/scripts/check_drc_bbox.py`
 - `tests/test_ollama_bridge.py`
 
 ## Audit Trail
 
-- EXTRACTED: 111 (94%)
+- EXTRACTED: 109 (94%)
 - INFERRED: 7 (6%)
 - AMBIGUOUS: 0 (0%)
 

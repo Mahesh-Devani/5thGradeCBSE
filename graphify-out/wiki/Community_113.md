@@ -1,31 +1,27 @@
 # Community 113
 
-> 7 nodes
+> 5 nodes
 
 ## Key Concepts
 
-- **zB()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **eA()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **cg()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **oI()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **rA()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **fA()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **rA()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **📐 Pedagogical Deep Dive: Topic 5 (Geometry, Shapes & Angles)** (5 connections) — `maths/README.md`
+- **1. 🍕 The Polygons Triangulation Secret: $(n - 2) \times 180^\circ$** (1 connections) — `maths/README.md`
+- **2. 🔺 Triangle Classification: By Angles & By Sides** (1 connections) — `maths/README.md`
+- **3. ⬠ Rhombus vs. Trapezium: The Key Distinctions** (1 connections) — `maths/README.md`
+- **4. 🧮 Missing Angles: Quadrilateral (360°) & Parallelogram Properties** (1 connections) — `maths/README.md`
 
 ## Relationships
 
-- [Community 94](Community_94.md) (4 shared connections)
-- [Community 95](Community_95.md) (3 shared connections)
-- [Community 87](Community_87.md) (1 shared connections)
+- [Community 9](Community_9.md) (1 shared connections)
 
 ## Source Files
 
-- `shared/vendor/web-llm-0.2.89.mjs`
+- `maths/README.md`
 
 ## Audit Trail
 
-- EXTRACTED: 9 (64%)
-- INFERRED: 5 (36%)
+- EXTRACTED: 5 (100%)
+- INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

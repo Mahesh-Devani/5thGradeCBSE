@@ -304,11 +304,28 @@ def create_bridge_server(
     synth_fn = tts_synthesizer or make_cached_tts_synthesizer(_default_tts_synthesize, max_items=128)
     info_fn = tts_info_fn or _discover_tts_backend
 
+    class _QuietThreadingHTTPServer(ThreadingHTTPServer):
+        allow_reuse_address = True
+        daemon_threads = True
+
+        def handle_error(self, request, client_address):
+            exc = sys.exc_info()[1]
+            if isinstance(exc, (ConnectionResetError, BrokenPipeError, ConnectionAbortedError, TimeoutError, ssl.SSLError)):
+                return
+            if isinstance(exc, OSError) and getattr(exc, 'errno', None) in (54, 32, 57, 104):
+                return
+            super().handle_error(request, client_address)
+
     class OllamaBridgeHandler(SimpleHTTPRequestHandler):
         protocol_version = 'HTTP/1.1'
 
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=static_root, **kwargs)
+
+        def setup(self):
+            if isinstance(self.request, ssl.SSLSocket):
+                self.request.do_handshake()
+            super().setup()
 
         def log_message(self, format, *args):
             # Keep terminal output quiet on normal asset hits, log API errors
@@ -498,7 +515,7 @@ def create_bridge_server(
                 self.send_header('Content-Length', '0')
                 self.end_headers()
 
-    return ThreadingHTTPServer((bind_host, port), OllamaBridgeHandler)
+    return _QuietThreadingHTTPServer((bind_host, port), OllamaBridgeHandler)
 
 
 def ensure_self_signed_cert(cert_path, key_path, lan_ip):
@@ -769,7 +786,7 @@ def main():
         if ensure_self_signed_cert(cert_path, key_path, lan_ip):
             ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
             ctx.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
-            bridge.socket = ctx.wrap_socket(bridge.socket, server_side=True)
+            bridge.socket = ctx.wrap_socket(bridge.socket, server_side=True, do_handshake_on_connect=False)
             proto = 'https'
 
     if tunnel_upstream:

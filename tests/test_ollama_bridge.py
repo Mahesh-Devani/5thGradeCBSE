@@ -306,6 +306,35 @@ class TestOllamaBridge(unittest.TestCase):
             upstream.shutdown()
             upstream.server_close()
 
+    def test_quiet_connection_reset_handling(self):
+        """Abrupt browser Keep-Alive / prefetch RST disconnects must not dump scary tracebacks."""
+        import io
+        import contextlib
+        import socket
+        import struct
+        import time
+        import ollama_bridge
+
+        srv = ollama_bridge.create_bridge_server(
+            bind_host='127.0.0.1',
+            port=0,
+            ollama_url='http://127.0.0.1:11434',
+        )
+        port = srv.server_address[1]
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        stderr_buf = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(stderr_buf):
+                s = socket.create_connection(('127.0.0.1', port), timeout=2)
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack('ii', 1, 0))
+                s.close()
+                time.sleep(0.15)
+            self.assertNotIn('Traceback', stderr_buf.getvalue())
+            self.assertNotIn('ConnectionResetError', stderr_buf.getvalue())
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
 
 if __name__ == '__main__':
     unittest.main()

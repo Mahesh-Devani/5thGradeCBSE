@@ -1,6 +1,6 @@
 # Community 114
 
-> 21 nodes
+> 24 nodes
 
 ## Key Concepts
 
@@ -11,12 +11,15 @@
 - **Mi()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **LD()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **RD()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **tC()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **JD()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **JE()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **KE()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **RB()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **Ri()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **ki()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **aD()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **eC()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **KC()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **KD()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **Ui()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
@@ -28,15 +31,16 @@
 
 ## Relationships
 
-- [Community 28](Community_28.md) (19 shared connections)
+- [Community 28](Community_28.md) (23 shared connections)
 - [Community 118](Community_118.md) (4 shared connections)
-- [Community 88](Community_88.md) (2 shared connections)
+- [Community 115](Community_115.md) (3 shared connections)
+- [Community 88](Community_88.md) (1 shared connections)
 - [Community 106](Community_106.md) (1 shared connections)
 - [Community 87](Community_87.md) (1 shared connections)
 - [Community 122](Community_122.md) (1 shared connections)
-- [Community 47](Community_47.md) (1 shared connections)
 - [Community 27](Community_27.md) (1 shared connections)
-- [Community 86](Community_86.md) (1 shared connections)
+- [Community 47](Community_47.md) (1 shared connections)
+- [Community 98](Community_98.md) (1 shared connections)
 - [Community 99](Community_99.md) (1 shared connections)
 
 ## Source Files
@@ -45,8 +49,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 59 (94%)
-- INFERRED: 4 (6%)
+- EXTRACTED: 67 (92%)
+- INFERRED: 6 (8%)
 - AMBIGUOUS: 0 (0%)
 
 ---

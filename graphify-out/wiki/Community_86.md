@@ -1,34 +1,39 @@
 # Community 86
 
-> 10 nodes
+> 22 nodes
 
 ## Key Concepts
 
-- **w()** (17 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **G()** (14 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **y()** (10 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **onmessage()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **Bs** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **t()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **xw()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.constructor()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.onmessage()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **N()** (11 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **o()** (11 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **C()** (10 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **M()** (9 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **P()** (9 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **H()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **nA()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **eA()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **JB()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **VQ()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **pg()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **e()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **o()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **KB()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **JB()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **e()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **cg()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **MA()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **M()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **uI()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **JB()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **Qi()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 
 ## Relationships
 
-- [Community 88](Community_88.md) (6 shared connections)
-- [Community 108](Community_108.md) (5 shared connections)
-- [Community 95](Community_95.md) (5 shared connections)
-- [Community 28](Community_28.md) (4 shared connections)
-- [Community 98](Community_98.md) (4 shared connections)
-- [Community 90](Community_90.md) (3 shared connections)
-- [Community 107](Community_107.md) (2 shared connections)
-- [Community 92](Community_92.md) (2 shared connections)
-- [Community 47](Community_47.md) (2 shared connections)
-- [Community 130](Community_130.md) (2 shared connections)
-- [Community 94](Community_94.md) (1 shared connections)
-- [Community 102](Community_102.md) (1 shared connections)
+- [Community 94](Community_94.md) (16 shared connections)
+- [Community 95](Community_95.md) (15 shared connections)
+- [Community 106](Community_106.md) (6 shared connections)
+- [Community 90](Community_90.md) (5 shared connections)
+- [Community 88](Community_88.md) (3 shared connections)
 
 ## Source Files
 
@@ -36,8 +41,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 45 (82%)
-- INFERRED: 10 (18%)
+- EXTRACTED: 53 (66%)
+- INFERRED: 27 (34%)
 - AMBIGUOUS: 0 (0%)
 
 ---

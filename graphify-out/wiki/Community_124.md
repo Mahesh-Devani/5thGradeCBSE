@@ -18,8 +18,8 @@
 
 - [Community 28](Community_28.md) (8 shared connections)
 - [Community 99](Community_99.md) (5 shared connections)
-- [Community 108](Community_108.md) (3 shared connections)
-- [Community 86](Community_86.md) (1 shared connections)
+- [Community 98](Community_98.md) (2 shared connections)
+- [Community 115](Community_115.md) (2 shared connections)
 
 ## Source Files
 
