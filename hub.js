@@ -1140,12 +1140,6 @@
     if (btnClose) btnClose.addEventListener('click', closeModal);
     if (btnDismiss) btnDismiss.addEventListener('click', closeModal);
 
-    if (modal) {
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
-      });
-    }
-
     if (sliderRate && labelRate) {
       sliderRate.addEventListener('input', () => {
         const v = parseFloat(sliderRate.value) || 1.0;

@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "hub.js": {
-    "mtime": 1797050795.3001802,
-    "seen": 1797050825.380688,
-    "ast_hash": "b471aa77e637db3a64167b2b2c093bbd",
+    "mtime": 1797051301.2481747,
+    "seen": 1797051318.468043,
+    "ast_hash": "5c5d48619753c0d9da2869948c0a7c75",
     "semantic_hash": ""
   },
   "maths/app.js": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1797050810.9101105,
-    "seen": 1797050825.380723,
-    "ast_hash": "0c4c8c11b25ae7b94986dea59f103774",
+    "mtime": 1797051289.1087224,
+    "seen": 1797051318.468077,
+    "ast_hash": "6c9d480e260ccfdfbc3450e2d8be6dfd",
     "semantic_hash": ""
   },
   "tests/__init__.py": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1797050810.8920867,
-    "seen": 1797050825.380738,
-    "ast_hash": "06e6f1a1db945a5997cfb26a8203c7d5",
+    "mtime": 1797051289.0919714,
+    "seen": 1797051318.4680908,
+    "ast_hash": "b972ecae9446f3e116778a90c2d40b23",
     "semantic_hash": ""
   },
   "maths/AGENTS.md": {
