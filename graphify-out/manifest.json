@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1797051289.1087224,
-    "seen": 1797051318.468077,
-    "ast_hash": "6c9d480e260ccfdfbc3450e2d8be6dfd",
+    "mtime": 1797055478.051169,
+    "seen": 1797055525.39044,
+    "ast_hash": "ba87142dbf01a71020dc5471ab1ad78b",
     "semantic_hash": ""
   },
   "tests/__init__.py": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "science/data/chapter_l11_rocks.js": {
-    "mtime": 1795280688.6275475,
-    "seen": 1795281281.973801,
-    "ast_hash": "dae704678ca286196e20d83c75010757",
+    "mtime": 1797055478.027815,
+    "seen": 1797055525.3904152,
+    "ast_hash": "44376ad31cc00b89eff570e083f8826a",
     "semantic_hash": ""
   },
   "science/data/chapter_l13_matter.js": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "science/data/chapter_l3_skeletal.js": {
-    "mtime": 1795280688.6269248,
-    "seen": 1795281281.973803,
-    "ast_hash": "9b873fd629b9dec919e424bc14d28990",
+    "mtime": 1797055478.001354,
+    "seen": 1797055525.3904169,
+    "ast_hash": "e7f4fd429e06f5f57bbcb7e0ae3cff2e",
     "semantic_hash": ""
   },
   "science/data/chapter_l4_nervous.js": {
@@ -1098,9 +1098,9 @@
     "semantic_hash": ""
   },
   "tests/test_subject_voice_hooks.py": {
-    "mtime": 1797015835.793398,
-    "seen": 1797015949.499186,
-    "ast_hash": "206773e079710c78919817e2dc6da99e",
+    "mtime": 1797055516.570684,
+    "seen": 1797055525.390444,
+    "ast_hash": "0151e0c93714dcd580ba846f37f1a3e8",
     "semantic_hash": ""
   },
   "tests/test_visual_adapter.py": {

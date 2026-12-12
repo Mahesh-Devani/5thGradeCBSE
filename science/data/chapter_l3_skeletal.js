@@ -428,11 +428,11 @@ const CHAPTER_L3_SKELETAL = {
         "Tendon and ligament",
         "Ligament and tendon"
       ],
-      "correct": 0,
-      "explanation": "Label M points to the tendon that firmly anchors the bicep muscle to the shoulder bone (scapula). Label N points to the cartilage pad at the elbow joint that prevents bone wear and reduces friction.",
-      "metacognitiveClue": "Remember the 3 Ts rule: Tendon connects Two Types (Muscle to Bone). Cartilage cushions bone ends at the joint.",
+      "correct": 2,
+      "explanation": "Label M points to the tendon that firmly anchors the bicep muscle to the shoulder bone. Label N points to the ligament holding bones together at the elbow joint.",
+      "metacognitiveClue": "Remember the 3 Ts rule: Tendon connects Two Types (Muscle to Bone). The 3 Ls rule: Ligament connects Like to Like (Bone to Bone).",
       "examTrap": "\u26a0\ufe0f Common Exam Trap: Do not confuse tendons (muscle-to-bone) with ligaments (bone-to-bone).",
-      "takeaway": "Tendon (M) anchors muscle to bone; Cartilage (N) lines the movable joint surface to prevent friction."
+      "takeaway": "Tendon (M) anchors muscle to bone; Ligament (N) connects bone to bone at the joint."
     },
     {
       "id": "l3_ws1_q2",
@@ -458,16 +458,16 @@ const CHAPTER_L3_SKELETAL = {
       "source": "Freedom International School \u2022 Worksheet I \u2022 Q3",
       "wsNumber": 1,
       "marks": "1 Mark",
-      "body": "The joint present in the human skeletal girdles (shoulder pectoral girdle and hip pelvic girdle) is a ball-and-socket joint that:",
+      "body": "The joint in the girdles is:",
       "options": [
-        "allows movement in only one direction",
-        "is completely immovable",
-        "allows movement in all directions (360\u00b0 rotary motion)",
-        "allows sliding in two fixed directions only"
+        "Movable",
+        "Immovable",
+        "Allows movement in one direction",
+        "Allows movement in all directions"
       ],
-      "correct": 2,
-      "explanation": "Both the pectoral (shoulder) and pelvic (hip) girdles feature ball-and-socket joints that allow the greatest freedom of movement of any joint \u2014 rotating smoothly in all directions (360\u00b0).",
-      "takeaway": "Girdle joints = Ball and socket = Full 360\u00b0 rotary movement in all planes."
+      "correct": 1,
+      "explanation": "The fused bones that form the girdles themselves (such as the fused pelvic girdle bones) are joined by immovable (fixed) joints to create a rigid weight-bearing ring, while limbs connect into their sockets via movable ball-and-socket joints.",
+      "takeaway": "The joint within the girdle bones is immovable (forming a rigid structural support ring)."
     },
     {
       "id": "l3_ws1_q4",
@@ -774,14 +774,14 @@ const CHAPTER_L3_SKELETAL = {
       "image": "images/l3_ws2_skull_neck_joints.png",
       "body": "Observe pictures 1 and 2 below showing joints in the human head and neck.<br>Identify the two joint types and their biological roles:",
       "options": [
-        "1: Immovable / Fixed joint (locks cranial plates together to protect brain); 2: Pivot joint (allows head to rotate side-to-side and tilt up-and-down).",
-        "1: Hinge joint (allows forehead to open); 2: Ball and socket joint (allows head to spin 360\u00b0 like a propeller).",
+        "1: Immovable joint (holds skull bones firmly together to protect brain); 2: Movable joint (lower jaw joint that helps us talk and chew our food).",
+        "1: Hinge joint (allows forehead to open); 2: Immovable joint (keeps teeth fused to the neck).",
         "1: Gliding joint; 2: Immovable joint.",
         "Both 1 and 2 are voluntary skeletal muscles."
       ],
       "correct": 0,
-      "explanation": "Picture 1 shows the cranial suture joints \u2014 Immovable (fixed) joints that fuse cranial bones together to protect the brain. Picture 2 shows the joint between the skull and the first two cervical vertebrae \u2014 a Pivot Joint allowing the head to turn left, right, up, and down.",
-      "takeaway": "Picture 1 = Immovable skull sutures (brain armor); Picture 2 = Pivot joint (head rotation)."
+      "explanation": "Picture 1 shows the cranial suture joints \u2014 Immovable joints that hold the skull bones firmly together to protect the brain. Picture 2 points to the Movable joint of the lower jaw (mandible) with the skull, which helps us talk and chew our food.",
+      "takeaway": "Picture 1 = Immovable joint (skull sutures protecting brain); Picture 2 = Movable joint (lower jaw for chewing & talking)."
     },
     {
       "id": "l3_ws2_q10",
@@ -810,14 +810,14 @@ const CHAPTER_L3_SKELETAL = {
       "image": "images/l3_ws3_full_skeleton.png",
       "body": "In the skeletal diagram below, observe bones <strong>A, B, C, D</strong> and joints <strong>P, Q, R, S</strong>.<br>Which option correctly identifies ALL labelled parts?",
       "options": [
-        "Bones: A-Ribs/Sternum, B-Backbone, C-Pelvis, D-Femur | Joints: P-Pivot (Neck), Q-Hinge (Elbow), R-Gliding (Wrist), S-Hinge (Knee)",
+        "Bones: A-Humerus, B-Sternum, C-Pelvic girdle, D-Femur | Joints: P-Pivot joint, Q-Ball and socket joint, R-Gliding joint, S-Hinge joint",
         "Bones: A-Femur, B-Pelvis, C-Ribs, D-Backbone | Joints: P-Hinge, Q-Pivot, R-Ball & Socket, S-Gliding",
         "Bones: A-Skull, B-Clavicle, C-Humerus, D-Tibia | Joints: P-Fixed, Q-Gliding, R-Hinge, S-Pivot",
-        "Bones: A-Sternum, B-Femur, C-Patella, D-Fibula | Joints: P-Gliding, Q-Pivot, R-Ball & Socket, S-Fixed"
+        "Bones: A-Ribs/Sternum, B-Backbone, C-Scapula, D-Fibula | Joints: P-Gliding, Q-Pivot, R-Ball & Socket, S-Fixed"
       ],
       "correct": 0,
-      "explanation": "Bones: A = Ribs / Sternum (chest shield), B = Backbone / Vertebral column, C = Pelvis / Pelvic girdle (hip), D = Femur (thigh bone). Joints: P = Pivot joint at neck, Q = Hinge joint at elbow, R = Gliding joint at wrist, S = Hinge joint at knee.",
-      "takeaway": "Bones: A-Ribs, B-Spine, C-Pelvis, D-Femur | Joints: P-Pivot, Q-Elbow hinge, R-Wrist gliding, S-Knee hinge."
+      "explanation": "Bones: A = Humerus (upper arm bone), B = Sternum (breastbone), C = Pelvic girdle (hip), D = Femur (thigh bone). Joints: P = Pivot joint (neck), Q = Ball and socket joint (hip), R = Gliding joint (wrist), S = Hinge joint (knee).",
+      "takeaway": "Bones: A-Humerus, B-Sternum, C-Pelvic girdle, D-Femur | Joints: P-Pivot, Q-Ball & socket, R-Gliding, S-Hinge."
     },
     {
       "id": "l3_ws3_q2",
@@ -952,14 +952,14 @@ const CHAPTER_L3_SKELETAL = {
       "image": "images/l3_ws3_joints_flowchart.png",
       "body": "Observe the flowchart below classifying joints based on movement.<br>Which sequence correctly completes blanks <strong>a, b, c, d, e, f</strong>?<br>\u2022 A place where two or more bones meet &rarr; <strong>a</strong><br>\u2022 Moves? NO &rarr; <strong>b</strong><br>\u2022 Moves? YES &rarr; <strong>c</strong><br>\u2022 Allows movement in one direction? YES &rarr; <strong>d</strong><br>\u2022 Allows movement in 360\u00b0? YES &rarr; <strong>e</strong><br>\u2022 It allows us to twist, bend and turn? YES &rarr; <strong>f</strong>",
       "options": [
-        "a: Joint, b: Immovable / Fixed joint, c: Movable joint, d: Hinge joint, e: Ball and socket joint, f: Pivot joint",
+        "a: Joint, b: Fixed joint / Immovable joint, c: Movable joint, d: Hinge joint, e: Ball and socket joint, f: Gliding joint",
         "a: Cartilage, b: Hinge joint, c: Tendon, d: Gliding joint, e: Pivot joint, f: Fixed joint",
         "a: Ligament, b: Movable joint, c: Fixed joint, d: Ball and socket, e: Hinge, f: Spine",
         "a: Muscle, b: Striated, c: Smooth, d: Cardiac, e: Tendon, f: Bone marrow"
       ],
       "correct": 0,
-      "explanation": "A place where two or more bones meet is a (a) Joint. If it does not move, it is an (b) Immovable (Fixed) Joint. If it moves, it is a (c) Movable Joint. Movement in one direction only = (d) Hinge Joint. Movement in 360\u00b0 = (e) Ball and Socket Joint. Twisting and rotational turning = (f) Pivot Joint.",
-      "takeaway": "a: Joint, b: Immovable/Fixed, c: Movable, d: Hinge, e: Ball and socket, f: Pivot."
+      "explanation": "A place where two or more bones meet is a (a) Joint. If it does not move, it is a (b) Fixed / Immovable Joint. If it moves, it is a (c) Movable Joint. Movement in one direction = (d) Hinge Joint. Movement in 360\u00b0 = (e) Ball and Socket Joint. Twisting, bending and turning = (f) Gliding Joint.",
+      "takeaway": "a: Joint, b: Fixed/Immovable, c: Movable, d: Hinge, e: Ball and socket, f: Gliding joint."
     },
     {
       "id": "l3_q1",

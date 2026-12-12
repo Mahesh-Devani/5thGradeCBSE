@@ -123,6 +123,29 @@ class TestSubjectVoiceHooks(unittest.TestCase):
             throw new Error('Invalid Science conversation item: ' + JSON.stringify(sample));
         }
 
+        // Verify corrected Freedom International School answer keys (L3 & L11)
+        var l3q1 = l3Items.find(function(it) { return it.id === 'l3_ws1_q1'; });
+        var l3q3 = l3Items.find(function(it) { return it.id === 'l3_ws1_q3'; });
+        var l3ws3q1 = l3Items.find(function(it) { return it.id === 'l3_ws3_q1'; });
+        var l3ws3q9 = l3Items.find(function(it) { return it.id === 'l3_ws3_q9'; });
+        if (!l3q1 || l3q1.expected !== 'Tendon and ligament') {
+            throw new Error('Expected l3_ws1_q1 answer Tendon and ligament, got: ' + JSON.stringify(l3q1));
+        }
+        if (!l3q3 || l3q3.expected !== 'Immovable') {
+            throw new Error('Expected l3_ws1_q3 answer Immovable, got: ' + JSON.stringify(l3q3));
+        }
+        if (!l3ws3q1 || l3ws3q1.expected.indexOf('A-Humerus') === -1 || l3ws3q1.expected.indexOf('Q-Ball and socket') === -1) {
+            throw new Error('Expected corrected labels on l3_ws3_q1, got: ' + JSON.stringify(l3ws3q1));
+        }
+        if (!l3ws3q9 || l3ws3q9.expected.indexOf('f: Gliding joint') === -1) {
+            throw new Error('Expected f: Gliding joint on l3_ws3_q9, got: ' + JSON.stringify(l3ws3q9));
+        }
+        var l11Items = window.getConversationItems('ch11_rocks');
+        var l11ws3 = l11Items.find(function(it) { return it.id === 'l11_ws3_q4'; });
+        if (!l11ws3 || l11ws3.expected.indexOf('Thermal electricity') === -1) {
+            throw new Error('Expected new L11 worksheet item l11_ws3_q4, got: ' + JSON.stringify(l11ws3));
+        }
+
         // Deterministic progress recording (no LLM stars)
         window.onConversationResult({ id: sample.id, verdict: 'correct', attempts: 1, hintsUsed: 0 });
         var saved = JSON.parse(localStorage.getItem('cbse5_science_active_state') || '{}');

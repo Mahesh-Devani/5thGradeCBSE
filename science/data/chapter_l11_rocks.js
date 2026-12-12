@@ -676,6 +676,262 @@ const CHAPTER_L11_ROCKS = {
         correct: 0,
         explanation: 'Bombay High is an offshore petroleum field located in the Arabian Sea off the Mumbai coast. Digboi in Assam is India’s (and Asia’s) oldest commercial oil field and operating refinery.',
         takeaway: 'Indian Oil Reserves: Bombay High (Mumbai coast offshore) & Digboi (Assam oldest onshore field).'
+      },
+      // --- FREEDOM INTERNATIONAL SCHOOL OFFICIAL WORKSHEET I, II & III ---
+      {
+        id: 'l11_ws1_q1',
+        category: 'mcq',
+        source: 'Freedom International School • Worksheet I • Q1',
+        wsNumber: 1,
+        marks: '1 Mark',
+        body: 'A student finds a smooth, round rock near a river. This shape is formed most likely due to:',
+        options: [
+          'Deposition',
+          'Erosion by flowing water',
+          'Cooling of magma',
+          'Heat and pressure'
+        ],
+        correct: 1,
+        explanation: 'Flowing river water tumbles and rubs rocks against one another over time, gradually wearing away sharp corners through water erosion to produce smooth, rounded river pebbles.',
+        takeaway: 'Smooth, round river rocks are shaped by erosion from flowing water.'
+      },
+      {
+        id: 'l11_ws1_q2',
+        category: 'mcq',
+        source: 'Freedom International School • Worksheet I • Q2',
+        wsNumber: 1,
+        marks: '1 Mark',
+        body: 'Lava from a volcano cools and hardens to form rocks. Later, these rocks break into small pieces and form layers.<br>What process of the rock cycle is shown here?',
+        options: [
+          'Melting → cooling → weathering',
+          'Melting → cooling → layering',
+          'Weathering → erosion → sedimentation',
+          'Cooling → melting → crystallizing'
+        ],
+        correct: 2,
+        explanation: 'Breaking down rocks into small pieces is weathering; carrying those fragments away is erosion; settling into flat layers is sedimentation.',
+        takeaway: 'Rock breakdown & layering sequence = Weathering → Erosion → Sedimentation.'
+      },
+      {
+        id: 'l11_ws1_q3',
+        category: 'mcq',
+        source: 'Freedom International School • Worksheet I • Q3',
+        wsNumber: 1,
+        marks: '1 Mark',
+        body: 'Wind and water break large rocks into smaller pieces over time. What is this process called?',
+        options: [
+          'Melting',
+          'Weathering',
+          'Cementing',
+          'Cooling'
+        ],
+        correct: 1,
+        explanation: 'Weathering is the slow wearing down and breaking of large rocks into smaller particles and sand by wind, flowing water, rain, and temperature changes.',
+        takeaway: 'Breaking large rocks into smaller pieces by wind & water = Weathering.'
+      },
+      {
+        id: 'l11_ws1_q4',
+        category: 'mcq',
+        source: 'Freedom International School • Worksheet I • Q4–Q5',
+        wsNumber: 1,
+        marks: '2 Marks',
+        body: 'When heat and pressure act on sedimentary rocks, they change into (1) ________ rock; when rocks melt into magma and cool down, magma becomes (2) ________ rock.',
+        options: [
+          '(1) Metamorphic rock, (2) Igneous rock',
+          '(1) Igneous rock, (2) Sedimentary rock',
+          '(1) Fossil rock, (2) Soil',
+          '(1) Sedimentary rock, (2) Metamorphic rock'
+        ],
+        correct: 0,
+        explanation: 'Intense heat and pressure transform sedimentary rocks into metamorphic rocks, whereas cooled and solidified magma or lava forms igneous rocks.',
+        takeaway: 'Heat & pressure → Metamorphic; Cooled magma → Igneous.'
+      },
+      {
+        id: 'l11_ws1_q5',
+        category: 'mcq',
+        source: 'Freedom International School • Worksheet I • Q6–Q8',
+        wsNumber: 1,
+        marks: '3 Marks',
+        body: 'Atul collected three rocks: one formed from lava, one from sand layers, and one modified by heat and pressure. What did he collect, and which type traps fossils?',
+        options: [
+          'All three types of rocks (igneous, sedimentary, metamorphic); layers of mud trapping dead plants and animals form fossils in sedimentary rocks.',
+          'Only igneous rocks; cooled magma traps living fossils.',
+          'Only metamorphic rocks; intense heat preserves soft plant fossils.',
+          'Only sedimentary rocks; minerals deep inside Earth melt into fossils.'
+        ],
+        correct: 0,
+        explanation: 'Lava rock = Igneous; sand layers = Sedimentary; altered by heat & pressure = Metamorphic. Fossils form when dead plants and animals get trapped inside mud/sediment layers.',
+        takeaway: 'Lava = Igneous | Sand layers = Sedimentary (with fossils) | Heat & pressure = Metamorphic.'
+      },
+      {
+        id: 'l11_ws1_q6',
+        category: 'whoami',
+        source: 'Freedom International School • Worksheet I • Q10a–d',
+        wsNumber: 1,
+        marks: '4 Marks',
+        body: 'Match the <strong>Who Am I?</strong> rock clues correctly:<br><strong>(a)</strong> Igneous rock formed deep inside Earth | <strong>(b)</strong> Energy source from dead plants & animals buried millions of years ago | <strong>(c)</strong> Place where minerals and ores are dug out:',
+        options: [
+          '(a) Intrusive igneous rock, (b) Coal, (c) Mines',
+          '(a) Extrusive igneous rock, (b) Marble, (c) Riverbanks',
+          '(a) Sedimentary rock, (b) Quartzite, (c) Volcanoes',
+          '(a) Slate, (b) Gneiss, (c) Soil horizons'
+        ],
+        correct: 0,
+        explanation: 'Intrusive igneous rocks solidify slowly underground (e.g., granite). Coal is an energy fossil fuel from buried ancient organisms. Minerals and ores are excavated from mines.',
+        takeaway: 'Deep igneous = Intrusive | Ancient energy fuel = Coal | Extraction excavation = Mines.'
+      },
+      {
+        id: 'l11_ws1_q7',
+        category: 'whoami',
+        source: 'Freedom International School • Worksheet I • Q10e–h',
+        wsNumber: 1,
+        marks: '4 Marks',
+        body: 'Identify these geological terms:<br><strong>(f)</strong> Mineral from which metals can be extracted | <strong>(h)</strong> Formed when lava cools quickly on the Earth’s surface:',
+        options: [
+          '(f) Ore, (h) Extrusive igneous rock',
+          '(f) Soil, (h) Intrusive igneous rock',
+          '(f) Limestone, (h) Sedimentary rock',
+          '(f) Coal, (h) Metamorphic rock'
+        ],
+        correct: 0,
+        explanation: 'An ore is a metal-bearing mineral/rock mined economically (e.g., Bauxite, Haematite). When molten lava cools rapidly on Earth’s surface, it forms extrusive igneous rock (e.g., basalt, pumice).',
+        takeaway: 'Metal-rich mineral = Ore | Surface-cooled lava rock = Extrusive igneous rock.'
+      },
+      {
+        id: 'l11_ws2_q1',
+        category: 'oddone',
+        source: 'Freedom International School • Worksheet II • Q3',
+        wsNumber: 2,
+        marks: '2 Marks',
+        body: 'Choose the <strong>odd one out</strong> and justify:<br><strong>Marble, Slate, Gneiss, Conglomerate</strong>',
+        options: [
+          'Conglomerate — Marble, slate, and gneiss are metamorphic rocks, whereas conglomerate is a sedimentary rock.',
+          'Marble — It is the only white igneous rock.',
+          'Slate — It is formed directly from cooled volcanic lava.',
+          'Gneiss — It is a fuel dug out from deep mines.'
+        ],
+        correct: 0,
+        explanation: 'Marble (from limestone), Slate (from shale), and Gneiss (from granite) are all metamorphic rocks. Conglomerate is a sedimentary rock composed of pebbles, gravel, and boulders cemented together.',
+        takeaway: 'Odd one out: Conglomerate (Sedimentary); Marble, Slate & Gneiss are Metamorphic.'
+      },
+      {
+        id: 'l11_ws2_q2',
+        category: 'mcq',
+        source: 'Freedom International School • Worksheet II • Q4g',
+        wsNumber: 2,
+        marks: '1 Mark',
+        body: 'The science and process of extracting metals from their ores and refining them for practical use is called:',
+        options: [
+          'Metallurgy',
+          'Sedimentation',
+          'Weathering',
+          'Compaction'
+        ],
+        correct: 0,
+        explanation: 'Metallurgy is the industrial and chemical process of extracting pure metals from their naturally occurring mineral ores and purifying them for manufacturing.',
+        takeaway: 'Extracting and refining metals from ores = Metallurgy.'
+      },
+      {
+        id: 'l11_ws2_q3',
+        category: 'scenario',
+        source: 'Freedom International School • Worksheet II • Q5 & Q7',
+        wsNumber: 2,
+        marks: '4 Marks',
+        body: 'Tim’s mother uses a porous stone that floats on water to scrub her feet, while the Taj Mahal is carved from a gleaming white rock altered from limestone.<br>Identify both rocks and their rock classes:',
+        options: [
+          'Foot scrubber = Pumice (Extrusive Igneous rock); Taj Mahal = Marble (Metamorphic rock formed from limestone).',
+          'Foot scrubber = Basalt (Sedimentary rock); Taj Mahal = Red Sandstone (Igneous rock).',
+          'Foot scrubber = Shale (Metamorphic rock); Taj Mahal = Chalk (Igneous rock).',
+          'Foot scrubber = Granite (Intrusive rock); Taj Mahal = Slate (Sedimentary rock).'
+        ],
+        correct: 0,
+        explanation: 'Pumice is an extrusive igneous rock riddled with tiny air pockets that make it less dense than water so it floats. White Marble is a metamorphic rock formed when sedimentary limestone undergoes intense heat and pressure.',
+        takeaway: 'Floating scrubber = Pumice (Igneous) | Taj Mahal = White Marble (Metamorphic).'
+      },
+      {
+        id: 'l11_ws2_q4',
+        category: 'compare',
+        source: 'Freedom International School • Worksheet II • Q8',
+        wsNumber: 2,
+        marks: '3 Marks',
+        body: 'In a quarry, students observed: <strong>Rock A</strong> formed from cooled lava, <strong>Rock B</strong> had layers containing fossils, and <strong>Rock C</strong> was formed when a rock underwent heat and pressure.<br>Identify Rocks A, B, and C with examples:',
+        options: [
+          'Rock A: Igneous (e.g., Basalt) | Rock B: Sedimentary (e.g., Sandstone) | Rock C: Metamorphic (e.g., Quartzite)',
+          'Rock A: Sedimentary (Shale) | Rock B: Igneous (Granite) | Rock C: Metamorphic (Chalk)',
+          'Rock A: Metamorphic (Marble) | Rock B: Igneous (Pumice) | Rock C: Sedimentary (Limestone)',
+          'Rock A: Igneous (Coal) | Rock B: Metamorphic (Gneiss) | Rock C: Igneous (Basalt)'
+        ],
+        correct: 0,
+        explanation: 'Cooled lava produces Igneous rocks (e.g., Basalt). Layered fossil-bearing rocks are Sedimentary (e.g., Sandstone). Heat and pressure convert pre-existing rocks into Metamorphic rocks (e.g., Quartzite).',
+        takeaway: 'Cooled lava → Igneous | Layered with fossils → Sedimentary | Heat & pressure → Metamorphic.'
+      },
+      {
+        id: 'l11_ws3_q1',
+        category: 'mcq',
+        source: 'Freedom International School • Worksheet III • Q I.1 & I.5',
+        wsNumber: 3,
+        marks: '2 Marks',
+        body: 'In the Rock Cycle flowchart:<br>• Magma cools to form <strong>P</strong><br>• Weathering and erosion (<strong>S</strong>) turn P into Sediments, which compact into <strong>Q</strong><br>• Heat & pressure convert Q into <strong>R</strong><br>Identify P, Q, R, and S:',
+        options: [
+          'P: Igneous rocks, Q: Sedimentary rocks, R: Metamorphic rocks, S: Weathering and erosion',
+          'P: Metamorphic rocks, Q: Igneous rocks, R: Sedimentary rocks, S: Cooling of lava',
+          'P: Sedimentary rocks, Q: Coal seams, R: Igneous rocks, S: Mining ores',
+          'P: Granite only, Q: Sand grains, R: Petroleum, S: Evaporation'
+        ],
+        correct: 0,
+        explanation: 'Magma cools into (P) Igneous rocks; (S) Weathering and erosion break down rocks into sediments that compress into (Q) Sedimentary rocks; Heat and pressure transform Q into (R) Metamorphic rocks.',
+        takeaway: 'Rock cycle: Magma → P (Igneous) → S (Weathering/erosion) → Sediments → Q (Sedimentary) → R (Metamorphic).'
+      },
+      {
+        id: 'l11_ws3_q2',
+        category: 'oddone',
+        source: 'Freedom International School • Worksheet III • Q I.2 & I.6',
+        wsNumber: 3,
+        marks: '2 Marks',
+        body: 'Find the <strong>odd one out</strong> among <strong>Limestone, Shale, Gneiss, Sandstone</strong>, and identify the rock used in glass and ceramic industries:',
+        options: [
+          'Odd one out: Gneiss (Metamorphic rock; others are sedimentary) | Glass & ceramic industry rock: Quartzite / quartz-rich Sandstone.',
+          'Odd one out: Limestone (Igneous rock) | Glass & ceramic rock: Pumice.',
+          'Odd one out: Sandstone (Metamorphic rock) | Glass & ceramic rock: Slate.',
+          'Odd one out: Shale (Volcanic lava) | Glass & ceramic rock: Coal.'
+        ],
+        correct: 0,
+        explanation: 'Gneiss is a metamorphic rock formed from granite, while limestone, shale, and sandstone are sedimentary rocks. Quartzite (from quartz-rich sandstone) is used in glass and ceramic industries.',
+        takeaway: 'Gneiss = Metamorphic odd-one-out; Quartzite (from quartz-rich sandstone) = Glass & ceramics.'
+      },
+      {
+        id: 'l11_ws3_q3',
+        category: 'compare',
+        source: 'Freedom International School • Worksheet III • Q II (Hampi)',
+        wsNumber: 3,
+        marks: '4 Marks',
+        body: 'Hampi temples in Karnataka use <strong>Closepet Granite</strong> for pillars and foundations, and softer <strong>Sandstone</strong> for intricate carvings.<br>How do these two rocks classify and form?',
+        options: [
+          'Granite = Igneous rock formed by slow cooling of magma beneath Earth’s surface (large crystals); Sandstone = Sedimentary rock formed by compaction and cementation of sand grains over time.',
+          'Granite = Sedimentary rock compacted from sand; Sandstone = Igneous rock cooled rapidly on ocean floors.',
+          'Granite = Metamorphic slate heated underground; Sandstone = Frozen volcano ash.',
+          'Both Granite and Sandstone are metamorphic limestone rocks formed by animal shells.'
+        ],
+        correct: 0,
+        explanation: 'Granite is an intrusive igneous rock that cooled slowly underground (allowing large mineral crystals to grow). Sandstone is a sedimentary rock formed from sand grains compacted and cemented over long periods.',
+        takeaway: 'Hampi: Closepet Granite (Slow underground magma cooling = Igneous) | Sandstone (Cemented sand = Sedimentary).'
+      },
+      {
+        id: 'l11_ws3_q4',
+        category: 'scenario',
+        source: 'Freedom International School • Worksheet III • Q III',
+        wsNumber: 3,
+        marks: '3 Marks',
+        body: 'Fossil fuel <strong>A</strong> formed from dead plant remains over millions of years under high temperature/pressure in condition <strong>B</strong> (lack of oxygen), first forming lumpy brown material <strong>C</strong> before turning into <strong>A</strong> used to generate energy <strong>D</strong>.<br>Identify A, B, C, and D:',
+        options: [
+          'A: Coal | B: Anaerobic conditions (absence of oxygen) | C: Peat | D: Thermal electricity',
+          'A: Granite | B: Ocean waves | C: Clay | D: Solar energy',
+          'A: Limestone | B: Rapid cooling | C: Lava | D: Wind power',
+          'A: Marble | B: High erosion | C: Gravel | D: Hydroelectricity'
+        ],
+        correct: 0,
+        explanation: 'Dead swamp vegetation buried under anaerobic conditions (B: lack of oxygen) turns first into Peat (C) and under heat & pressure compresses into Coal (A), which power plants burn to generate Thermal electricity (D).',
+        takeaway: 'Anaerobic conditions (no O₂) → Peat → Coal (A) → Thermal electricity (D).'
       }
     ]
   };
