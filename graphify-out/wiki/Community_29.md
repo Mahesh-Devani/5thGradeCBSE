@@ -4,10 +4,10 @@
 
 ## Key Concepts
 
-- **subprocess** (25 connections)
+- **subprocess** (27 connections)
+- **pathlib** (12 connections)
 - **run-regressions.py** (11 connections) — `run-regressions.py`
-- **pathlib** (11 connections)
-- **unittest** (10 connections)
+- **unittest** (11 connections)
 - **test_voice_grader.py** (8 connections) — `tests/test_voice_grader.py`
 - **ensure_ollama_ready()** (7 connections) — `scripts/ollama_bridge.py`
 - **test_conversation_audio.py** (7 connections) — `tests/test_conversation_audio.py`
@@ -36,6 +36,7 @@
 - [Community 49](Community_49.md) (18 shared connections)
 - [Community 103](Community_103.md) (9 shared connections)
 - [Community 10](Community_10.md) (7 shared connections)
+- [Community 119](Community_119.md) (4 shared connections)
 - [Community 112](Community_112.md) (3 shared connections)
 - [Community 73](Community_73.md) (3 shared connections)
 - [Community 120](Community_120.md) (3 shared connections)
@@ -56,7 +57,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 98 (100%)
+- EXTRACTED: 102 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

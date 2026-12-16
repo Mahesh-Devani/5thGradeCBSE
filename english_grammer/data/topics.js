@@ -574,5 +574,337 @@
       { type: 'mcq', question: '"I\'ve told you a thousand times to clean your room!" How many times did the parent probably say it?', options: ['Exactly 1000 times', 'Maybe 5-10 times, but it feels like a lot', 'Zero times', 'More than 1000 times'], correct: 1, explanation: 'Nobody counts to exactly 1000! The parent probably said it several times, but the hyperbole emphasizes their frustration.' },
       { type: 'mcq', question: 'Match the hyperbole to its real meaning: "I could sleep for a year."', options: ['I need exactly 365 days of sleep', 'I am very tired', 'I don\'t like being awake', 'I have insomnia'], correct: 1, explanation: 'Sleeping for a year is impossible! This hyperbole simply means "I am extremely tired." The exaggeration emphasizes the tiredness.' }
     ]
+  },
+
+  // ==================== TOPIC 8: INTERROGATIVE PRONOUNS ====================
+  interrogativePronouns: {
+    id: 'interrogativePronouns',
+    title: 'Interrogative Pronouns',
+    subtitle: 'The Mystery Question Askers ❓',
+    icon: '🕵️‍♀️',
+    color: '#06b6d4',
+    targetStars: 10,
+    examTraps: [
+      {
+        trap: 'Mixing up "who" (doer) with "whom" (receiver), especially after words like "to", "for", or "with".',
+        truth: 'Use the He / Him Trick! Answer the question in your mind: if "He/She" fits ("He won"), use WHO. If "Him/Her" fits ("You gave it to him"), use WHOM!'
+      },
+      {
+        trap: 'Confusing "whose" (ownership) with "who\'s" (short for "who is" or "who has").',
+        truth: 'Say "who is" out loud in the sentence! If "who is" makes sense ("Who is at the door?"), write WHO\'S. If you are asking who OWNS something ("Whose is this bottle?"), write WHOSE!'
+      },
+      {
+        trap: 'Calling "which" or "whose" a pronoun when a noun sits right next to it.',
+        truth: 'Pronouns stand ALONE ("Whose is this cap?"). If a noun immediately follows it ("Whose cap is this?"), it acts as an Interrogative Adjective describing the cap instead!'
+      }
+    ],
+    lesson: {
+      intro: 'Imagine walking into your classroom and finding a lost lunchbox on your bench! How do you start solving the mystery? You use an <strong>INTERROGATIVE PRONOUN</strong> — one of the 5 super question words (<strong>Who, Whom, Whose, Which, What</strong>) that sits right inside the empty chair of the missing person or thing!',
+      sections: [
+        {
+          title: '🪑 Meet the Empty-Chair Detectives (5 Question Pronouns)',
+          content: '<p>There are <strong>5 Interrogative Pronouns</strong>: <strong>Who, Whom, Whose, Which, What</strong>. Why are they called <em>pronouns</em>? Because each one sits in the empty spot where the answer noun will go!</p>',
+          examples: [
+            { text: '<span class="highlight">Who</span> rang the school bell? → Answer: <strong>Aarav</strong> rang the bell. ("Who" stood in for Aarav!)' },
+            { text: '<span class="highlight">What</span> is inside the parcel? → Answer: <strong>A storybook</strong> is inside. ("What" stood in for the storybook!)' },
+            { text: '<span class="highlight">Which</span> is your bicycle? → Answer: <strong>The blue one</strong> is mine.' }
+          ],
+          think: '💡 The Secret Test: Answer the question in one word. Because the question word stands in place of that noun, it works just like a pronoun!'
+        },
+        {
+          title: '🧑 The People Team: Who vs Whom vs Whose',
+          content: '<p>All three ask about people — but each plays a different role in the sentence. Use the <strong>He / Him / His Trick</strong>:</p>',
+          examples: [
+            { text: '<span class="highlight">Who</span> = the <strong>doer</strong> (replace with <strong>He / She</strong>): "<strong>Who</strong> baked these cookies?" → "<strong>She</strong> baked them!"' },
+            { text: '<span class="highlight">Whom</span> = the <strong>receiver</strong> (replace with <strong>Him / Her</strong>, often after <em>to, for, with</em>): "With <strong>whom</strong> did you walk?" → "With <strong>him</strong>!"' },
+            { text: '<span class="highlight">Whose</span> = the <strong>owner</strong> (replace with <strong>His / Hers</strong>): "I found a pencil box. <strong>Whose</strong> is this?" → "It is <strong>hers</strong>!"' }
+          ],
+          think: '💡 Notice the "M" in WhoM matches the "M" in HiM / TheM! If "him" fits, "whom" wins!'
+        },
+        {
+          title: '🍨 What vs Which: Big Universe vs Small Menu',
+          content: '<p>Both ask about things (and sometimes choices), so look at how many options exist:</p>',
+          examples: [
+            { text: '<span class="highlight">What</span> = <strong>open world</strong> (almost anything!): "<strong>What</strong> did you eat for breakfast?"' },
+            { text: '<span class="highlight">Which</span> = <strong>small menu / specific group</strong>: "Here are mango, chocolate, and vanilla. <strong>Which</strong> would you like?"' },
+            { text: '<span class="highlight">Which</span> can also ask about a specific group of people: "<strong>Which</strong> of the two runners arrived first?"' }
+          ],
+          think: '💡 Think of a restaurant: "What do you feel like eating?" (wide open!) vs "Which of these two desserts do you want?" (small menu!).'
+        },
+        {
+          title: '🚨 Pronoun or Adjective? Check the Neighbour!',
+          content: '<p>Careful! <strong>Whose, Which,</strong> and <strong>What</strong> are shape-shifters. Look right after the word:</p>',
+          examples: [
+            { text: '<strong>Standing ALONE</strong> (followed by a verb) = <span class="highlight">Interrogative Pronoun</span>: "<strong>Whose</strong> is that cricket bat?" / "<strong>Which</strong> tastes sweeter?"' },
+            { text: '<strong>Glued before a NOUN</strong> = <em>Interrogative Adjective</em>: "<strong>Whose bat</strong> is that?" / "<strong>Which mango</strong> tastes sweeter?"' },
+            { text: 'Also guard against <span class="highlight">Whose vs Who\'s</span>: "<strong>Who\'s</strong> (= Who is) cheering outside?" vs "<strong>Whose</strong> are these skates?"' }
+          ],
+          think: '💡 Just ask: Is a noun sitting directly next to the question word? If YES → it describes the noun (Adjective). If NO → it stands alone as a Pronoun!'
+        }
+      ]
+    },
+    exercises: [
+      { type: 'fill', question: '___ won the inter-school science quiz yesterday?', options: ['Who', 'Whom', 'Whose', 'Which'], correct: 0, explanation: 'Use the He/Him trick: "He won the quiz" fits, so the subject/doer pronoun is "Who"! "Whom" is only for objects/receivers, "Whose" asks about ownership, and "Which" picks from a limited choice.' },
+      { type: 'fill', question: 'With ___ did you share your tiffin during lunch break?', options: ['whom', 'who', 'whose', 'what'], correct: 0, explanation: 'After a preposition like "with", we need a receiver (object): "With him/her" → "whom"! Saying "With he" sounds wrong, which rules out "who".' },
+      { type: 'fill', question: '___ of these two routes reaches the railway station faster?', options: ['Which', 'What', 'Who', 'Whom'], correct: 0, explanation: 'When choosing from a small, known set ("these two routes"), use "Which"! "What" is for wide-open, unlimited questions, while "Who/Whom" ask about people.' },
+      { type: 'fill', question: 'Someone left a bright yellow umbrella by the door. ___ is it?', options: ['Whose', 'Who\'s', 'Whom', 'What'], correct: 0, explanation: 'This question asks who OWNS the umbrella, so we use the possessive pronoun "Whose"! "Who\'s" means "who is" ("Who is is it?" makes no sense).' },
+      { type: 'fill', question: '___ would you like to become when you grow up?', options: ['What', 'Which', 'Whom', 'Whose'], correct: 0, explanation: 'Career dreams have an open universe of answers (doctor, pilot, scientist, artist...), so "What" fits best! "Which" is only used when choosing from a small listed menu.' },
+      { type: 'fill', question: '___ are the new students sitting in the front row today?', options: ['Who', 'Whom', 'Whose', 'Which'], correct: 0, explanation: 'Answer with a pronoun: "They are the new students." Just like "who" works for "he/she", "who" also stands in for plural people ("they") as the subject.' },
+      { type: 'mcq', question: 'Which sentence uses an interrogative PRONOUN (and NOT an interrogative adjective)?', options: ['Which bat did you choose for the match?', 'Which is your favourite cricket bat?', 'Whose notebook is lying on the floor?', 'What colour is your school uniform?'], correct: 1, explanation: 'In "Which is your favourite cricket bat?", "Which" stands alone before the verb "is" — so it is a true Pronoun! In the other options, a noun sits right after the word ("Which bat", "Whose notebook", "What colour"), making them Interrogative Adjectives.' },
+      { type: 'mcq', question: 'Which sentence uses "whom" correctly?', options: ['Whom painted this colourful mural on the wall?', 'Whom is knocking on the staffroom door?', 'To whom did the principal hand the gold medal?', 'Whom bag got soaked in the rain?'], correct: 2, explanation: 'The principal handed the medal "to him/her" — the receiver after "to" — so "To whom" is correct! In options 1 and 2, the word is the doer ("He painted", "He is knocking"), needing "Who"; option 4 needs ownership ("Whose").' },
+      { type: 'mcq', question: 'Which sentence uses "whose" as an interrogative pronoun correctly?', options: ['Whose going to bring the basketball tomorrow?', 'There are two lunchboxes here. Whose is the red one?', 'Whose teacher is cheering the loudest?', 'I wonder whose coming to the picnic.'], correct: 1, explanation: '"Whose is the red one?" asks about ownership and stands alone before the verb "is"! Options 1 and 4 actually mean "Who is" (needs "Who\'s"), while Option 3 puts the noun "teacher" right after "Whose" (an adjective, not a pronoun).' },
+      { type: 'mcq', question: 'Which sentence asks an OPEN choice question rather than picking from a small menu?', options: ['Which of these three pens writes smoothest?', 'Which is heavier, the stone or the sponge?', 'What did grandma pack inside the picnic basket?', 'Which of your two cousins lives in Pune?'], correct: 2, explanation: '"What did grandma pack..." has open, unlimited possibilities (sandwiches, fruit, laddoos, juice...), so it uses "What". All three other options compare a tiny named set (three pens, stone vs sponge, two cousins), which takes "Which".' },
+      { type: 'fill', question: 'You phoned someone twice before assembly. ___ did you call?', options: ['Whom', 'Who', 'Whose', 'Which'], correct: 0, explanation: 'Rearrange the statement: "You called him/her." Because the missing person is the receiver (object) of "called", the formal correct pronoun is "Whom"!' },
+      { type: 'mcq', question: 'Which sentence is INCORRECT?', options: ['Who\'s baking the chocolate cake today?', 'By whom was this poem written?', 'Whose sitting on the last bench near the window?', 'Which of these library books is yours?'], correct: 2, explanation: '"Whose sitting..." is incorrect because the sentence asks "Who is sitting..." — it needs the contraction "Who\'s", not the ownership word "Whose"!' }
+    ]
+  },
+
+  // ==================== TOPIC 9: ORDER OF ADJECTIVES ====================
+  orderOfAdjectives: {
+    id: 'orderOfAdjectives',
+    title: 'Order of Adjectives',
+    subtitle: 'The Adjective Train Coach Order 🚃',
+    icon: '🚂',
+    color: '#f97316',
+    targetStars: 10,
+    examTraps: [
+      {
+        trap: 'Putting a Colour before a Size or Age (like "a blue tiny bird" or "a brown old coat").',
+        truth: 'Remember the Adjective Train! Size and Age always board BEFORE Colour. Say "a tiny blue bird" and "an old brown coat"!'
+      },
+      {
+        trap: 'Putting your Opinion AFTER a fact (like "a wooden lovely box").',
+        truth: 'Your personal Opinion ("lovely, tasty, funny, brave") ALWAYS rides right near the front — BEFORE Size, Age, Shape, Colour, Origin, or Material! Say "a lovely wooden box".'
+      },
+      {
+        trap: 'Pulling the Material word away from the Noun ("a cotton green kurta").',
+        truth: 'Think: what is the thing MADE OF? Material ("wooden, cotton, silk, brass, plastic") hugs the Noun closest at the back of the train! Say "a green cotton kurta".'
+      }
+    ],
+    lesson: {
+      intro: 'Why does <strong>"a tiny red balloon"</strong> sound completely natural, while <strong>"a red tiny balloon"</strong> feels upside-down? Because describing words follow a secret train order! Climb aboard the <strong>OSASCOMP Adjective Train</strong> — you\'ll never guess the order again!',
+      sections: [
+        {
+          title: '🚂 Meet the Adjective Train (Memory Code: O-S-A-S-C-O-M)',
+          content: '<p>When two or more adjectives ride in front of a noun, they line up in this exact train order: <strong>Opinion → Size → Age → Shape → Colour → Origin → Material (+ Noun)</strong>.</p><p>Fun Class 5 memory chant: <em>"<strong>O</strong>nly <strong>S</strong>illy <strong>A</strong>nts <strong>S</strong>ing <strong>C</strong>almly <strong>O</strong>n <strong>M</strong>ondays!"</em></p>',
+          examples: [
+            { text: '<strong>O</strong>pinion (what you think): <span class="highlight">lovely, tasty, cute, brilliant</span>' },
+            { text: '<strong>S</strong>ize → <strong>A</strong>ge → <strong>S</strong>hape: <span class="highlight">big</span> (Size) → <span class="highlight">old</span> (Age) → <span class="highlight">round</span> (Shape)' },
+            { text: '<strong>C</strong>olour → <strong>O</strong>rigin → <strong>M</strong>aterial: <span class="highlight">golden</span> (Colour) → <span class="highlight">Indian</span> (Origin) → <span class="highlight">brass</span> (Material) + <strong>lamp</strong>!' }
+          ],
+          think: '💡 The Big Secret: Adjectives go from MOST personal (your opinion!) to MOST permanent (what material the object is built out of right next to the noun!).'
+        },
+        {
+          title: '🎒 Front Coaches (1–4): Opinion, Size, Age, Shape',
+          content: '<p>Let\'s test the front half of the train! First share how you feel (<strong>Opinion</strong>), then measure it (<strong>Size</strong>), check its birthday (<strong>Age</strong>), and trace its outline (<strong>Shape</strong>).</p>',
+          examples: [
+            { text: '"Grandma has a <span class="highlight">lovely little old round</span> clock." (Opinion → Size → Age → Shape + noun)' },
+            { text: '"We saw a <span class="highlight">huge flat</span> rock near the waterfall." (Size → Shape + noun)' },
+            { text: '"Meera wrote in a <span class="highlight">neat new square</span> notebook." (Opinion → Age → Shape + noun)' }
+          ],
+          think: '💡 Ask yourself: "Can people argue about it?" If yes ("lovely, funny, delicious"), it is an Opinion — put it FIRST!'
+        },
+        {
+          title: '🎨 Back Coaches (5–7): Colour, Origin, Material',
+          content: '<p>The back coaches tell the facts locked into the object itself: <strong>Colour</strong> (paint/shade) → <strong>Origin</strong> (where it came from) → <strong>Material</strong> (what it is made of) + <strong>Noun</strong>!</p>',
+          examples: [
+            { text: '"Dad wears a <span class="highlight">white Indian cotton</span> kurta." (Colour → Origin → Material + noun)' },
+            { text: '"Rohan drinks milk from a <span class="highlight">blue ceramic</span> mug." (Colour → Material + noun)' },
+            { text: '"She unpacked a <span class="highlight">shiny red Japanese</span> toy train." (Opinion → Colour → Origin + noun)' }
+          ],
+          think: '💡 Picture making a shirt: first it is Cotton (Material, glued to "shirt"), maybe woven in India (Origin), and dyed White (Colour). Work backwards from the noun!'
+        },
+        {
+          title: '🔢 Engine Spot: Numbers Go First! (+ Comma Check)',
+          content: '<p>Where do counting numbers (<strong>two, three, five</strong>) or words like <strong>some / several</strong> go? Right at the very front — like the train engine pulling every adjective behind it!</p>',
+          examples: [
+            { text: '"<span class="highlight">Three cute tiny brown</span> puppies chased the ball." (Number → Opinion → Size → Colour)' },
+            { text: '"We bought <span class="highlight">two fresh green</span> apples." (Number → Age/Opinion → Colour)' },
+            { text: '<strong>No comma clutter:</strong> Different coach types ("tiny red cotton bag") usually glide together cleanly WITHOUT commas!' }
+          ],
+          think: '💡 Always put the number FIRST before Opinion, and check that the noun\'s Material stays touching the noun at the very end!'
+        }
+      ]
+    },
+    exercises: [
+      { type: 'fill', question: 'Riya adopted a ___ puppy from the animal shelter.', options: ['small brown', 'brown small', 'brown tiny', 'golden big'], correct: 0, explanation: 'Size comes BEFORE Colour on the Adjective Train! "Small" (Size) goes in front of "brown" (Colour) → "a small brown puppy". All other options put Colour before Size!' },
+      { type: 'fill', question: 'Grandma baked a ___ cake for my eleventh birthday.', options: ['delicious round', 'round delicious', 'chocolate delicious', 'huge delicious'], correct: 0, explanation: 'Opinion ALWAYS leads the facts! "Delicious" (Opinion) comes before "round" (Shape) and before Size ("huge") or Material/flavour ("chocolate").' },
+      { type: 'fill', question: 'We spotted ___ rabbits nibbling fresh carrots in the garden.', options: ['two cute white', 'cute two white', 'white two cute', 'cute white two'], correct: 0, explanation: 'Numbers sit at the engine front ("two"), followed by Opinion ("cute"), and then Colour ("white") → "two cute white rabbits"!' },
+      { type: 'fill', question: 'Our class visited an ___ temple during the heritage walk.', options: ['ancient Indian stone', 'Indian ancient stone', 'stone ancient Indian', 'ancient stone Indian'], correct: 0, explanation: 'Match the back coaches: Age ("ancient") → Origin ("Indian") → Material ("stone") + Noun ("temple"). Material always stays closest to the noun!' },
+      { type: 'fill', question: 'Arjun packed all his textbooks inside a ___ backpack.', options: ['brand-new blue canvas', 'blue brand-new canvas', 'canvas blue brand-new', 'blue canvas brand-new'], correct: 0, explanation: 'Age ("brand-new") → Colour ("blue") → Material ("canvas") + "backpack"! Putting Colour or Material ahead of Age breaks the natural train order.' },
+      { type: 'fill', question: 'Father displayed the science trophy on a ___ shelf.', options: ['lovely square wooden', 'square lovely wooden', 'wooden lovely square', 'lovely wooden square'], correct: 0, explanation: 'Opinion ("lovely") → Shape ("square") → Material ("wooden") + "shelf". Opinion comes first and Material hugs the noun!' },
+      { type: 'mcq', question: 'Which sentence puts the adjectives in the CORRECT order?', options: ['She wore a cotton pink pretty frock.', 'She wore a pink cotton pretty frock.', 'She wore a pretty pink cotton frock.', 'She wore a pretty cotton pink frock.'], correct: 2, explanation: '"Pretty pink cotton frock" follows Opinion ("pretty") → Colour ("pink") → Material ("cotton") + frock! All other choices swap Material or Colour ahead of Opinion or split Material from the noun.' },
+      { type: 'mcq', question: 'Which sentence is WRONG because the adjectives are in the wrong order?', options: ['I found an old silver coin under the rug.', 'He carried a plastic heavy red bucket.', 'Maya gave me two sweet juicy mangoes.', 'Look at that tiny black beetle on the leaf!'], correct: 1, explanation: '"A plastic heavy red bucket" breaks the train order because Material ("plastic") is stuck at the front! It should be "a heavy red plastic bucket" (Size/Weight → Colour → Material).' },
+      { type: 'mcq', question: 'In "a huge ancient round brass bell", what is the order of the four adjectives?', options: ['Shape → Colour → Age → Material', 'Size → Age → Shape → Material', 'Opinion → Size → Origin → Material', 'Age → Size → Material → Shape'], correct: 1, explanation: '"Huge" = Size, "ancient" = Age, "round" = Shape, and "brass" = Material! That matches S-A-S-M cleanly.' },
+      { type: 'mcq', question: 'In the phrase "three tall young Japanese players", where does the number "three" belong?', options: ['Right before the noun "players"', 'Between "tall" and "Japanese"', 'Right at the front before the Size adjective "tall"', 'After the Age adjective "young"'], correct: 2, explanation: 'Counting numbers always pull the Adjective Train right at the front, before Opinion, Size, and Age ("three tall young Japanese players").' },
+      { type: 'mcq', question: 'Which phrase correctly follows Opinion → Size → Colour?', options: ['a yellow charming tiny canary', 'a tiny yellow charming canary', 'a charming yellow tiny canary', 'a charming tiny yellow canary'], correct: 3, explanation: '"Charming" (Opinion) → "tiny" (Size) → "yellow" (Colour) + "canary"! Opinion leads, Size follows, and Colour rides third.' },
+      { type: 'mcq', question: 'Which type of adjective stays CLOSEST to the noun at the end of the chain?', options: ['Opinion (like lovely or tasty)', 'Size (like giant or tiny)', 'Colour (like green or purple)', 'Material (like wooden, cotton, or glass)'], correct: 3, explanation: 'Material is what the object is actually made of ("wooden table", "cotton shirt", "glass jar"), so it stays hugged closest right in front of the noun!' }
+    ]
+  },
+
+  // ==================== TOPIC 10: PLURAL POSSESSIVES ====================
+  pluralPossessives: {
+    id: 'pluralPossessives',
+    title: 'Plural Possessives',
+    subtitle: 'The Owner Tag Detective (\'s vs s\') 🏷️',
+    icon: '🏷️',
+    color: '#ec4899',
+    targetStars: 10,
+    examTraps: [
+      {
+        trap: 'Putting the apostrophe AFTER -s on irregular plurals like "childrens\'" or "mens\'".',
+        truth: 'First spell the full plural word! "Children", "men", "women", and "mice" do NOT end in -s — so add \'s at the end: children\'s, men\'s, women\'s, mice\'s!'
+      },
+      {
+        trap: 'Writing "boys\'s" or putting the apostrophe before s ("boy\'s") when talking about MANY boys.',
+        truth: 'Check how many owners! One boy → "boy\'s". Many boys (plural word "boys" already ends in -s!) → hang ONLY an apostrophe at the end: "boys\'".'
+      },
+      {
+        trap: 'Adding an apostrophe to plain plural nouns that do NOT own anything (like "Five dog\'s ran").',
+        truth: 'Ask: "Does this noun OWN something right next to it?" If NO, never invite an apostrophe! Write plain plural: "Five dogs ran."'
+      }
+    ],
+    lesson: {
+      intro: 'Whose boots are in the locker room — ONE player\'s, or ALL the boys\'? Moving one tiny apostrophe changes the whole picture! Meet the <strong>2-Step Owner Tag Trick</strong> so you never mix up <strong>\'s</strong> and <strong>s\'</strong> again.',
+      sections: [
+        {
+          title: '🏷️ Step 1: Spell the FULL Owner Word First!',
+          content: '<p>Before touching the apostrophe key, ask two questions: <strong>Who is the owner?</strong> and <strong>Is there ONE owner or MANY owners?</strong> Spell that exact word completely first!</p>',
+          examples: [
+            { text: '<strong>One girl</strong> owns a diary → spell <span class="highlight">girl</span> → add <strong>\'s</strong> → "the <strong>girl\'s</strong> diary".' },
+            { text: '<strong>Many girls</strong> share a hostel → spell <span class="highlight">girls</span> → already ends in <strong>s</strong> → add <strong>\'</strong> → "the <strong>girls\'</strong> hostel".' },
+            { text: 'Look at the difference: "my <span class="highlight">teacher\'s</span> desk" (1 teacher) vs "the <span class="highlight">teachers\'</span> staffroom" (all the teachers!).' }
+          ],
+          think: '💡 Golden Rule: Everything BEFORE the apostrophe tells you WHO owns it! If the letters before the apostrophe say "girl", there is 1 girl; if they say "girls", there are many!'
+        },
+        {
+          title: '✂️ Regular Plurals Ending in -s: Just Hang the Apostrophe (\')',
+          content: '<p>When a plural noun already ends in <strong>-s</strong> or <strong>-es</strong> (like <em>boys, birds, parents, babies, classes</em>), we avoid noisy double-s buzzes — just attach a single <strong>apostrophe (\')</strong> right after the <strong>s</strong>!</p>',
+          examples: [
+            { text: 'dogs → <span class="highlight">the dogs\' kennels</span> (many dogs share kennels)' },
+            { text: 'babies → <span class="highlight">the babies\' toys</span> (NOT "babie\'s"! First spell "babies", then add \')' },
+            { text: 'students → <span class="highlight">the students\' notebooks</span>' }
+          ],
+          think: '💡 Remember: Spell "ladies" completely BEFORE placing the mark → ladies\'. Never chop off the "s"!'
+        },
+        {
+          title: '🦸 Irregular Plurals (No -s!): Always Add \'s',
+          content: '<p>Some plurals transform completely without adding <strong>-s</strong> (<strong>children, men, women, mice, geese, sheep, people</strong>). Because they do NOT end in <strong>-s</strong>, they act just like singular words and take <strong>\'s</strong>!</p>',
+          examples: [
+            { text: 'children → <span class="highlight">the children\'s park</span> (NEVER "childrens\'" ❌)' },
+            { text: 'women → <span class="highlight">the women\'s marathon</span>' },
+            { text: 'mice → <span class="highlight">the mice\'s tiny footprints</span> | geese → <span class="highlight">the geese\'s honking</span>' }
+          ],
+          think: '💡 Check the last letter of the plural word: if there is NO "s" at the end ("children", "people"), it NEEDS "\'s"!'
+        },
+        {
+          title: '⚠️ Two Sneaky Apostrophe Traps: Plain Plurals & Its/It\'s',
+          content: '<p>Examiners love putting apostrophes where there is NO ownership at all — watch out for these two traps:</p>',
+          examples: [
+            { text: '<strong>Plain plural ≠ possessive:</strong> "Ten <span class="highlight">monkeys</span> jumped on the roof." (No ownership → ZERO apostrophes!)' },
+            { text: '<span class="highlight">Its</span> = belonging to it: "The cat licked <strong>its</strong> paws."' },
+            { text: '<span class="highlight">It\'s</span> = short for <strong>it is / it has</strong>: "<strong>It\'s</strong> raining outside!"' }
+          ],
+          think: '💡 Ask two checks: (1) What does it OWN? Nothing → no apostrophe! (2) Can I swap it with "it is"? Yes → write "it\'s"; No → write "its"!'
+        }
+      ]
+    },
+    exercises: [
+      { type: 'fill', question: 'The mall opened a bright new ___ play zone on the second floor.', options: ['children\'s', 'childrens\'', 'childrens\'s', 'children'], correct: 0, explanation: '"Children" is already plural and does NOT end in -s, so we add \'s → "children\'s"! "Childrens\'" is wrong because "childrens" isn\'t an English word.' },
+      { type: 'fill', question: 'All twelve football players left their muddy boots in the ___ locker room.', options: ['boys\'', 'boy\'s', 'boys\'s', 'boys'], correct: 0, explanation: 'All twelve players share the locker room (plural!), and "boys" already ends in -s — so simply add an apostrophe after the s → "boys\'"! "Boy\'s" means just one boy.' },
+      { type: 'fill', question: 'Please submit the class attendance registers inside the ___ staffroom.', options: ['teachers\'', 'teacher\'s', 'teachers\'s', 'teachers'], correct: 0, explanation: 'A staffroom belongs to ALL the teachers (plural). Spell "teachers" + hang \' after the s → "teachers\'"!' },
+      { type: 'fill', question: 'The Indian ___ cricket team celebrated their thrilling World Cup victory.', options: ['women\'s', 'womens\'', 'woman\'s', 'womans\''], correct: 0, explanation: 'A cricket team has many women! "Women" is an irregular plural without an -s at the end, so it takes \'s → "women\'s".' },
+      { type: 'fill', question: 'My mother picked out a blue leather handbag from the ___ section.', options: ['ladies\'', 'lady\'s', 'ladie\'s', 'ladiess\''], correct: 0, explanation: 'Step 1: Spell the full plural of "lady" → "ladies". Step 2: Because "ladies" already ends in -s, add only the apostrophe after -s → "ladies\'"!' },
+      { type: 'fill', question: 'Those tiny footprints near the biscuit tin look like ___ tracks.', options: ['mice\'s', 'mices\'', 'mouse\'s', 'mices'], correct: 0, explanation: 'The plural of "mouse" is "mice" (irregular plural with no -s). Add \'s directly to "mice" → "mice\'s"!' },
+      { type: 'mcq', question: 'Which sentence shows that a garden belongs to MANY girls?', options: ['We watered the flowers in the girl\'s garden.', 'We watered the flowers in the girls\' garden.', 'We watered the flowers in the girls garden.', 'We watered the flowers in the girls\'s garden.'], correct: 1, explanation: '"The girls\' garden" has the full plural "girls" BEFORE the apostrophe, showing multiple owners! "Girl\'s" means only one girl, and "girls" without an apostrophe forgets the owner mark.' },
+      { type: 'mcq', question: 'Which sentence uses a plural possessive apostrophe INCORRECTLY?', options: ['The puppies\' baskets were lined with warm blankets.', 'The horses\' stable needs fresh hay tonight.', 'Five puppy\'s chased a red rubber ball across the lawn.', 'The parents\' meeting starts at nine in the morning.'], correct: 2, explanation: '"Five puppy\'s chased..." is WRONG! Here "puppies" aren\'t owning anything — they are just multiple puppies doing the action, so it should be the plain plural "Five puppies chased..." with no apostrophe!' },
+      { type: 'mcq', question: 'Which sentence correctly uses an irregular plural possessive?', options: ['Please wait near the mens\' jacket counter.', 'The geese\'s loud honking woke up the whole farmhouse.', 'All the childrens\' paintings hung along the corridor.', 'Look at the sheeps\' soft wool coats!'], correct: 1, explanation: 'Irregular plurals without -s ("geese", "men", "children", "sheep") take \'s! So "geese\'s" is right, whereas "mens\'", "childrens\'", and "sheeps\'" wrongly put s\' on irregular plurals.' },
+      { type: 'mcq', question: '"The happy monkeys wagged their long tails." Should there be an apostrophe in "monkeys" or "tails"?', options: ['Yes — write monkey\'s because they own tails', 'Yes — write tails\' at the end of the sentence', 'Yes — write monkeys\' before wagged', 'No — both are plain plural nouns, so neither needs an apostrophe'], correct: 3, explanation: 'Neither noun is placed in front of an owned item ("monkeys" is the subject doing the wagging, and "tails" is the object). Plain plurals never take apostrophes!' },
+      { type: 'mcq', question: 'How do you write: (1) a notebook belonging to ONE student, and (2) a library belonging to MANY students?', options: ['student\'s notebook; students\' library', 'students\' notebook; student\'s library', 'students notebook; students\'s library', 'student\'s notebook; student\'s library'], correct: 0, explanation: 'One student → "student\'s" (singular + \'s). Many students → "students\'" (full plural ending in -s + \'). Check what sits BEFORE the apostrophe!' },
+      { type: 'mcq', question: 'Which sentence correctly uses "its" and "it\'s"?', options: ['The puppy wagged it\'s tail because its happy.', 'The puppy wagged its tail because it\'s happy.', 'The puppy wagged its\' tail because its happy.', 'The puppy wagged it\'s tail because it\'s happy.'], correct: 1, explanation: '"Its tail" = the tail belonging to the puppy (possessive, NO apostrophe!). "It\'s happy" = "It is happy" (contraction with apostrophe!). And "its\'" is never a real word.' }
+    ]
+  },
+
+  // ==================== TOPIC 11: MODAL VERBS ====================
+  modalVerbs: {
+    id: 'modalVerbs',
+    title: 'Modal Verbs',
+    subtitle: 'The Mood & Helper Boosters 🎯',
+    icon: '⚡',
+    color: '#22c55e',
+    targetStars: 10,
+    examTraps: [
+      {
+        trap: 'Adding "-s", "-ed", "-ing", or "to" around a modal verb (like "He cans swim" or "She must to study").',
+        truth: 'Remember the Modal Golden Rule! Modals are unchanging helpers: NEVER add "-s" to the modal ("he can", NOT "he cans"), and keep the main verb completely plain with NO "to" and NO "-s/-ed" ("must study", NOT "must to study" or "can swims")!'
+      },
+      {
+        trap: 'Mixing up friendly advice ("should") with a strict, compulsory rule ("must").',
+        truth: 'Ask: "Can I skip this?" Good advice for health or manners = SHOULD ("You should brush twice"). A strict law or safety command = MUST ("Riders must wear helmets").'
+      },
+      {
+        trap: 'Using "could" only for past ability and forgetting it makes requests extra polite.',
+        truth: '"Could" works in TWO places: (1) Past ability ("When I was five, I could ride a tricycle") and (2) Polite requests right now ("Could you please pass the ruler?").'
+      }
+    ],
+    lesson: {
+      intro: 'Every action verb tells us <em>what</em> happens (run, read, wait). But what if you want to show <strong>ability, polite permission, possibility, smart advice, or a strict rule</strong>? Plug in a <strong>MODAL VERB</strong> (<strong>can, could, may, might, must, should, will, would</strong>) like a mood booster!',
+      sections: [
+        {
+          title: '⚡ What Is a Modal Verb? (+ The Modal Golden Rule!)',
+          content: '<p>Modal verbs sit right BEFORE the main action verb to show the speaker\'s mood or attitude. And they obey ONE unbreakable <strong>Golden Rule</strong>: <em>Modals stay plain, and the verb after them stays plain too!</em></p>',
+          examples: [
+            { text: '<strong>Formula:</strong> Subject + <span class="highlight">Modal</span> + <strong>Plain Base Verb</strong> (no -s, no -ed, no "to"!)' },
+            { text: '✅ She <span class="highlight">can play</span> the flute. (❌ NEVER "She cans play", ❌ NEVER "She can plays"!)' },
+            { text: '✅ Everyone <span class="highlight">must follow</span> queue rules. (❌ NEVER "must to follow"!)' }
+          ],
+          think: '💡 Check for two traps fast: (1) Did someone stick "-s" on the modal? (2) Did someone sneak "to", "-s", or "-ed" onto the verb right after it?'
+        },
+        {
+          title: '💪 Ability & Polite Permission: Can, Could, May',
+          content: '<p>Choosing between <strong>can, could,</strong> and <strong>may</strong> depends on ability vs politeness:</p>',
+          examples: [
+            { text: '<span class="highlight">Can</span> = <strong>ability right now</strong> (or casual permission with friends): "Dolphins <strong>can</strong> swim fast."' },
+            { text: '<span class="highlight">Could</span> = <strong>past ability</strong> ("At age four, I <strong>could</strong> tie my shoelaces") OR <strong>polite request</strong> ("<strong>Could</strong> you help me carry these charts?").' },
+            { text: '<span class="highlight">May</span> = <strong>formal polite permission</strong> with teachers/elders: "<strong>May</strong> I enter the classroom, Ma\'am?"' }
+          ],
+          think: '💡 Remember classroom manners: speaking to a teacher or principal? "May I..." or "Could you please..." sounds extra respectful!'
+        },
+        {
+          title: '🧭 Smart Advice vs Strict Duty: Should vs Must',
+          content: '<p>Both tell someone what to do — look at how strong the rule is:</p>',
+          examples: [
+            { text: '<span class="highlight">Should</span> = <strong>wise advice / good habit</strong>: "You <strong>should</strong> drink plenty of water in summer."' },
+            { text: '<span class="highlight">Must</span> = <strong>strict rule / duty / strong necessity</strong>: "All vehicles <strong>must</strong> stop at the red signal."' },
+            { text: '<span class="highlight">Must not (mustn\'t)</span> = forbidden rule: "You <strong>must not</strong> run inside the science lab."' }
+          ],
+          think: '💡 Ask: "Is it helpful advice or a non-negotiable safety/school rule?" Advice → SHOULD. Must-obey rule → MUST!'
+        },
+        {
+          title: '🌤️ Possibility, Promises & Offers: Might, May, Will, Would',
+          content: '<p>Watch how modals look into the future or express uncertainty:</p>',
+          examples: [
+            { text: '<span class="highlight">May / Might</span> = <strong>possibility (maybe!)</strong>: "Take a raincoat — it <strong>might</strong> drizzle this evening."' },
+            { text: '<span class="highlight">Will</span> = <strong>promise or definite future plan</strong>: "I <strong>will</strong> finish my geography map before dinner."' },
+            { text: '<span class="highlight">Would</span> = <strong>courteous offer or polite wish</strong>: "<strong>Would</strong> you like a glass of fresh nimbu pani?"' }
+          ],
+          think: '💡 Seeing dark clouds without being 100% sure? Pick "might/may" (possibility), NOT "must" or "will"!'
+        }
+      ]
+    },
+    exercises: [
+      { type: 'fill', question: '___ I sharpen my pencil at the dustbin, Ma\'am?', options: ['May', 'Must', 'Will', 'Might'], correct: 0, explanation: 'Asking formal polite permission from a teacher calls for "May I..."! "Must" gives a command, "Will" asks about future prediction, and "Might" is for possibility.' },
+      { type: 'fill', question: 'Every driver ___ stop completely when the traffic signal turns red.', options: ['must', 'might', 'could', 'would'], correct: 0, explanation: 'Stopping at a red light is a strict, compulsory safety law — not optional! That strong obligation requires "must".' },
+      { type: 'fill', question: 'You look tired after practice; you ___ get a good night\'s sleep.', options: ['should', 'mustn\'t', 'may', 'would'], correct: 0, explanation: 'This is warm, helpful advice ("get a good night\'s sleep"), so "should" fits best! "Mustn\'t" means forbidden, "may" is permission/chance, and "would" doesn\'t express advice.' },
+      { type: 'fill', question: 'Pack an umbrella just in case — those grey clouds mean it ___ rain later.', options: ['might', 'must', 'should', 'can\'t'], correct: 0, explanation: 'Weather with grey clouds is uncertain ("maybe"), so "might" expresses possibility cleanly! "Must" would mean a command or certainty, and "should" is advice.' },
+      { type: 'fill', question: 'When my grandfather was ten years old, he ___ swim across the wide pond easily.', options: ['could', 'can', 'may', 'must'], correct: 0, explanation: 'Notice the past clue "When my grandfather was ten years old"! Past ability uses "could" (not "can", which is present ability).' },
+      { type: 'fill', question: 'A cheetah ___ sprint faster than almost any other animal on land.', options: ['can', 'mightn\'t', 'would', 'should'], correct: 0, explanation: 'Cheering on a cheetah\'s real-world natural ability right now takes "can"!' },
+      { type: 'mcq', question: 'Which sentence obeys the Modal Golden Rule?', options: ['Rohan cans solve tricky maths puzzles fast.', 'Rohan can solves tricky maths puzzles fast.', 'Rohan can to solve tricky maths puzzles fast.', 'Rohan can solve tricky maths puzzles fast.'], correct: 3, explanation: 'After any modal ("can"), keep both the modal AND the main verb completely plain ("can solve")! Adding "-s" to the modal ("cans"), "-s" to the verb ("solves"), or "to" ("can to solve") breaks the Golden Rule.' },
+      { type: 'mcq', question: 'Which sentence makes the most POLITE request to a classmate or librarian?', options: ['Must you give me that atlas right now!', 'Could you please pass me the atlas?', 'You might give me the atlas.', 'Should you pass me the atlas?'], correct: 1, explanation: '"Could you please..." is the classic polite way to ask for help or an item! "Must" sounds bossy/demanding, and "might/should" do not fit a polite request here.' },
+      { type: 'mcq', question: 'Which sentence shows an urgent RULE or safety duty rather than gentle advice?', options: ['You should read a storybook before bed.', 'Passengers must fasten their seatbelts during take-off.', 'You might try the green mango chutney.', 'We could plant marigolds along the fence.'], correct: 1, explanation: 'Fastening seatbelts during take-off is a strict safety requirement ("must"). The others express gentle advice ("should"), a suggestion ("might"), or a possibility ("could").' },
+      { type: 'mcq', question: 'Which sentence shows PAST ability?', options: ['Aarav can juggle three oranges today.', 'May I borrow your compass for a minute?', 'Meera could read thick storybooks before she turned eight.', 'It might snow in Shimla tomorrow night.'], correct: 2, explanation: '"Before she turned eight" points to the past, and "could read" expresses ability Meera had back then! Option 1 is present ability ("can"), Option 2 is permission ("may"), and Option 4 is future possibility ("might").' },
+      { type: 'mcq', question: 'Which sentence is INCORRECT?', options: ['We should never waste clean drinking water.', 'My sister must to finish her science chart tonight.', 'Would you like another piece of watermelon?', 'All students will assemble in the courtyard at 8 a.m.'], correct: 1, explanation: '"My sister must to finish..." breaks the Modal Golden Rule! Never place "to" between a modal ("must") and its main verb — write "must finish" instead.' },
+      { type: 'mcq', question: 'Which sentence uses "would" as a polite offer?', options: ['Would you like an extra glass of cold lemonade?', 'She would rather stay in class.', 'Birds can fly thousands of kilometres south.', 'You must wash your hands before eating lunch.'], correct: 0, explanation: '"Would you like..." is a warm, courteous way to offer food or help to someone!' }
+    ]
   }
 };

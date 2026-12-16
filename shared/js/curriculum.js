@@ -114,8 +114,8 @@
           icon: '📝',
           theme: 'theme-blue',
           url: 'english_grammer/index.html',
-          desc: 'Master Articles (A, An, The), Simple Tenses, Continuous Tenses, Personification, Perfect Tenses & Hyperbole with real-time feedback.',
-          tags: ['✅ 7 Topics', '📖 Visual Rules', '❓ Multiple Choice', '⚡ Speed Challenge'],
+          desc: 'Master Articles, Tenses, Interrogative Pronouns, Order of Adjectives, Plural Possessives, Modal Verbs, Personification & Hyperbole.',
+          tags: ['✅ 11 Topics', '📖 Visual Rules', '❓ Multiple Choice', '⚡ Speed Challenge'],
           ready: true
         },
         {

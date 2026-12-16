@@ -36,14 +36,14 @@ RESET = '\033[0m'
 
 # Mapping from source file patterns to test modules
 FILE_TO_TESTS_MAP = {
-    'check-invariants.py': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio', 'tests.test_visual_adapter', 'tests.test_ollama_bridge', 'tests.test_subject_voice_hooks'],
-    'tests/': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio', 'tests.test_visual_adapter', 'tests.test_ollama_bridge', 'tests.test_subject_voice_hooks'],
+    'check-invariants.py': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio', 'tests.test_visual_adapter', 'tests.test_ollama_bridge', 'tests.test_subject_voice_hooks', 'tests.test_english_topics'],
+    'tests/': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_conversation_audio', 'tests.test_visual_adapter', 'tests.test_ollama_bridge', 'tests.test_subject_voice_hooks', 'tests.test_english_topics'],
     'scripts/': ['tests.test_invariants', 'tests.test_ollama_bridge'],
     'styles.css': ['tests.test_invariants'],
     'maths/': ['tests.test_invariants', 'tests.test_milestones'],
     'science/': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_subject_voice_hooks'],
     'sst_chapters/': ['tests.test_invariants', 'tests.test_milestones', 'tests.test_subject_voice_hooks'],
-    'english_grammer/': ['tests.test_invariants', 'tests.test_voice_grader', 'tests.test_conversation'],
+    'english_grammer/': ['tests.test_invariants', 'tests.test_voice_grader', 'tests.test_conversation', 'tests.test_english_topics'],
     'hindi_vyakaran/': ['tests.test_invariants', 'tests.test_subject_voice_hooks'],
     'general_knowledge/': ['tests.test_invariants'],
     'social_sicence_maps/': ['tests.test_invariants', 'tests.test_subject_voice_hooks'],
@@ -61,6 +61,7 @@ ALL_TEST_MODULES = [
     'tests.test_visual_adapter',
     'tests.test_ollama_bridge',
     'tests.test_subject_voice_hooks',
+    'tests.test_english_topics',
 ]
 
 

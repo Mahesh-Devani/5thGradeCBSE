@@ -1,29 +1,43 @@
 # Community 108
 
-> 8 nodes
+> 11 nodes
 
 ## Key Concepts
 
-- **🎯 Pedagogical Deep Dive: Topic 7 (Fractions Master)** (8 connections) — `maths/README.md`
-- **1. 🍕 Visual Foundations: The Golden Law of Equal Partitioning** (1 connections) — `maths/README.md`
-- **2. ⚖️ Proper, Improper & Mixed Numbers** (1 connections) — `maths/README.md`
-- **3. 🔍 Equivalence & 3 "No-Pen" Comparison Shortcuts** (1 connections) — `maths/README.md`
-- **4. ➕ Addition & Subtraction: Denominators NEVER Add!** (1 connections) — `maths/README.md`
-- **5. ✖️ "Of", Slicing a Slice & Cross-Cancellation** (1 connections) — `maths/README.md`
-- **6. ➗ Reciprocals & The Measurement Model** (1 connections) — `maths/README.md`
-- **7. ⭐ 3-Star Mastery Track** (1 connections) — `maths/README.md`
+- **.preparePrefillInput()** (11 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.prefill()** (9 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **YC()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **rC** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **gw()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.prefillStep()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.getFinishReason()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **Ao** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.getConversationObject()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 
 ## Relationships
 
-- [Community 9](Community_9.md) (1 shared connections)
+- [Community 101](Community_101.md) (6 shared connections)
+- [Community 28](Community_28.md) (5 shared connections)
+- [Community 75](Community_75.md) (4 shared connections)
+- [Community 96](Community_96.md) (4 shared connections)
+- [Community 47](Community_47.md) (4 shared connections)
+- [Community 100](Community_100.md) (2 shared connections)
+- [Community 105](Community_105.md) (1 shared connections)
+- [Community 106](Community_106.md) (1 shared connections)
+- [Community 130](Community_130.md) (1 shared connections)
+- [Community 116](Community_116.md) (1 shared connections)
+- [Community 99](Community_99.md) (1 shared connections)
+- [Community 27](Community_27.md) (1 shared connections)
 
 ## Source Files
 
-- `maths/README.md`
+- `shared/vendor/web-llm-0.2.89.mjs`
 
 ## Audit Trail
 
-- EXTRACTED: 8 (100%)
+- EXTRACTED: 44 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

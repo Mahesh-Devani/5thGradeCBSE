@@ -30,10 +30,9 @@
 
 ## Relationships
 
-- [Community 98](Community_98.md) (12 shared connections)
-- [Community 28](Community_28.md) (4 shared connections)
+- [Community 100](Community_100.md) (12 shared connections)
+- [Community 28](Community_28.md) (5 shared connections)
 - [Community 75](Community_75.md) (2 shared connections)
-- [Community 101](Community_101.md) (1 shared connections)
 
 ## Source Files
 

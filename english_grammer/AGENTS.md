@@ -74,8 +74,8 @@ Do **NOT** rename, remove, or alter the IDs of these DOM elements. They are hard
 ## 3. Modular Data Architecture
 
 The curriculum datasets and 10-star milestones reside in `english_grammer/data/`:
-- `data/topics.js` (`TOPIC_DATA`: Articles, Simple Tenses, Continuous Tenses, Personification, Present Perfect, Past Perfect, Hyperbole)
-- `data/milestones.js` (`TOPIC_MILESTONES`: 10 progressive mastery milestones per topic)
+- `data/topics.js` (`TOPIC_DATA`: Articles, Simple Tenses, Continuous Tenses, Personification, Present Perfect, Past Perfect, Hyperbole, Interrogative Pronouns, Order of Adjectives, Plural Possessives, Modal Verbs)
+- `data/milestones.js` (`TOPIC_MILESTONES`: 10 progressive mastery milestones per topic; 110 total stars)
 
 > [!IMPORTANT]
 > **AI Token Optimization Rule**: When editing lessons, exercises, or exam traps, ALWAYS edit `english_grammer/data/topics.js` or `data/milestones.js` directly. Never add static curriculum data to `app.js`.

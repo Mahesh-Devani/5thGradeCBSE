@@ -4,7 +4,7 @@
 
 ## Key Concepts
 
-- **tempfile** (14 connections)
+- **tempfile** (16 connections)
 - **TestConversationEngine** (11 connections) — `tests/test_conversation.py`
 - **run_jsc_simulation()** (11 connections) — `tests/test_conversation.py`
 - **test_conversation.py** (7 connections) — `tests/test_conversation.py`
@@ -33,6 +33,7 @@
 
 - [Community 29](Community_29.md) (9 shared connections)
 - [Community 49](Community_49.md) (2 shared connections)
+- [Community 119](Community_119.md) (2 shared connections)
 - [Community 112](Community_112.md) (1 shared connections)
 - [Community 73](Community_73.md) (1 shared connections)
 - [Community 120](Community_120.md) (1 shared connections)
@@ -45,7 +46,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 48 (100%)
+- EXTRACTED: 50 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

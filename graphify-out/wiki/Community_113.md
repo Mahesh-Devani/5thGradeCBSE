@@ -1,26 +1,37 @@
 # Community 113
 
-> 5 nodes
+> 11 nodes
 
 ## Key Concepts
 
-- **📐 Pedagogical Deep Dive: Topic 5 (Geometry, Shapes & Angles)** (5 connections) — `maths/README.md`
-- **1. 🍕 The Polygons Triangulation Secret: $(n - 2) \times 180^\circ$** (1 connections) — `maths/README.md`
-- **2. 🔺 Triangle Classification: By Angles & By Sides** (1 connections) — `maths/README.md`
-- **3. ⬠ Rhombus vs. Trapezium: The Key Distinctions** (1 connections) — `maths/README.md`
-- **4. 🧮 Missing Angles: Quadrilateral (360°) & Parallelogram Properties** (1 connections) — `maths/README.md`
+- **.getImageEmbeddings()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.getInputData()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **qD** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **rE** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **eG()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.calculateCropShape()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.computeImageEmbedSize()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.calculateResizeShape()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **ow()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 
 ## Relationships
 
-- [Community 9](Community_9.md) (1 shared connections)
+- [Community 96](Community_96.md) (5 shared connections)
+- [Community 28](Community_28.md) (4 shared connections)
+- [Community 106](Community_106.md) (3 shared connections)
+- [Community 100](Community_100.md) (3 shared connections)
+- [Community 27](Community_27.md) (2 shared connections)
+- [Community 88](Community_88.md) (1 shared connections)
 
 ## Source Files
 
-- `maths/README.md`
+- `shared/vendor/web-llm-0.2.89.mjs`
 
 ## Audit Trail
 
-- EXTRACTED: 5 (100%)
+- EXTRACTED: 30 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

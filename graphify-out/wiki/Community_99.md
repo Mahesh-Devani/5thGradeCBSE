@@ -1,6 +1,6 @@
 # Community 99
 
-> 28 nodes
+> 27 nodes
 
 ## Key Concepts
 
@@ -22,27 +22,26 @@
 - **ZC()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **Zo** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **No** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **BG()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **_D()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **Mw()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- *... and 3 more nodes in this community*
+- **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- *... and 2 more nodes in this community*
 
 ## Relationships
 
-- [Community 28](Community_28.md) (21 shared connections)
+- [Community 28](Community_28.md) (20 shared connections)
 - [Community 124](Community_124.md) (5 shared connections)
+- [Community 100](Community_100.md) (4 shared connections)
 - [Community 105](Community_105.md) (2 shared connections)
-- [Community 96](Community_96.md) (2 shared connections)
 - [Community 27](Community_27.md) (2 shared connections)
-- [Community 90](Community_90.md) (2 shared connections)
-- [Community 98](Community_98.md) (2 shared connections)
 - [Community 118](Community_118.md) (2 shared connections)
-- [Community 47](Community_47.md) (1 shared connections)
-- [Community 100](Community_100.md) (1 shared connections)
+- [Community 90](Community_90.md) (2 shared connections)
+- [Community 108](Community_108.md) (1 shared connections)
+- [Community 88](Community_88.md) (1 shared connections)
 - [Community 114](Community_114.md) (1 shared connections)
 
 ## Source Files
@@ -51,7 +50,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 104 (99%)
+- EXTRACTED: 102 (99%)
 - INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 

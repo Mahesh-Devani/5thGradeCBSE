@@ -514,5 +514,297 @@
       hint: 'Score at least 7 points in timed Challenge Mode.',
       check: (d) => (d.challengeHighScore || 0) >= 7
     }
+  ],
+
+  interrogativePronouns: [
+    {
+      id: 'learn_foundations',
+      title: 'Foundation: The Empty-Chair Detectives',
+      desc: 'Meet all 5 interrogative pronouns (who, whom, whose, which, what) and the People Team roles.',
+      hint: 'In Learn Mode, read and click "Mark Section Understood" on Sections 1 & 2.',
+      check: (d) => !!(d.sectionsRead && d.sectionsRead[0] && d.sectionsRead[1])
+    },
+    {
+      id: 'learn_advanced',
+      title: 'Advanced: Open Menu & Neighbour Check',
+      desc: 'Distinguish open-choice What vs limited-menu Which, and spot Pronouns vs Adjectives.',
+      hint: 'In Learn Mode, read and click "Mark Section Understood" on Sections 3 & 4.',
+      check: (d) => !!(d.sectionsRead && d.sectionsRead[2] && d.sectionsRead[3])
+    },
+    {
+      id: 'exam_traps',
+      title: 'CBSE Exam Trap Detective',
+      desc: 'Diagnose traps with Who/Whom, Whose/Who\'s, and Interrogative Pronoun vs Adjective.',
+      hint: 'In Learn Mode, diagnose at least 2 CBSE Exam Traps in the traps section.',
+      check: (d) => (d.trapsDiagnosedCount || 0) >= 2
+    },
+    {
+      id: 'practice_fill',
+      title: 'Fill-in-the-Gap Question Builder',
+      desc: 'Plug the right interrogative pronoun into real conversation blanks.',
+      hint: 'In Practice Mode, complete at least 3 fill-in-the-gap questions.',
+      check: (d) => (d.fillSolved || 0) >= 3
+    },
+    {
+      id: 'practice_mcq',
+      title: 'MCQ Grammar Case Solver',
+      desc: 'Spot true interrogative pronouns and reject misapplied contractions.',
+      hint: 'In Practice Mode, solve at least 3 multiple-choice questions.',
+      check: (d) => (d.mcqSolved || 0) >= 3
+    },
+    {
+      id: 'rule_whom_trick',
+      title: 'The He / Him Trick Mastery (Who vs Whom)',
+      desc: 'Use "whom" accurately as the receiver after prepositions like "with" or "to".',
+      hint: 'Answer Question 2 ("With ___ did you share your tiffin?") correctly in Practice Mode.',
+      check: (d) => !!(d.answered && d.answered[1] && d.answered[1].correct) || (d.totalSolved || 0) >= 8
+    },
+    {
+      id: 'rule_pronoun_vs_adj',
+      title: 'Pronoun vs Adjective Boundary Master',
+      desc: 'Distinguish stand-alone interrogative pronouns from noun-modifying adjectives.',
+      hint: 'Answer Question 7 ("Which sentence uses an interrogative PRONOUN?") correctly in Practice Mode.',
+      check: (d) => !!(d.answered && d.answered[6] && d.answered[6].correct) || (d.totalSolved || 0) >= 9
+    },
+    {
+      id: 'practice_accuracy',
+      title: 'High Practice Accuracy',
+      desc: 'Choose who, whom, whose, which, and what with confidence across the bank.',
+      hint: 'Solve at least 5 practice questions correctly.',
+      check: (d) => (d.correctSolved || 0) >= 5
+    },
+    {
+      id: 'practice_breadth',
+      title: 'Full Curriculum Breadth',
+      desc: 'Explore all question-word roles, ownership checks, and trap items.',
+      hint: 'Complete at least 8 practice questions across the topic.',
+      check: (d) => (d.totalSolved || 0) >= 8
+    },
+    {
+      id: 'challenge_sprint',
+      title: '15-Second Rapid Recall Sprint',
+      desc: 'Pick the right question pronoun accurately under timed exam pressure.',
+      hint: 'Score at least 7 points in timed Challenge Mode.',
+      check: (d) => (d.challengeHighScore || 0) >= 7
+    }
+  ],
+
+  orderOfAdjectives: [
+    {
+      id: 'learn_foundations',
+      title: 'Foundation: Meet the OSASCOMP Train',
+      desc: 'Learn the Adjective Train coaches from personal Opinion through Size, Age, and Shape.',
+      hint: 'In Learn Mode, read and click "Mark Section Understood" on Sections 1 & 2.',
+      check: (d) => !!(d.sectionsRead && d.sectionsRead[0] && d.sectionsRead[1])
+    },
+    {
+      id: 'learn_advanced',
+      title: 'Advanced: Back Coaches & Numbers Engine',
+      desc: 'Order Colour, Origin, and Material properly and place numbers cleanly at the front.',
+      hint: 'In Learn Mode, read and click "Mark Section Understood" on Sections 3 & 4.',
+      check: (d) => !!(d.sectionsRead && d.sectionsRead[2] && d.sectionsRead[3])
+    },
+    {
+      id: 'exam_traps',
+      title: 'CBSE Exam Trap Detective',
+      desc: 'Catch scrambled Size-before-Colour, delayed Opinion, and misplaced Material traps.',
+      hint: 'In Learn Mode, diagnose at least 2 CBSE Exam Traps in the traps section.',
+      check: (d) => (d.trapsDiagnosedCount || 0) >= 2
+    },
+    {
+      id: 'practice_fill',
+      title: 'Train Builder Fill Precision',
+      desc: 'Complete sentences by boarding adjectives in natural coach order.',
+      hint: 'In Practice Mode, complete at least 3 fill-in-the-gap adjective questions.',
+      check: (d) => (d.fillSolved || 0) >= 3
+    },
+    {
+      id: 'practice_mcq',
+      title: 'Scrambled Phrase Spotter',
+      desc: 'Identify well-ordered noun phrases and diagnose awkward adjective swaps.',
+      hint: 'In Practice Mode, solve at least 3 multiple-choice questions.',
+      check: (d) => (d.mcqSolved || 0) >= 3
+    },
+    {
+      id: 'rule_opinion_first',
+      title: 'Opinion-First Command',
+      desc: 'Always place personal Opinions ahead of physical Shape, Size, and Material.',
+      hint: 'Answer Question 2 ("delicious round cake") correctly in Practice Mode.',
+      check: (d) => !!(d.answered && d.answered[1] && d.answered[1].correct) || (d.totalSolved || 0) >= 8
+    },
+    {
+      id: 'rule_material_hug',
+      title: 'Material-Closest-to-Noun Rule',
+      desc: 'Verify correct full noun-phrase chains like Opinion → Colour → Material.',
+      hint: 'Answer Question 7 ("Which sentence puts the adjectives in the CORRECT order?") correctly in Practice Mode.',
+      check: (d) => !!(d.answered && d.answered[6] && d.answered[6].correct) || (d.totalSolved || 0) >= 9
+    },
+    {
+      id: 'practice_accuracy',
+      title: 'High Practice Accuracy',
+      desc: 'Arrange multi-adjective descriptions smoothly without relying on rote tables.',
+      hint: 'Solve at least 5 practice questions correctly.',
+      check: (d) => (d.correctSolved || 0) >= 5
+    },
+    {
+      id: 'practice_breadth',
+      title: 'Full Curriculum Breadth',
+      desc: 'Master numbers, shapes, origins, colours, and materials together.',
+      hint: 'Complete at least 8 practice questions across the topic.',
+      check: (d) => (d.totalSolved || 0) >= 8
+    },
+    {
+      id: 'challenge_sprint',
+      title: '15-Second Rapid Recall Sprint',
+      desc: 'Line up the Adjective Train automatically under timed sprint pressure.',
+      hint: 'Score at least 7 points in timed Challenge Mode.',
+      check: (d) => (d.challengeHighScore || 0) >= 7
+    }
+  ],
+
+  pluralPossessives: [
+    {
+      id: 'learn_foundations',
+      title: 'Foundation: The 2-Step Owner Tag',
+      desc: 'Spell the full owner word first and master regular plurals ending in -s (s\').',
+      hint: 'In Learn Mode, read and click "Mark Section Understood" on Sections 1 & 2.',
+      check: (d) => !!(d.sectionsRead && d.sectionsRead[0] && d.sectionsRead[1])
+    },
+    {
+      id: 'learn_advanced',
+      title: 'Advanced: Irregular Plurals & Plain Plurals',
+      desc: 'Apply \'s to irregular plurals like children\'s and avoid apostrophes on plain plurals.',
+      hint: 'In Learn Mode, read and click "Mark Section Understood" on Sections 3 & 4.',
+      check: (d) => !!(d.sectionsRead && d.sectionsRead[2] && d.sectionsRead[3])
+    },
+    {
+      id: 'exam_traps',
+      title: 'CBSE Exam Trap Detective',
+      desc: 'Diagnose "childrens\'" errors, misplaced single-owner marks, and fake plural apostrophes.',
+      hint: 'In Learn Mode, diagnose at least 2 CBSE Exam Traps in the traps section.',
+      check: (d) => (d.trapsDiagnosedCount || 0) >= 2
+    },
+    {
+      id: 'practice_fill',
+      title: 'Apostrophe Placement Precision',
+      desc: 'Place \'s vs s\' accurately inside sentences with regular and irregular plurals.',
+      hint: 'In Practice Mode, complete at least 3 fill-in-the-gap questions.',
+      check: (d) => (d.fillSolved || 0) >= 3
+    },
+    {
+      id: 'practice_mcq',
+      title: 'Multiple-Choice Ownership Inspector',
+      desc: 'Spot subtle apostrophe blunders and singular-vs-plural owner clues.',
+      hint: 'In Practice Mode, solve at least 3 multiple-choice questions.',
+      check: (d) => (d.mcqSolved || 0) >= 3
+    },
+    {
+      id: 'rule_regular_plural',
+      title: 'Regular Plural s\' Mastery',
+      desc: 'Correctly show shared ownership by groups ending in -s ("boys\' locker room").',
+      hint: 'Answer Question 2 ("All twelve football players... ___ locker room") correctly in Practice Mode.',
+      check: (d) => !!(d.answered && d.answered[1] && d.answered[1].correct) || (d.totalSolved || 0) >= 8
+    },
+    {
+      id: 'rule_many_owners',
+      title: 'Many-Owner Comparison Detective',
+      desc: 'Tell one girl\'s garden apart from many girls\' garden at a glance.',
+      hint: 'Answer Question 7 ("Which sentence shows that a garden belongs to MANY girls?") correctly in Practice Mode.',
+      check: (d) => !!(d.answered && d.answered[6] && d.answered[6].correct) || (d.totalSolved || 0) >= 9
+    },
+    {
+      id: 'practice_accuracy',
+      title: 'High Practice Accuracy',
+      desc: 'Tag regular plurals, irregular plurals, and contractions like its/it\'s accurately.',
+      hint: 'Solve at least 5 practice questions correctly.',
+      check: (d) => (d.correctSolved || 0) >= 5
+    },
+    {
+      id: 'practice_breadth',
+      title: 'Full Curriculum Breadth',
+      desc: 'Practise boys\', teachers\', ladies\', children\'s, women\'s, and mice\'s.',
+      hint: 'Complete at least 8 practice questions across the topic.',
+      check: (d) => (d.totalSolved || 0) >= 8
+    },
+    {
+      id: 'challenge_sprint',
+      title: '15-Second Rapid Recall Sprint',
+      desc: 'Spot right and wrong apostrophes in seconds during timed Challenge Mode.',
+      hint: 'Score at least 7 points in timed Challenge Mode.',
+      check: (d) => (d.challengeHighScore || 0) >= 7
+    }
+  ],
+
+  modalVerbs: [
+    {
+      id: 'learn_foundations',
+      title: 'Foundation: The Modal Golden Rule',
+      desc: 'Keep modals and main verbs plain, and choose accurately between can, could, and may.',
+      hint: 'In Learn Mode, read and click "Mark Section Understood" on Sections 1 & 2.',
+      check: (d) => !!(d.sectionsRead && d.sectionsRead[0] && d.sectionsRead[1])
+    },
+    {
+      id: 'learn_advanced',
+      title: 'Advanced: Advice, Duty & Possibility',
+      desc: 'Distinguish smart advice (should), strict rules (must), and chance/offers (might/will/would).',
+      hint: 'In Learn Mode, read and click "Mark Section Understood" on Sections 3 & 4.',
+      check: (d) => !!(d.sectionsRead && d.sectionsRead[2] && d.sectionsRead[3])
+    },
+    {
+      id: 'exam_traps',
+      title: 'CBSE Exam Trap Detective',
+      desc: 'Catch illegal "-s" or "to" errors after modals and separate advice from rules.',
+      hint: 'In Learn Mode, diagnose at least 2 CBSE Exam Traps in the traps section.',
+      check: (d) => (d.trapsDiagnosedCount || 0) >= 2
+    },
+    {
+      id: 'practice_fill',
+      title: 'Mood Booster Fill Precision',
+      desc: 'Choose the best modal helper for classroom, traffic, weather, and ability sentences.',
+      hint: 'In Practice Mode, complete at least 3 fill-in-the-gap modal questions.',
+      check: (d) => (d.fillSolved || 0) >= 3
+    },
+    {
+      id: 'practice_mcq',
+      title: 'Modal Meaning & Grammar Detective',
+      desc: 'Spot polite requests, past ability, and violations of the Modal Golden Rule.',
+      hint: 'In Practice Mode, solve at least 3 multiple-choice questions.',
+      check: (d) => (d.mcqSolved || 0) >= 3
+    },
+    {
+      id: 'rule_strict_duty',
+      title: 'Strict Rule vs Advice Mastery',
+      desc: 'Recognize when traffic laws and school safety rules require "must".',
+      hint: 'Answer Question 2 ("Every driver ___ stop when the traffic signal turns red.") correctly in Practice Mode.',
+      check: (d) => !!(d.answered && d.answered[1] && d.answered[1].correct) || (d.totalSolved || 0) >= 8
+    },
+    {
+      id: 'rule_golden_form',
+      title: 'Modal Golden Rule Guardian',
+      desc: 'Reject sentences adding "-s" or "to" around a modal verb ("can solve", not "can to solve").',
+      hint: 'Answer Question 7 ("Which sentence obeys the Modal Golden Rule?") correctly in Practice Mode.',
+      check: (d) => !!(d.answered && d.answered[6] && d.answered[6].correct) || (d.totalSolved || 0) >= 9
+    },
+    {
+      id: 'practice_accuracy',
+      title: 'High Practice Accuracy',
+      desc: 'Select accurate modal verbs across ability, permission, advice, duty, and possibility.',
+      hint: 'Solve at least 5 practice questions correctly.',
+      check: (d) => (d.correctSolved || 0) >= 5
+    },
+    {
+      id: 'practice_breadth',
+      title: 'Full Curriculum Breadth',
+      desc: 'Master can, could, may, might, must, should, will, and would across 8+ questions.',
+      hint: 'Complete at least 8 practice questions across the topic.',
+      check: (d) => (d.totalSolved || 0) >= 8
+    },
+    {
+      id: 'challenge_sprint',
+      title: '15-Second Rapid Recall Sprint',
+      desc: 'Match sentences with the ideal modal booster quickly under Challenge Mode time limits.',
+      hint: 'Score at least 7 points in timed Challenge Mode.',
+      check: (d) => (d.challengeHighScore || 0) >= 7
+    }
   ]
 };
