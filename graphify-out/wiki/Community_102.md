@@ -1,6 +1,6 @@
 # Community 102
 
-> 23 nodes
+> 24 nodes
 
 ## Key Concepts
 
@@ -13,6 +13,7 @@
 - **.recordCheckpointCommit()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.recordGeneratedToken()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.recordGenerationEnd()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.flush()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.begin()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.attachExistingSession()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.constructor()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
@@ -30,9 +31,8 @@
 
 ## Relationships
 
-- [Community 98](Community_98.md) (9 shared connections)
+- [Community 100](Community_100.md) (12 shared connections)
 - [Community 28](Community_28.md) (5 shared connections)
-- [Community 100](Community_100.md) (3 shared connections)
 - [Community 75](Community_75.md) (2 shared connections)
 
 ## Source Files
@@ -41,7 +41,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 58 (100%)
+- EXTRACTED: 60 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

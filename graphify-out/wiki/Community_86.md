@@ -1,48 +1,34 @@
 # Community 86
 
-> 22 nodes
+> 11 nodes
 
 ## Key Concepts
 
-- **N()** (11 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **o()** (11 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **C()** (10 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **M()** (9 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **P()** (9 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **H()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **nA()** (7 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **eA()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **JB()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **VQ()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **pg()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **e()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **o()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **KB()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **JB()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **e()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **cg()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **MA()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **M()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **uI()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **JB()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **Qi()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **test_hindi_anuchchhed.py** (7 connections) — `tests/test_hindi_anuchchhed.py`
+- **TestHindiAnuchchhed** (5 connections) — `tests/test_hindi_anuchchhed.py`
+- **run_jsc()** (5 connections) — `tests/test_hindi_anuchchhed.py`
+- **.test_anuchchhed_dataset_and_milestones_schema()** (3 connections) — `tests/test_hindi_anuchchhed.py`
+- **.test_anuchchhed_runtime_progression_persistence_and_voice_hooks()** (3 connections) — `tests/test_hindi_anuchchhed.py`
+- **.test_anuchchhed_html_curriculum_and_sw_wiring()** (2 connections) — `tests/test_hindi_anuchchhed.py`
+- **.setUpClass()** (1 connections) — `tests/test_hindi_anuchchhed.py`
+- **Verify Anuchchhed module switching, 0->10 milestones, draft autosave, reset,…** (1 connections) — `tests/test_hindi_anuchchhed.py`
+- **tests/test_hindi_anuchchhed.py — TDD & Regression Tests for Hindi Anuchchhed…** (1 connections) — `tests/test_hindi_anuchchhed.py`
+- **Verify Hindi HTML navigation, workspace, curriculum card, and service worker…** (1 connections) — `tests/test_hindi_anuchchhed.py`
+- **Verify Class 5 Anuchchhed rules, 6 topics, single-paragraph models, quiz pool,…** (1 connections) — `tests/test_hindi_anuchchhed.py`
 
 ## Relationships
 
-- [Community 94](Community_94.md) (16 shared connections)
-- [Community 95](Community_95.md) (14 shared connections)
-- [Community 124](Community_124.md) (7 shared connections)
-- [Community 90](Community_90.md) (5 shared connections)
-- [Community 88](Community_88.md) (3 shared connections)
+- [Community 29](Community_29.md) (4 shared connections)
+- [Community 103](Community_103.md) (2 shared connections)
 
 ## Source Files
 
-- `shared/vendor/web-llm-0.2.89.mjs`
+- `tests/test_hindi_anuchchhed.py`
 
 ## Audit Trail
 
-- EXTRACTED: 53 (66%)
-- INFERRED: 27 (34%)
+- EXTRACTED: 18 (100%)
+- INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -265,7 +265,7 @@ class TestHindiKaal(unittest.TestCase):
         self.assertIn('./hindi_vyakaran/data/kaal.js', sw_js, 'sw.js must precache ./hindi_vyakaran/data/kaal.js')
 
         curriculum_js = (PROJECT_ROOT / 'shared' / 'js' / 'curriculum.js').read_text(encoding='utf-8')
-        self.assertIn('4 मुख्य विषय', curriculum_js, 'shared/js/curriculum.js should list 4 मुख्य विषय for Hindi')
+        self.assertRegex(curriculum_js, r'[4-9]\s+मुख्य विषय', 'shared/js/curriculum.js should list >= 4 मुख्य विषय for Hindi')
         self.assertIn('काल', curriculum_js, 'shared/js/curriculum.js should mention काल in Hindi description')
 
 

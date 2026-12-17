@@ -1,6 +1,6 @@
 # Community 90
 
-> 36 nodes
+> 37 nodes
 
 ## Key Concepts
 
@@ -11,6 +11,7 @@
 - **IQ()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **CI()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **JA()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **uQ()** (6 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **k()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **qg()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **bQ()** (5 connections) — `shared/vendor/web-llm-0.2.89.mjs`
@@ -28,22 +29,21 @@
 - **H()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **wg()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **wg()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **aA()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- *... and 11 more nodes in this community*
+- *... and 12 more nodes in this community*
 
 ## Relationships
 
-- [Community 95](Community_95.md) (17 shared connections)
-- [Community 88](Community_88.md) (9 shared connections)
-- [Community 94](Community_94.md) (7 shared connections)
-- [Community 86](Community_86.md) (5 shared connections)
-- [Community 124](Community_124.md) (3 shared connections)
+- [Community 95](Community_95.md) (16 shared connections)
+- [Community 94](Community_94.md) (12 shared connections)
+- [Community 88](Community_88.md) (4 shared connections)
+- [Community 124](Community_124.md) (4 shared connections)
+- [Community 98](Community_98.md) (3 shared connections)
+- [Community 115](Community_115.md) (3 shared connections)
 - [Community 87](Community_87.md) (2 shared connections)
 - [Community 99](Community_99.md) (2 shared connections)
-- [Community 129](Community_129.md) (1 shared connections)
 - [Community 27](Community_27.md) (1 shared connections)
 - [Community 28](Community_28.md) (1 shared connections)
-- [Community 118](Community_118.md) (1 shared connections)
+- [Community 114](Community_114.md) (1 shared connections)
 
 ## Source Files
 
@@ -51,8 +51,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 83 (82%)
-- INFERRED: 18 (18%)
+- EXTRACTED: 85 (82%)
+- INFERRED: 19 (18%)
 - AMBIGUOUS: 0 (0%)
 
 ---

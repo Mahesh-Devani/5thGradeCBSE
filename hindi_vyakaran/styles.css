@@ -2772,6 +2772,58 @@ body::after {
   color: var(--accent-saffron-light);
   margin-bottom: 4px;
 }
+.anuch-topic-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.anuch-topic-pill {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-full);
+  color: var(--text-secondary);
+  padding: 8px 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  transition: all var(--transition-fast);
+  touch-action: manipulation;
+}
+.anuch-topic-pill:hover {
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #fff;
+}
+.anuch-topic-pill.active {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: var(--accent-saffron);
+  color: var(--accent-saffron-light);
+}
+.anuch-step-btn {
+  width: 100%;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  color: var(--text-primary);
+  font-size: 0.94rem;
+  line-height: 1.5;
+  cursor: pointer;
+  min-height: 48px;
+  transition: all var(--transition-fast);
+  touch-action: manipulation;
+}
+.anuch-step-btn:hover:not(:disabled) {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.08);
+}
+.anuch-step-btn.used {
+  opacity: 0.45;
+  border-style: dashed;
+  cursor: default;
+}
 .sort-bucket-btn {
   background: rgba(255, 255, 255, 0.04);
   border: 2px dashed rgba(255, 255, 255, 0.15);

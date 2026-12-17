@@ -4,9 +4,9 @@
 
 ## Key Concepts
 
-- **subprocess** (29 connections)
-- **pathlib** (13 connections)
-- **unittest** (12 connections)
+- **subprocess** (31 connections)
+- **pathlib** (14 connections)
+- **unittest** (13 connections)
 - **run-regressions.py** (11 connections) — `run-regressions.py`
 - **test_voice_grader.py** (8 connections) — `tests/test_voice_grader.py`
 - **test_conversation_audio.py** (7 connections) — `tests/test_conversation_audio.py`
@@ -37,6 +37,7 @@
 - [Community 103](Community_103.md) (9 shared connections)
 - [Community 10](Community_10.md) (7 shared connections)
 - [Community 119](Community_119.md) (4 shared connections)
+- [Community 86](Community_86.md) (4 shared connections)
 - [Community 130](Community_130.md) (4 shared connections)
 - [Community 112](Community_112.md) (3 shared connections)
 - [Community 73](Community_73.md) (3 shared connections)
@@ -57,7 +58,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 101 (100%)
+- EXTRACTED: 105 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

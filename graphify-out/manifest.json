@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "hindi_vyakaran/app.js": {
-    "mtime": 1797520666.531449,
-    "seen": 1797520709.412161,
-    "ast_hash": "187c67ff36133d1de026367a066b0ad4",
+    "mtime": 1797522425.934547,
+    "seen": 1797522463.66747,
+    "ast_hash": "49d17e6e1f696582ce32a6352cc9b50d",
     "semantic_hash": ""
   },
   "hub.js": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "run-regressions.py": {
-    "mtime": 1797520500.6590595,
-    "seen": 1797520709.4121768,
-    "ast_hash": "e44de57e5dc8a320ca9247327ec50f26",
+    "mtime": 1797522235.7467496,
+    "seen": 1797522463.6674838,
+    "ast_hash": "823a9b72279dd84ab37f52706a9f6067",
     "semantic_hash": ""
   },
   "science/app.js": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "shared/js/curriculum.js": {
-    "mtime": 1797520677.612029,
-    "seen": 1797520709.4121869,
-    "ast_hash": "c5dd7d22cf97d4112a7aa6bee884b83d",
+    "mtime": 1797522425.9848228,
+    "seen": 1797522463.667495,
+    "ast_hash": "541f92e5531f3b174f8b84c8b81ddd35",
     "semantic_hash": ""
   },
   "shared/js/drawer.js": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1797520677.5960498,
-    "seen": 1797520709.412201,
-    "ast_hash": "481f313ff72e78421269403136f9ee1e",
+    "mtime": 1797522425.962142,
+    "seen": 1797522463.667509,
+    "ast_hash": "a0c622ec9f64b55591e0e8c1a18112aa",
     "semantic_hash": ""
   },
   "tests/__init__.py": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797520677.6373813,
-    "seen": 1797520709.41221,
-    "ast_hash": "851338241e5a57c2f4b43b9a0b1e9641",
+    "mtime": 1797522426.015106,
+    "seen": 1797522463.66752,
+    "ast_hash": "ac7b6579ff76daa5b4ddf81fc4898e90",
     "semantic_hash": ""
   },
   "SCHEMAS.md": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "hindi_vyakaran/AGENTS.md": {
-    "mtime": 1797520677.625607,
-    "seen": 1797520709.412215,
-    "ast_hash": "5e350f6aa571f3ca703949138d30d8c7",
+    "mtime": 1797522425.9998147,
+    "seen": 1797522463.667524,
+    "ast_hash": "d93939da1f8c6608b9f2b81cdaaa9f9f",
     "semantic_hash": ""
   },
   "hindi_vyakaran/README.md": {
@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "hindi_vyakaran/index.html": {
-    "mtime": 1797520584.0150104,
-    "seen": 1797520709.412216,
-    "ast_hash": "79c5b2eb105ae1b582234bb4c3ab7611",
+    "mtime": 1797522303.6753325,
+    "seen": 1797522463.667525,
+    "ast_hash": "95a0c1b3b38afe77dad238017935d3d7",
     "semantic_hash": ""
   },
   "index.html": {
@@ -978,9 +978,9 @@
     "semantic_hash": ""
   },
   "hindi_vyakaran/data/milestones.js": {
-    "mtime": 1797520564.7513633,
-    "seen": 1797520709.4121652,
-    "ast_hash": "bee8efd556f4cae3bd35e46e22742c4a",
+    "mtime": 1797522284.3925338,
+    "seen": 1797522463.6674728,
+    "ast_hash": "fe55120028a3054ac3280d06f157787e",
     "semantic_hash": ""
   },
   "hindi_vyakaran/data/sangya.js": {
@@ -1098,9 +1098,9 @@
     "semantic_hash": ""
   },
   "tests/test_subject_voice_hooks.py": {
-    "mtime": 1797520677.6495235,
-    "seen": 1797520709.4122071,
-    "ast_hash": "a0be0449bc98897dee9420876d9a49c5",
+    "mtime": 1797522426.0393093,
+    "seen": 1797522463.667516,
+    "ast_hash": "873d194caa19b9cc0afa7790cc38dc60",
     "semantic_hash": ""
   },
   "tests/test_visual_adapter.py": {
@@ -1128,9 +1128,21 @@
     "semantic_hash": ""
   },
   "tests/test_hindi_kaal.py": {
-    "mtime": 1797520500.6474743,
-    "seen": 1797520709.412204,
-    "ast_hash": "3e7f863f31602790d07ec33f82b5e528",
+    "mtime": 1797522448.5099545,
+    "seen": 1797522463.667514,
+    "ast_hash": "c6c4491421422022c1c9fe11a2eb719c",
+    "semantic_hash": ""
+  },
+  "hindi_vyakaran/data/anuchchhed.js": {
+    "mtime": 1797522284.3721495,
+    "seen": 1797522463.6674712,
+    "ast_hash": "d2c55df371fac4d0a3de0bed0a4d8d10",
+    "semantic_hash": ""
+  },
+  "tests/test_hindi_anuchchhed.py": {
+    "mtime": 1797522235.728576,
+    "seen": 1797522463.6675131,
+    "ast_hash": "04581e9ac96823d2886364b1489779f8",
     "semantic_hash": ""
   }
 }

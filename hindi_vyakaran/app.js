@@ -44,12 +44,29 @@ class HindiLearningApp {
       vakyanshStars: this.loadVakyanshStars(),
       sangyaStars: this.loadSangyaStars(),
       kaalStars: this.loadKaalStars(),
+      anuchchhedStars: this.loadAnuchchhedStars(),
       sangyaMode: 'learn', // 'learn' | 'sort' | 'quiz' | 'challenge'
       sangyaSubtab: 'types', // 'types' | 'mirror' | 'lab'
       sangyaLabFilter: 'all', // 'all' | 'jati' | 'visheshan' | 'kriya'
       kaalMode: 'learn', // 'learn' | 'sort' | 'quiz' | 'challenge'
       kaalSubtab: 'types', // 'types' | 'transform' | 'mirror'
       kaalLabFilter: 'all', // 'all' | 'school' | 'home' | 'nature'
+      anuchchhedMode: 'learn', // 'learn' | 'builder' | 'write' | 'quiz'
+      anuchchhedTopicId: 'trees',
+      anuchchhedPuzzleState: {
+        topicId: null,
+        pool: [],
+        placed: [],
+        completed: false
+      },
+      anuchchhedModelVisible: {},
+      anuchchhedDrafts: {},
+      anuchchhedQuizState: {
+        qIndex: 0,
+        score: { correct: 0, wrong: 0 },
+        answered: false,
+        selectedOption: null
+      },
       kaalSortState: {
         items: [],
         currentIndex: 0,
@@ -120,6 +137,7 @@ class HindiLearningApp {
       moduleProgress: {
         sangya: {},
         kaal: {},
+        anuchchhed: {},
         vakyansh: {},
         chitra: {}
       }
@@ -131,7 +149,7 @@ class HindiLearningApp {
     this.initElements();
     this.loadAppState();
     this.bindEvents();
-    ['sangya', 'kaal', 'vakyansh', 'chitra_park', 'chitra_rain', 'chitra_sports', 'chitra_birthday', 'chitra_village', 'chitra_zoo'].forEach(unitKey => {
+    ['sangya', 'kaal', 'anuchchhed', 'vakyansh', 'chitra_park', 'chitra_rain', 'chitra_sports', 'chitra_birthday', 'chitra_village', 'chitra_zoo'].forEach(unitKey => {
       this.evaluateAndAwardStars(unitKey, true);
     });
     this.updateCurriculumNavUI();
@@ -156,7 +174,7 @@ class HindiLearningApp {
       const saved = localStorage.getItem('cbse5_hindi_active_state');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (['vakyansh', 'sangya', 'kaal', 'chitra'].includes(parsed.activeModule)) {
+        if (['vakyansh', 'sangya', 'kaal', 'anuchchhed', 'chitra'].includes(parsed.activeModule)) {
           this.state.activeModule = parsed.activeModule;
         }
         if (parsed.currentSceneId && SCENE_DATA.some(s => s.id === parsed.currentSceneId)) {
@@ -185,6 +203,12 @@ class HindiLearningApp {
         }
         if (['all', 'school', 'home', 'nature'].includes(parsed.kaalLabFilter)) {
           this.state.kaalLabFilter = parsed.kaalLabFilter;
+        }
+        if (['learn', 'builder', 'write', 'quiz'].includes(parsed.anuchchhedMode)) {
+          this.state.anuchchhedMode = parsed.anuchchhedMode;
+        }
+        if (parsed.anuchchhedTopicId && typeof ANUCHCHHED_TOPICS !== 'undefined' && ANUCHCHHED_TOPICS.some(t => t.id === parsed.anuchchhedTopicId)) {
+          this.state.anuchchhedTopicId = parsed.anuchchhedTopicId;
         }
         if (['all', 'behavior', 'action', 'nature'].includes(parsed.vakyanshFilter)) {
           this.state.vakyanshFilter = parsed.vakyanshFilter;
@@ -225,6 +249,17 @@ class HindiLearningApp {
             selectedOption: parsed.kaalQuizSession.selectedOption !== undefined ? parsed.kaalQuizSession.selectedOption : null
           };
         }
+        if (parsed.anuchchhedQuizSession && typeof parsed.anuchchhedQuizSession === 'object') {
+          this.state.anuchchhedQuizState = {
+            qIndex: parsed.anuchchhedQuizSession.qIndex || 0,
+            score: parsed.anuchchhedQuizSession.score || { correct: 0, wrong: 0 },
+            answered: !!parsed.anuchchhedQuizSession.answered,
+            selectedOption: parsed.anuchchhedQuizSession.selectedOption !== undefined ? parsed.anuchchhedQuizSession.selectedOption : null
+          };
+        }
+        if (parsed.anuchchhedDrafts && typeof parsed.anuchchhedDrafts === 'object') {
+          this.state.anuchchhedDrafts = parsed.anuchchhedDrafts;
+        }
         if (parsed.chitraDrafts && typeof parsed.chitraDrafts === 'object') {
           this.state.chitraDrafts = parsed.chitraDrafts;
         }
@@ -237,6 +272,7 @@ class HindiLearningApp {
           this.state.moduleProgress = {
             sangya: parsedProg.sangya || {},
             kaal: parsedProg.kaal || {},
+            anuchchhed: parsedProg.anuchchhed || {},
             vakyansh: parsedProg.vakyansh || {},
             chitra: parsedProg.chitra || {}
           };
@@ -260,6 +296,9 @@ class HindiLearningApp {
         kaalMode: this.state.kaalMode,
         kaalSubtab: this.state.kaalSubtab,
         kaalLabFilter: this.state.kaalLabFilter,
+        anuchchhedMode: this.state.anuchchhedMode,
+        anuchchhedTopicId: this.state.anuchchhedTopicId,
+        anuchchhedDrafts: this.state.anuchchhedDrafts || {},
         vakyanshFilter: this.state.vakyanshFilter,
         showEnglish: this.state.showEnglish,
         voiceMode: Boolean(this.state.voiceMode),
@@ -289,6 +328,14 @@ class HindiLearningApp {
           score: this.state.kaalQuizState.score,
           answered: this.state.kaalQuizState.answered,
           selectedOption: this.state.kaalQuizState.selectedOption !== undefined ? this.state.kaalQuizState.selectedOption : null
+        };
+      }
+      if (this.state.anuchchhedQuizState && (this.state.anuchchhedQuizState.qIndex > 0 || this.state.anuchchhedQuizState.score.correct > 0 || this.state.anuchchhedQuizState.score.wrong > 0 || this.state.anuchchhedQuizState.answered)) {
+        toSave.anuchchhedQuizSession = {
+          qIndex: this.state.anuchchhedQuizState.qIndex,
+          score: this.state.anuchchhedQuizState.score,
+          answered: this.state.anuchchhedQuizState.answered,
+          selectedOption: this.state.anuchchhedQuizState.selectedOption !== undefined ? this.state.anuchchhedQuizState.selectedOption : null
         };
       }
       localStorage.setItem('cbse5_hindi_active_state', JSON.stringify(toSave));
@@ -369,12 +416,31 @@ class HindiLearningApp {
     }
   }
 
+  loadAnuchchhedStars() {
+    try {
+      const saved = localStorage.getItem('cbse5_hindi_anuchchhed_stars');
+      return saved ? parseInt(saved, 10) : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  saveAnuchchhedStars(stars) {
+    this.state.anuchchhedStars = Math.min(10, Math.max(this.state.anuchchhedStars, stars));
+    try {
+      localStorage.setItem('cbse5_hindi_anuchchhed_stars', String(this.state.anuchchhedStars));
+    } catch (e) {
+      console.warn('Storage save failed:', e);
+    }
+  }
+
   // ============================================
   // 10-STAR MASTERY & LEARNING PASSPORT HELPERS
   // ============================================
   getActiveUnitKey() {
     if (this.state.activeModule === 'sangya') return 'sangya';
     if (this.state.activeModule === 'kaal') return 'kaal';
+    if (this.state.activeModule === 'anuchchhed') return 'anuchchhed';
     if (this.state.activeModule === 'vakyansh') return 'vakyansh';
     if (this.state.activeModule === 'chitra') return 'chitra_' + (this.state.currentSceneId || 'park');
     return 'vakyansh';
@@ -383,6 +449,7 @@ class HindiLearningApp {
   getModuleStars(unitKey) {
     if (unitKey === 'sangya') return this.state.sangyaStars || 0;
     if (unitKey === 'kaal') return this.state.kaalStars || 0;
+    if (unitKey === 'anuchchhed') return this.state.anuchchhedStars || 0;
     if (unitKey === 'vakyansh') return this.state.vakyanshStars || 0;
     if (unitKey && unitKey.startsWith('chitra_')) {
       const sceneId = unitKey.replace('chitra_', '');
@@ -403,6 +470,13 @@ class HindiLearningApp {
       } catch (e) {
         console.warn('Storage save failed:', e);
       }
+    } else if (unitKey === 'anuchchhed') {
+      this.state.anuchchhedStars = capped;
+      try {
+        localStorage.setItem('cbse5_hindi_anuchchhed_stars', String(capped));
+      } catch (e) {
+        console.warn('Storage save failed:', e);
+      }
     } else if (unitKey === 'vakyansh') {
       this.state.vakyanshStars = capped;
       this.saveVakyanshStars(capped);
@@ -415,7 +489,7 @@ class HindiLearningApp {
 
   getModuleProgressData(unitKey) {
     if (!this.state.moduleProgress) {
-      this.state.moduleProgress = { sangya: {}, kaal: {}, vakyansh: {}, chitra: {} };
+      this.state.moduleProgress = { sangya: {}, kaal: {}, anuchchhed: {}, vakyansh: {}, chitra: {} };
     }
     if (unitKey === 'sangya') {
       if (!this.state.moduleProgress.sangya) this.state.moduleProgress.sangya = {};
@@ -424,6 +498,10 @@ class HindiLearningApp {
     if (unitKey === 'kaal') {
       if (!this.state.moduleProgress.kaal) this.state.moduleProgress.kaal = {};
       return this.state.moduleProgress.kaal;
+    }
+    if (unitKey === 'anuchchhed') {
+      if (!this.state.moduleProgress.anuchchhed) this.state.moduleProgress.anuchchhed = {};
+      return this.state.moduleProgress.anuchchhed;
     }
     if (unitKey === 'vakyansh') {
       if (!this.state.moduleProgress.vakyansh) this.state.moduleProgress.vakyansh = {};
@@ -491,6 +569,7 @@ class HindiLearningApp {
     let title = '';
     if (unitKey === 'sangya') title = 'संज्ञा व पाँच भेद';
     else if (unitKey === 'kaal') title = 'काल व उसके भेद (Tenses)';
+    else if (unitKey === 'anuchchhed') title = 'अनुच्छेद लेखन (Paragraph Writing)';
     else if (unitKey === 'vakyansh') title = 'वाक्यांश के लिए एक शब्द';
     else if (unitKey && unitKey.startsWith('chitra_')) {
       const sceneId = unitKey.replace('chitra_', '');
@@ -541,6 +620,10 @@ class HindiLearningApp {
       icon = '⏳';
       title = 'लर्निंग पासपोर्ट: काल व उसके भेद';
       subtitle = 'Tenses (Past, Present, Future) — 10-Star Pedagogical Mastery Progression';
+    } else if (unitKey === 'anuchchhed') {
+      icon = '✍️';
+      title = 'लर्निंग पासपोर्ट: अनुच्छेद लेखन';
+      subtitle = 'Paragraph Writing — 10-Star Creative Writing Mastery';
     } else if (unitKey === 'vakyansh') {
       icon = '📜';
       title = 'लर्निंग पासपोर्ट: वाक्यांश के लिए एक शब्द';
@@ -686,6 +769,19 @@ class HindiLearningApp {
       }
       this.updateModeTabsUI();
       this.renderKaalWorkspace();
+    } else if (unitKey === 'anuchchhed') {
+      this.switchModule('anuchchhed');
+      if (nextIdx <= 2) {
+        this.state.anuchchhedMode = 'learn';
+      } else if (nextIdx === 3 || nextIdx === 4) {
+        this.state.anuchchhedMode = 'builder';
+      } else if (nextIdx === 5 || nextIdx === 6) {
+        this.state.anuchchhedMode = 'write';
+      } else {
+        this.state.anuchchhedMode = 'quiz';
+      }
+      this.updateModeTabsUI();
+      this.renderAnuchchhedWorkspace();
     } else if (unitKey === 'vakyansh') {
       this.switchModule('vakyansh');
       if (nextIdx < 5) {
@@ -736,6 +832,8 @@ class HindiLearningApp {
         this.renderSangyaLearnMode();
       } else if (moduleKey === 'kaal') {
         this.renderKaalLearnMode();
+      } else if (moduleKey === 'anuchchhed') {
+        this.renderAnuchchhedLearnMode();
       } else if (moduleKey === 'vakyansh') {
         this.renderVakyanshLearnMode();
       }
@@ -763,6 +861,15 @@ class HindiLearningApp {
     this.renderKaalLearnMode();
   }
 
+  toggleAnuchchhedRuleRead(ruleIdx) {
+    synth.tap();
+    const d = this.getModuleProgressData('anuchchhed');
+    if (!d.rulesRead) d.rulesRead = {};
+    d.rulesRead[ruleIdx] = !d.rulesRead[ruleIdx];
+    this.evaluateAndAwardStars('anuchchhed');
+    this.renderAnuchchhedLearnMode();
+  }
+
   toggleVakyanshCardRead(cardIdx) {
     synth.tap();
     const d = this.getModuleProgressData('vakyansh');
@@ -780,10 +887,12 @@ class HindiLearningApp {
     this.navItemVakyansh = document.getElementById('nav-item-vakyansh');
     this.navItemSangya = document.getElementById('nav-item-sangya');
     this.navItemKaal = document.getElementById('nav-item-kaal');
+    this.navItemAnuchchhed = document.getElementById('nav-item-anuchchhed');
     this.navItemChitra = document.getElementById('nav-item-chitra');
     this.starsNavVakyansh = document.getElementById('stars-nav-vakyansh');
     this.starsNavSangya = document.getElementById('stars-nav-sangya');
     this.starsNavKaal = document.getElementById('stars-nav-kaal');
+    this.starsNavAnuchchhed = document.getElementById('stars-nav-anuchchhed');
     this.starsNavChitra = document.getElementById('stars-nav-chitra');
     this.sidebarScenesContainer = document.getElementById('sidebar-scenes-container');
     this.sidebarTopics = document.getElementById('sidebar-topics');
@@ -812,6 +921,9 @@ class HindiLearningApp {
     this.kaalArea = document.getElementById('kaal-area');
     this.kaalWorkspace = document.getElementById('kaal-workspace');
     this.kaalEarnedStars = document.getElementById('kaal-earned-stars');
+    this.anuchchhedArea = document.getElementById('anuchchhed-area');
+    this.anuchchhedWorkspace = document.getElementById('anuchchhed-workspace');
+    this.anuchchhedEarnedStars = document.getElementById('anuchchhed-earned-stars');
 
     // Picture components (Chitra Varnan)
     this.pictureHeading = document.getElementById('picture-heading');
@@ -858,6 +970,12 @@ class HindiLearningApp {
     if (this.navItemKaal) {
       this.navItemKaal.addEventListener('click', () => {
         this.switchModule('kaal');
+        if (window.innerWidth <= 860) this.toggleSidebar(false);
+      });
+    }
+    if (this.navItemAnuchchhed) {
+      this.navItemAnuchchhed.addEventListener('click', () => {
+        this.switchModule('anuchchhed');
         if (window.innerWidth <= 860) this.toggleSidebar(false);
       });
     }
@@ -909,6 +1027,8 @@ class HindiLearningApp {
         this.renderSangyaWorkspace();
       } else if (this.state.activeModule === 'kaal') {
         this.renderKaalWorkspace();
+      } else if (this.state.activeModule === 'anuchchhed') {
+        this.renderAnuchchhedWorkspace();
       }
     });
 
@@ -929,6 +1049,9 @@ class HindiLearningApp {
       } else if (this.state.activeModule === 'kaal') {
         this.resetKaalMode();
         this.flash('काल अभ्यास रीसेट किया गया (Reset done)', 'info');
+      } else if (this.state.activeModule === 'anuchchhed') {
+        this.resetAnuchchhedMode();
+        this.flash('अनुच्छेद अभ्यास रीसेट किया गया (Reset done)', 'info');
       }
     });
 
@@ -954,6 +1077,10 @@ class HindiLearningApp {
         this.state.kaalMode = mode;
         this.updateModeTabsUI();
         this.renderKaalWorkspace();
+      } else if (this.state.activeModule === 'anuchchhed') {
+        this.state.anuchchhedMode = mode;
+        this.updateModeTabsUI();
+        this.renderAnuchchhedWorkspace();
       }
       this.saveAppState();
     });
@@ -980,6 +1107,10 @@ class HindiLearningApp {
         this.state.kaalMode = 'learn';
         this.updateModeTabsUI();
         this.renderKaalWorkspace();
+      } else if (this.state.activeModule === 'anuchchhed') {
+        this.state.anuchchhedMode = 'learn';
+        this.updateModeTabsUI();
+        this.renderAnuchchhedWorkspace();
       }
     });
 
@@ -1051,6 +1182,9 @@ class HindiLearningApp {
     if (this.navItemKaal) {
       this.navItemKaal.classList.toggle('active', this.state.activeModule === 'kaal');
     }
+    if (this.navItemAnuchchhed) {
+      this.navItemAnuchchhed.classList.toggle('active', this.state.activeModule === 'anuchchhed');
+    }
 
     // Chitra stars
     let chitraStars = 0;
@@ -1081,6 +1215,15 @@ class HindiLearningApp {
     if (this.kaalEarnedStars) {
       this.kaalEarnedStars.textContent = `${kStars} / 10`;
     }
+
+    // Anuchchhed stars
+    const aStars = this.state.anuchchhedStars || 0;
+    if (this.starsNavAnuchchhed) {
+      this.starsNavAnuchchhed.textContent = `${aStars}/10 ⭐`;
+    }
+    if (this.anuchchhedEarnedStars) {
+      this.anuchchhedEarnedStars.textContent = `${aStars} / 10`;
+    }
   }
 
   updateProgressUI() {
@@ -1089,8 +1232,8 @@ class HindiLearningApp {
     let earnedChitra = 0;
     Object.values(this.state.stars).forEach(s => earnedChitra += (s || 0));
 
-    const totalPossible = chitraTotal + 10 + 10 + 10; // 60 + 10 (Vakyansh) + 10 (Sangya) + 10 (Kaal) = 90
-    const totalEarned = earnedChitra + (this.state.vakyanshStars || 0) + (this.state.sangyaStars || 0) + (this.state.kaalStars || 0);
+    const totalPossible = chitraTotal + 10 + 10 + 10 + 10; // 60 + 4 * 10 = 100
+    const totalEarned = earnedChitra + (this.state.vakyanshStars || 0) + (this.state.sangyaStars || 0) + (this.state.kaalStars || 0) + (this.state.anuchchhedStars || 0);
     const pct = Math.round((totalEarned / totalPossible) * 100);
 
     this.progressFill.style.width = `${pct}%`;
@@ -1113,6 +1256,7 @@ class HindiLearningApp {
       this.vakyanshArea.style.display = 'none';
       if (this.sangyaArea) this.sangyaArea.style.display = 'none';
       if (this.kaalArea) this.kaalArea.style.display = 'none';
+      if (this.anuchchhedArea) this.anuchchhedArea.style.display = 'none';
       this.sceneArea.style.display = 'flex';
       this.loadScene(this.state.currentSceneId);
       this.evaluateAndAwardStars('chitra_' + this.state.currentSceneId, true);
@@ -1121,6 +1265,7 @@ class HindiLearningApp {
       this.sceneArea.style.display = 'none';
       if (this.sangyaArea) this.sangyaArea.style.display = 'none';
       if (this.kaalArea) this.kaalArea.style.display = 'none';
+      if (this.anuchchhedArea) this.anuchchhedArea.style.display = 'none';
       this.vakyanshArea.style.display = 'flex';
 
       this.topBarTitle.textContent = 'वाक्यांश के लिए एक शब्द';
@@ -1136,6 +1281,7 @@ class HindiLearningApp {
       this.sceneArea.style.display = 'none';
       this.vakyanshArea.style.display = 'none';
       if (this.kaalArea) this.kaalArea.style.display = 'none';
+      if (this.anuchchhedArea) this.anuchchhedArea.style.display = 'none';
       if (this.sangyaArea) this.sangyaArea.style.display = 'flex';
 
       this.topBarTitle.textContent = 'संज्ञा व संज्ञा के पाँच भेद';
@@ -1151,6 +1297,7 @@ class HindiLearningApp {
       this.sceneArea.style.display = 'none';
       this.vakyanshArea.style.display = 'none';
       if (this.sangyaArea) this.sangyaArea.style.display = 'none';
+      if (this.anuchchhedArea) this.anuchchhedArea.style.display = 'none';
       if (this.kaalArea) this.kaalArea.style.display = 'flex';
 
       this.topBarTitle.textContent = 'काल व उसके तीन भेद';
@@ -1160,6 +1307,22 @@ class HindiLearningApp {
 
       this.evaluateAndAwardStars('kaal', true);
       this.renderKaalWorkspace();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (moduleName === 'anuchchhed') {
+      this.sidebarScenesContainer.style.display = 'none';
+      this.sceneArea.style.display = 'none';
+      this.vakyanshArea.style.display = 'none';
+      if (this.sangyaArea) this.sangyaArea.style.display = 'none';
+      if (this.kaalArea) this.kaalArea.style.display = 'none';
+      if (this.anuchchhedArea) this.anuchchhedArea.style.display = 'flex';
+
+      this.topBarTitle.textContent = 'अनुच्छेद लेखन (Paragraph Writing)';
+      this.topBarSubtitle.textContent = this.state.showEnglish
+        ? 'Single Cohesive Paragraph — Rules, Clues Sequence Builder, Guided Writing & Quiz'
+        : 'एकल अनुच्छेद के सुनहरे नियम, संकेत-बिंदु क्रम निर्माण व लेखन अभ्यास';
+
+      this.evaluateAndAwardStars('anuchchhed', true);
+      this.renderAnuchchhedWorkspace();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     this.saveAppState();
@@ -1219,6 +1382,20 @@ class HindiLearningApp {
       tabs.forEach(t => {
         const btn = document.createElement('button');
         btn.className = `mode-tab ${this.state.kaalMode === t.mode ? 'active' : ''}`;
+        btn.dataset.mode = t.mode;
+        btn.textContent = t.label;
+        this.modeTabs.appendChild(btn);
+      });
+    } else if (this.state.activeModule === 'anuchchhed') {
+      const tabs = [
+        { mode: 'learn', label: '📖 नियम व प्रारूप' },
+        { mode: 'builder', label: '🧩 क्रम निर्माण' },
+        { mode: 'write', label: '✍️ लिखें व अभ्यास' },
+        { mode: 'quiz', label: '❓ अभ्यास क्विज़' }
+      ];
+      tabs.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = `mode-tab ${this.state.anuchchhedMode === t.mode ? 'active' : ''}`;
         btn.dataset.mode = t.mode;
         btn.textContent = t.label;
         this.modeTabs.appendChild(btn);
@@ -3499,6 +3676,715 @@ class HindiLearningApp {
   }
 
   // ============================================
+  // ANUCHCHHED LEKHAN ENGINE (अनुच्छेद लेखन)
+  // ============================================
+  _getActiveAnuchchhedTopic() {
+    const list = (typeof ANUCHCHHED_TOPICS !== 'undefined') ? ANUCHCHHED_TOPICS : [];
+    return list.find(t => t.id === this.state.anuchchhedTopicId) || list[0] || null;
+  }
+
+  renderAnuchchhedWorkspace() {
+    if (!this.anuchchhedWorkspace) return;
+    switch (this.state.anuchchhedMode) {
+      case 'learn':
+        this.renderAnuchchhedLearnMode();
+        break;
+      case 'builder':
+        this.renderAnuchchhedBuilderMode();
+        break;
+      case 'write':
+        this.renderAnuchchhedWriteMode();
+        break;
+      case 'quiz':
+        this.renderAnuchchhedQuizMode();
+        break;
+    }
+  }
+
+  resetAnuchchhedMode() {
+    const topic = this._getActiveAnuchchhedTopic();
+    if (this.state.anuchchhedMode === 'builder') {
+      this.initAnuchchhedPuzzle(topic ? topic.id : 'trees');
+    } else if (this.state.anuchchhedMode === 'write') {
+      if (topic && this.state.anuchchhedDrafts) {
+        delete this.state.anuchchhedDrafts[topic.id];
+      }
+      this.saveAppState();
+      this.renderAnuchchhedWriteMode();
+    } else if (this.state.anuchchhedMode === 'quiz') {
+      this.state.anuchchhedQuizState = { qIndex: 0, score: { correct: 0, wrong: 0 }, answered: false, selectedOption: null };
+      this.saveAppState();
+      this.renderAnuchchhedQuizMode();
+    } else {
+      this.renderAnuchchhedLearnMode();
+    }
+  }
+
+  renderAnuchchhedLearnMode() {
+    if (!this.anuchchhedWorkspace) return;
+    const d = this.getModuleProgressData('anuchchhed');
+    const rules = (typeof ANUCHCHHED_RULES_DATA !== 'undefined') ? ANUCHCHHED_RULES_DATA : [];
+
+    this.anuchchhedWorkspace.innerHTML = `
+      <div class="sangya-learn-panel">
+        ${this.renderTopicMasteryBanner('anuchchhed')}
+
+        <div class="sangya-def-card">
+          <div class="sangya-def-header">
+            <div class="sangya-def-icon">✍️</div>
+            <div>
+              <div class="sangya-def-title">अनुच्छेद लेखन क्या है? (What is Paragraph Writing?)</div>
+              ${this.state.showEnglish ? `<div class="sangya-def-title-en">Expressing all thoughts cleanly inside ONE cohesive 70–90 word Hindi paragraph</div>` : ''}
+            </div>
+          </div>
+          <div class="sangya-def-body">
+            किसी एक विषय के मुख्य विचारों को कम से कम शब्दों में <strong>केवल एक ही पैराग्राफ</strong> के भीतर सुंदर ढंग से पिरोकर लिखना <strong>अनुच्छेद लेखन</strong> कहलाता है।
+          </div>
+          <div class="sangya-pillars-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+            <div class="sangya-pillar-item">
+              <div class="sangya-pillar-title">1️⃣ विषय परिचय</div>
+              <div class="sangya-pillar-examples">सीधी और सुंदर 1–2 वाक्यों की शुरुआत</div>
+            </div>
+            <div class="sangya-pillar-item">
+              <div class="sangya-pillar-title">2️⃣ मुख्य बातें / लाभ</div>
+              <div class="sangya-pillar-examples">संकेत-बिंदु के अनुसार विशेषताएँ</div>
+            </div>
+            <div class="sangya-pillar-item">
+              <div class="sangya-pillar-title">3️⃣ प्रभाव / उदाहरण</div>
+              <div class="sangya-pillar-examples">जीवन से जुड़ा उदाहरण या सावधानी</div>
+            </div>
+            <div class="sangya-pillar-item">
+              <div class="sangya-pillar-title">4️⃣ संदेश / निष्कर्ष</div>
+              <div class="sangya-pillar-examples">एक प्रेरक और सार्थक समापन वाक्य</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sangya-type-cards-grid">
+          ${rules.map((r, idx) => {
+            const isRead = !!(d.rulesRead && d.rulesRead[idx]);
+            return `
+              <div class="sangya-type-card ${r.themeClass} ${isRead ? 'card-completed' : ''}">
+                <div class="sangya-card-top">
+                  <div class="type-badge-group">
+                    <div class="type-badge-icon">${r.icon}</div>
+                    <div class="type-badge-texts">
+                      <h4>${r.titleHi}</h4>
+                      ${this.state.showEnglish ? `<span>${r.titleEn}</span>` : ''}
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="btn btn-sm ${isRead ? 'btn-success' : ''}" onclick="window.chitraApp.toggleAnuchchhedRuleRead(${idx})">
+                      ${isRead ? '✓ समझा हुआ' : '📖 समझ लिया'}
+                    </button>
+                    <span class="type-num-badge">नियम #${r.num}</span>
+                  </div>
+                </div>
+                <div class="sangya-card-def">
+                  ${r.defHi}
+                  ${this.state.showEnglish ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">🌐 ${r.defEn}</div>` : ''}
+                </div>
+                <div class="sangya-clue-box">
+                  💡 <strong>याद रखने का सूत्र:</strong> ${r.clueHi}
+                  ${this.state.showEnglish ? `<div style="font-size:0.75rem; color:#fef08a; margin-top:3px;">🌐 Rule: ${r.clueEn}</div>` : ''}
+                </div>
+                <div class="sangya-examples-wrap">
+                  <div class="sangya-examples-label">📌 ध्यान देने योग्य उदाहरण:</div>
+                  <div class="sangya-chips-cloud">
+                    ${r.examples.map(ex => `<span class="sangya-chip">${ex}</span>`).join('')}
+                  </div>
+                </div>
+                <div class="sangya-trap-box">
+                  ${r.trapHi}
+                  ${this.state.showEnglish ? `<div style="font-size:0.75rem; margin-top:2px;">🌐 Trap: ${r.trapEn}</div>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="exam-traps-section" style="margin-top:24px;">
+          <div class="exam-traps-title">🎯 परीक्षा सावधानी जासूस (CBSE Diagnostic Exam Traps)</div>
+          <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:12px;">अनुच्छेद लिखते समय कक्षा 5 के विद्यार्थी नीचे दी गई 3 गलतियाँ सबसे ज़्यादा करते हैं। सही निदान करें:</p>
+          <div class="traps-grid">
+            ${(HINDI_EXAM_TRAPS.anuchchhed || []).map((trap, tIdx) => {
+              const isDiagnosed = !!(d.trapsDiagnosed && d.trapsDiagnosed[tIdx]);
+              return `
+                <div class="trap-card ${isDiagnosed ? 'trap-completed' : ''}">
+                  <div class="trap-card-icon">${isDiagnosed ? '✅' : '⚠️'}</div>
+                  <div class="trap-card-content">
+                    <div class="trap-card-title">${trap.title}</div>
+                    <div class="trap-card-desc">${trap.desc}</div>
+                    <div class="trap-card-question"><strong>सवाल:</strong> ${trap.question}</div>
+                    <div class="trap-card-options">
+                      ${trap.options.map((opt, oIdx) => `
+                        <button class="trap-opt-btn ${isDiagnosed && oIdx === trap.correct ? 'opt-correct' : ''}"
+                          ${isDiagnosed ? 'disabled' : ''}
+                          onclick="window.chitraApp.diagnoseExamTrap('anuchchhed', ${tIdx}, ${oIdx})">
+                          ${opt}
+                        </button>
+                      `).join('')}
+                    </div>
+                    ${isDiagnosed ? `<div style="margin-top:8px; font-size:0.85rem; color:#86efac;">💡 ${trap.exp}</div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  _renderAnuchchhedTopicPills(onSelectModeRender) {
+    const topics = (typeof ANUCHCHHED_TOPICS !== 'undefined') ? ANUCHCHHED_TOPICS : [];
+    const activeTopic = this._getActiveAnuchchhedTopic();
+    const pillsHtml = `
+      <div class="anuch-topic-pills" id="anuch-topic-pills">
+        ${topics.map(t => `
+          <button type="button" class="anuch-topic-pill ${activeTopic && t.id === activeTopic.id ? 'active' : ''}" data-topic-id="${t.id}">
+            ${t.icon} ${t.titleHi}
+          </button>
+        `).join('')}
+      </div>
+    `;
+    return pillsHtml;
+  }
+
+  initAnuchchhedPuzzle(topicId) {
+    const topics = (typeof ANUCHCHHED_TOPICS !== 'undefined') ? ANUCHCHHED_TOPICS : [];
+    const topic = topics.find(t => t.id === topicId) || topics[0];
+    if (!topic) return;
+    const pool = topic.puzzleSteps.map((s, idx) => ({ idx, textHi: s.textHi, roleHi: s.roleHi }));
+    // Deterministic shuffle check so it's not already in exact 0,1,2,3 order when possible
+    let shuffled = [...pool].sort(() => 0.5 - Math.random());
+    if (shuffled.every((it, pos) => it.idx === pos) && shuffled.length > 1) {
+      const tmp = shuffled[0];
+      shuffled[0] = shuffled[1];
+      shuffled[1] = tmp;
+    }
+    this.state.anuchchhedPuzzleState = {
+      topicId: topic.id,
+      pool: shuffled,
+      placed: [],
+      completed: false
+    };
+    this.renderAnuchchhedBuilderMode();
+  }
+
+  renderAnuchchhedBuilderMode() {
+    if (!this.anuchchhedWorkspace) return;
+    const topic = this._getActiveAnuchchhedTopic();
+    if (!topic) return;
+
+    if (!this.state.anuchchhedPuzzleState || this.state.anuchchhedPuzzleState.topicId !== topic.id || !this.state.anuchchhedPuzzleState.pool.length) {
+      this.initAnuchchhedPuzzle(topic.id);
+      return;
+    }
+
+    const ps = this.state.anuchchhedPuzzleState;
+    const nextStepIdx = ps.placed.length;
+    const nextStepMeta = topic.puzzleSteps[nextStepIdx] || null;
+    const d = this.getModuleProgressData('anuchchhed');
+    const doneTopics = d.puzzlesCompleted ? Object.keys(d.puzzlesCompleted).length : 0;
+
+    this.anuchchhedWorkspace.innerHTML = `
+      <div class="puzzle-panel">
+        ${this._renderAnuchchhedTopicPills()}
+
+        <div class="puzzle-header">
+          <div>
+            <span class="puzzle-step-badge">${topic.icon} ${topic.titleHi} — वाक्य क्रम निर्माण (${ps.placed.length} / 4)</span>
+            ${this.state.showEnglish ? `<div class="puzzle-prompt-english">🌐 ${topic.titleEn} | Completed Topics: ${doneTopics}/6</div>` : ''}
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-anuch-puzzle-reset">🔄 पुनः क्रम लगाएँ</button>
+        </div>
+
+        <div class="sangya-clue-box" style="margin-bottom:14px;">
+          🧭 <strong>दिए गए संकेत-बिंदु:</strong> ${topic.clues.join(' • ')}
+        </div>
+
+        <div class="puzzle-prompt">
+          ${ps.completed
+            ? '🎉 <strong>बधाई हो!</strong> चारों वाक्य सही क्रम में जुड़कर एक सुंदर एकल अनुच्छेद बन गए हैं:'
+            : `अगला वाक्य चुनें — <strong>${nextStepMeta.roleHi}</strong>${this.state.showEnglish ? ` (${nextStepMeta.roleEn})` : ''}:`}
+        </div>
+
+        <div class="puzzle-slot-area ${ps.placed.length ? 'filled' : ''} ${ps.completed ? 'correct' : ''}" style="min-height:92px; padding:14px 16px; display:block; line-height:1.85; font-size:0.98rem;">
+          ${ps.placed.length
+            ? ps.placed.map(idx => topic.puzzleSteps[idx].textHi).join(' ')
+            : '<span class="puzzle-slot-placeholder">नीचे दिए वाक्यों को सही क्रम (परिचय ➔ लाभ ➔ समस्या/उदाहरण ➔ निष्कर्ष) में टैप करें...</span>'}
+        </div>
+
+        <div class="puzzle-feedback" id="anuch-puzzle-feedback"></div>
+
+        ${!ps.completed ? `
+          <div style="display:grid; gap:10px; margin-top:12px;">
+            ${ps.pool.map(item => {
+              const used = ps.placed.includes(item.idx);
+              return `
+                <button type="button" class="anuch-step-btn ${used ? 'used' : ''}" data-step-idx="${item.idx}" ${used ? 'disabled' : ''}>
+                  ${used ? '✅ ' : '🧩 '}${item.textHi}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div style="display:flex; gap:12px; margin-top:14px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btn-anuch-goto-write">✍️ अब स्वयं लिखकर अभ्यास करें →</button>
+            <button type="button" class="btn" id="btn-anuch-next-topic-puzzle">➡️ अगला विषय चुनें</button>
+          </div>
+        `}
+      </div>
+    `;
+
+    this.anuchchhedWorkspace.querySelectorAll('.anuch-topic-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        synth.tap();
+        this.state.anuchchhedTopicId = btn.dataset.topicId;
+        this.saveAppState();
+        this.initAnuchchhedPuzzle(btn.dataset.topicId);
+      });
+    });
+
+    this.anuchchhedWorkspace.querySelector('#btn-anuch-puzzle-reset')?.addEventListener('click', () => {
+      synth.tap();
+      this.initAnuchchhedPuzzle(topic.id);
+    });
+
+    this.anuchchhedWorkspace.querySelectorAll('.anuch-step-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const chosenIdx = parseInt(btn.dataset.stepIdx, 10);
+        const fb = this.anuchchhedWorkspace.querySelector('#anuch-puzzle-feedback');
+        if (chosenIdx === nextStepIdx) {
+          synth.success();
+          ps.placed.push(chosenIdx);
+          if (ps.placed.length === topic.puzzleSteps.length) {
+            ps.completed = true;
+            if (!d.puzzlesCompleted) d.puzzlesCompleted = {};
+            d.puzzlesCompleted[topic.id] = true;
+            d.puzzlesCompletedCount = Object.keys(d.puzzlesCompleted).length;
+            this.evaluateAndAwardStars('anuchchhed');
+            this.saveAppState();
+          }
+          this.renderAnuchchhedBuilderMode();
+        } else {
+          synth.error();
+          if (fb) {
+            fb.className = 'puzzle-feedback show wrong';
+            fb.textContent = `❌ यह चरण #${chosenIdx + 1} का वाक्य है! अभी "${nextStepMeta.roleHi}" से जुड़ा वाक्य चुनें।`;
+          }
+        }
+      });
+    });
+
+    this.anuchchhedWorkspace.querySelector('#btn-anuch-goto-write')?.addEventListener('click', () => {
+      synth.tap();
+      this.state.anuchchhedMode = 'write';
+      this.updateModeTabsUI();
+      this.saveAppState();
+      this.renderAnuchchhedWorkspace();
+    });
+
+    this.anuchchhedWorkspace.querySelector('#btn-anuch-next-topic-puzzle')?.addEventListener('click', () => {
+      synth.tap();
+      const topics = (typeof ANUCHCHHED_TOPICS !== 'undefined') ? ANUCHCHHED_TOPICS : [];
+      const curIdx = topics.findIndex(t => t.id === topic.id);
+      const next = topics[(curIdx + 1) % topics.length];
+      if (next) {
+        this.state.anuchchhedTopicId = next.id;
+        this.saveAppState();
+        this.initAnuchchhedPuzzle(next.id);
+      }
+    });
+  }
+
+  renderAnuchchhedWriteMode() {
+    if (!this.anuchchhedWorkspace) return;
+    const topic = this._getActiveAnuchchhedTopic();
+    if (!topic) return;
+
+    const d = this.getModuleProgressData('anuchchhed');
+    const draft = (this.state.anuchchhedDrafts && this.state.anuchchhedDrafts[topic.id]) || '';
+    const showModel = !!(this.state.anuchchhedModelVisible && this.state.anuchchhedModelVisible[topic.id]);
+
+    const computeStats = (raw) => {
+      const trimmed = String(raw || '').trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      const sentences = trimmed ? (trimmed.match(/[।?!.]/g) || []).length : 0;
+      const hasMultiPara = /\n\s*\n/.test(trimmed);
+      return { words, sentences, hasMultiPara };
+    };
+    const stats = computeStats(draft);
+
+    this.anuchchhedWorkspace.innerHTML = `
+      <div class="write-panel">
+        ${this._renderAnuchchhedTopicPills()}
+
+        <div class="student-editor-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <h4 style="margin:0;">${topic.icon} विषय: ${topic.titleHi}${this.state.showEnglish ? ` (${topic.titleEn})` : ''}</h4>
+              <p style="font-size:0.84rem; color:var(--text-secondary); margin:4px 0 0;">
+                नीचे दिए संकेत-बिंदुओं को एक ही पैराग्राफ में 60–90 शब्दों में लिखें। किसी सहायक शब्द पर टैप करके सीधे जोड़ सकते हैं!
+              </p>
+            </div>
+            <button type="button" class="voice-toggle-btn conv-launch-btn" id="btn-launch-anuch-conv" title="Practice paragraph points aloud with AI Tutor">
+              <span>💬 AI बोलकर अभ्यास</span>
+              <span class="voice-toggle-pill">LIVE</span>
+            </button>
+          </div>
+
+          <div class="sangya-clue-box" style="margin-bottom:10px;">
+            🧭 <strong>संकेत-बिंदु:</strong> ${topic.clues.join(' • ')}
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">🔤 सहायता शब्द भंडार (टैप करके जोड़ें):</div>
+            <div class="sangya-chips-cloud">
+              ${topic.vocab.map(v => `
+                <button type="button" class="sangya-chip anuch-vocab-insert" data-word="${v.hi}" style="cursor:pointer; border:1px solid rgba(245,158,11,0.35);">
+                  + ${v.hi}${this.state.showEnglish ? ` (${v.en})` : ''}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <textarea
+            class="student-textarea"
+            id="anuchchhed-textarea"
+            placeholder="यहाँ अपना अनुच्छेद लिखें (ध्यान रखें: Enter दबाकर अलग पैराग्राफ न बनाएँ)..."></textarea>
+
+          <div id="anuch-para-warning" style="margin-top:8px; font-size:0.82rem; color:#fca5a5; display:${stats.hasMultiPara ? 'block' : 'none'};">
+            ⚠️ <strong>नियम चेतावनी:</strong> आपने खाली लाइन छोड़ी है — अनुच्छेद हमेशा <strong>केवल 1 ही पैराग्राफ</strong> में लिखना चाहिए!
+          </div>
+
+          <div class="student-editor-footer">
+            <div class="word-counter" id="anuch-word-counter">शब्द संख्या: ${stats.words} / 70–90 शब्द | ${stats.sentences} वाक्य</div>
+            <div class="editor-btns">
+              <button type="button" class="btn" id="btn-anuch-toggle-model">${showModel ? '🙈 आदर्श अनुच्छेद छिपाएँ' : '👁️ आदर्श अनुच्छेद देखें'}</button>
+              <button type="button" class="btn" id="btn-anuch-copy-text">📋 प्रतिलिपि</button>
+              <button type="button" class="btn btn-primary" id="btn-anuch-complete">⭐ अभ्यास पूर्ण करें!</button>
+            </div>
+          </div>
+        </div>
+
+        ${showModel ? `
+          <div class="model-answer-card">
+            <div class="model-header">
+              <h4>🏆 आदर्श अनुच्छेद (${topic.titleHi} — 1 एकल पैराग्राफ)</h4>
+              <span class="hotspot-counter">CBSE Class 5 प्रारूप</span>
+            </div>
+            <div class="model-paragraph-hindi">${topic.modelHi}</div>
+            ${this.state.showEnglish ? `
+              <div class="model-paragraph-english">
+                <strong>English Meaning:</strong><br>${topic.modelEn}
+              </div>
+            ` : ''}
+            <div class="rule-summary-card" style="margin-bottom:0; background:rgba(255,255,255,0.02);">
+              <h4>💡 मुख्य सुझाव:</h4>
+              <ul style="padding-left:20px; color:var(--text-secondary); font-size:0.9rem; line-height:1.8;">
+                ${topic.tips.map(tip => `<li>${tip}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    const textarea = this.anuchchhedWorkspace.querySelector('#anuchchhed-textarea');
+    const counter = this.anuchchhedWorkspace.querySelector('#anuch-word-counter');
+    const warning = this.anuchchhedWorkspace.querySelector('#anuch-para-warning');
+    if (textarea) textarea.value = draft;
+
+    const refreshCounter = () => {
+      const s = computeStats(textarea.value);
+      if (counter) counter.textContent = `शब्द संख्या: ${s.words} / 70–90 शब्द | ${s.sentences} वाक्य`;
+      if (warning) warning.style.display = s.hasMultiPara ? 'block' : 'none';
+    };
+
+    this.anuchchhedWorkspace.querySelectorAll('.anuch-topic-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        synth.tap();
+        this.state.anuchchhedTopicId = btn.dataset.topicId;
+        this.saveAppState();
+        this.renderAnuchchhedWriteMode();
+      });
+    });
+
+    this.anuchchhedWorkspace.querySelectorAll('.anuch-vocab-insert').forEach(btn => {
+      btn.addEventListener('click', () => {
+        synth.tap();
+        const word = btn.dataset.word || '';
+        if (!textarea) return;
+        const cur = textarea.value;
+        const prefix = (cur && !/\s$/.test(cur)) ? ' ' : '';
+        textarea.value = cur + prefix + word + ' ';
+        if (!this.state.anuchchhedDrafts) this.state.anuchchhedDrafts = {};
+        this.state.anuchchhedDrafts[topic.id] = textarea.value;
+        this.saveAppState();
+        refreshCounter();
+        textarea.focus();
+      });
+    });
+
+    textarea?.addEventListener('input', () => {
+      if (!this.state.anuchchhedDrafts) this.state.anuchchhedDrafts = {};
+      this.state.anuchchhedDrafts[topic.id] = textarea.value;
+      this.saveAppState();
+      refreshCounter();
+    });
+
+    this.anuchchhedWorkspace.querySelector('#btn-anuch-toggle-model')?.addEventListener('click', () => {
+      synth.tap();
+      if (!this.state.anuchchhedModelVisible) this.state.anuchchhedModelVisible = {};
+      const next = !this.state.anuchchhedModelVisible[topic.id];
+      this.state.anuchchhedModelVisible[topic.id] = next;
+      if (next) {
+        if (!d.modelsRevealed) d.modelsRevealed = {};
+        d.modelsRevealed[topic.id] = true;
+        d.modelRevealedCount = Object.keys(d.modelsRevealed).length;
+        this.evaluateAndAwardStars('anuchchhed');
+      }
+      this.saveAppState();
+      this.renderAnuchchhedWriteMode();
+    });
+
+    this.anuchchhedWorkspace.querySelector('#btn-anuch-copy-text')?.addEventListener('click', () => {
+      synth.tap();
+      if (textarea && textarea.value.trim()) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textarea.value);
+        }
+        this.flash('आपका अनुच्छेद क्लिपबोर्ड पर कॉपी हो गया! (Copied)', 'success');
+      } else {
+        this.flash('कृपया पहले कुछ वाक्य लिखें! (Write a few lines first)', 'info');
+      }
+    });
+
+    this.anuchchhedWorkspace.querySelector('#btn-launch-anuch-conv')?.addEventListener('click', () => {
+      if (window.launchConversationMode) window.launchConversationMode('anuchchhed');
+    });
+
+    this.anuchchhedWorkspace.querySelector('#btn-anuch-complete')?.addEventListener('click', () => {
+      const s = computeStats(textarea ? textarea.value : '');
+      if (s.words < 15) {
+        synth.error();
+        this.flash('कृपया कम से कम 15–20 शब्द लिखकर अभ्यास पूर्ण करें!', 'info');
+        return;
+      }
+      if (s.hasMultiPara) {
+        synth.error();
+        this.flash('ध्यान दें: अनुच्छेद केवल 1 ही पैराग्राफ में होना चाहिए — खाली लाइन हटाएँ!', 'info');
+        return;
+      }
+      synth.fanfare();
+      this.confetti.burst(60);
+      if (!d.draftsCompleted) d.draftsCompleted = {};
+      d.draftsCompleted[topic.id] = true;
+      d.draftsCompletedCount = Object.keys(d.draftsCompleted).length;
+      const earnedStars = this.evaluateAndAwardStars('anuchchhed');
+      this.flash(`🎉 शाबाश! '${topic.titleHi}' पर आपका अनुच्छेद सहेजा गया (${earnedStars}/10 ⭐)!`, 'success');
+      this.saveAppState();
+    });
+  }
+
+  renderAnuchchhedQuizMode() {
+    if (!this.anuchchhedWorkspace) return;
+    const questions = (typeof ANUCHCHHED_QUIZ_POOL !== 'undefined') ? ANUCHCHHED_QUIZ_POOL : [];
+    const qs = this.state.anuchchhedQuizState;
+
+    if (qs.qIndex >= questions.length) {
+      const totalQ = questions.length;
+      const score = qs.score.correct;
+      const pct = Math.round((score / totalQ) * 100);
+      const earnedStars = this.evaluateAndAwardStars('anuchchhed');
+      if (earnedStars >= 8) {
+        this.confetti.burst(80);
+        synth.fanfare();
+      }
+
+      this.resultStars.textContent = `${earnedStars}/10 ⭐`;
+      this.resultScore.textContent = `${pct}% (${score}/${totalQ})`;
+      this.resultStarsCount.textContent = String(earnedStars);
+      this.resultsModal.classList.add('open');
+
+      this.anuchchhedWorkspace.innerHTML = `
+        <div class="sangya-quiz-panel" style="text-align:center; padding:36px 20px; background:var(--bg-card); border-radius:var(--radius-xl); border:var(--border-glass);">
+          <div style="font-size:3.5rem;">🎉</div>
+          <h3 style="font-size:1.6rem; color:var(--accent-saffron-light); margin-top:8px;">अनुच्छेद लेखन क्विज़ पूर्ण हुआ!</h3>
+          <div style="font-size:2rem; margin:8px 0;">${earnedStars}/10 ⭐</div>
+          <p style="color:var(--text-secondary); margin-bottom:20px;">
+            आपने ${totalQ} में से <strong>${score}</strong> प्रश्नों के सही उत्तर दिए (${pct}% सटीकता)!
+          </p>
+          <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btn-anuch-quiz-retry">🔄 क्विज़ दोबारा दें (Retry Quiz)</button>
+            <button class="btn" id="btn-anuch-quiz-write">✍️ लेखन अभ्यास में जाएँ →</button>
+          </div>
+        </div>
+      `;
+
+      this.state.anuchchhedQuizState = { qIndex: 0, score: { correct: 0, wrong: 0 }, answered: false, selectedOption: null };
+      this.saveAppState();
+
+      this.anuchchhedWorkspace.querySelector('#btn-anuch-quiz-retry')?.addEventListener('click', () => {
+        synth.tap();
+        this.state.anuchchhedQuizState = { qIndex: 0, score: { correct: 0, wrong: 0 }, answered: false, selectedOption: null };
+        this.saveAppState();
+        this.renderAnuchchhedQuizMode();
+      });
+      this.anuchchhedWorkspace.querySelector('#btn-anuch-quiz-write')?.addEventListener('click', () => {
+        synth.tap();
+        this.state.anuchchhedMode = 'write';
+        this.updateModeTabsUI();
+        this.renderAnuchchhedWorkspace();
+      });
+      return;
+    }
+
+    const curQ = questions[qs.qIndex];
+    const progressPct = Math.round((qs.qIndex / questions.length) * 100);
+
+    this.anuchchhedWorkspace.innerHTML = `
+      <div class="vakyansh-quiz-panel">
+        <div class="quiz-header-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <span class="quiz-badge">प्रश्न ${qs.qIndex + 1} / ${questions.length}</span>
+            <div class="quiz-progress-track" style="margin-top:6px; width:160px; height:6px; background:rgba(255,255,255,0.1); border-radius:10px; overflow:hidden;">
+              <div style="width:${progressPct}%; height:100%; background:var(--gradient-saffron); transition:width 0.3s;"></div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="quiz-score-badge">
+              स्कोर: <strong style="color:var(--accent-saffron-light);">${qs.score.correct}</strong> / ${qs.qIndex}
+            </div>
+            <button class="btn btn-restart-quiz" id="btn-restart-anuch-quiz" style="padding:4px 10px; font-size:0.75rem; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); color:var(--text-secondary); border-radius:var(--radius-sm); cursor:pointer;">
+              🔄 पुनः आरंभ (Restart)
+            </button>
+          </div>
+        </div>
+
+        <div class="vakyansh-quiz-card">
+          <div id="voice-mode-mount"></div>
+          <div class="quiz-question-text">${curQ.qHi}</div>
+          ${this.state.showEnglish ? `<div class="quiz-question-en">🌐 ${curQ.qEn}</div>` : ''}
+
+          <div class="quiz-options-grid" id="anuch-quiz-options-grid">
+            ${curQ.options.map((opt, idx) => `
+              <button class="quiz-option-btn" data-idx="${idx}">
+                <span class="quiz-opt-letter">${String.fromCharCode(65 + idx)}</span>
+                <span class="quiz-opt-text">${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="quiz-explanation-box" id="anuch-quiz-explanation-box" style="display:none; margin-top:16px;">
+            💡 <strong>व्याख्या (Explanation):</strong> ${curQ.exp}
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+            <button class="btn btn-primary" id="btn-anuch-quiz-next" style="display:none;">अगला प्रश्न →</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const optBtns = this.anuchchhedWorkspace.querySelectorAll('.quiz-option-btn');
+    const expBox = this.anuchchhedWorkspace.querySelector('#anuch-quiz-explanation-box');
+    const nextBtn = this.anuchchhedWorkspace.querySelector('#btn-anuch-quiz-next');
+
+    const aVoiceMount = this.anuchchhedWorkspace.querySelector('#voice-mode-mount');
+    if (aVoiceMount && typeof window !== 'undefined' && window.ClassicVoiceDock) {
+      const aItems = getHindiConversationItems('anuchchhed');
+      const curAQ = aItems[qs.qIndex] || aItems[0] || null;
+      window.ClassicVoiceDock.mount(aVoiceMount, {
+        lang: 'hi-IN',
+        voiceMode: Boolean(this.state.voiceMode),
+        isAnswered: Boolean(qs.answered),
+        question: curAQ,
+        onToggleVoiceMode: () => {
+          this.state.voiceMode = !this.state.voiceMode;
+          if (window.VoiceIO) { window.VoiceIO.stopSpeaking(); window.VoiceIO.stopListening(); }
+          this.saveAppState();
+          this.renderAnuchchhedQuizMode();
+          if (this.state.voiceMode && !qs.answered && curAQ) {
+            setTimeout(() => window.ClassicVoiceDock.speakPrompt(curAQ.spokenPrompt || curAQ.prompt, 'hi-IN'), 300);
+          }
+        },
+        onLaunchConversation: () => window.launchConversationMode && window.launchConversationMode('anuchchhed'),
+        onAnswerEvaluated: (res) => window.onVoiceResult && window.onVoiceResult(res),
+        onSkip: () => {
+          qs.qIndex++;
+          qs.answered = false;
+          qs.selectedOption = null;
+          this.saveAppState();
+          this.renderAnuchchhedQuizMode();
+        }
+      });
+    }
+
+    this.anuchchhedWorkspace.querySelector('#btn-restart-anuch-quiz')?.addEventListener('click', () => {
+      synth.tap();
+      this.state.anuchchhedQuizState = { qIndex: 0, score: { correct: 0, wrong: 0 }, answered: false, selectedOption: null };
+      this.saveAppState();
+      this.renderAnuchchhedQuizMode();
+    });
+
+    if (qs.answered && qs.selectedOption !== null && qs.selectedOption !== undefined) {
+      optBtns.forEach(b => b.setAttribute('disabled', 'true'));
+      const chosen = qs.selectedOption;
+      if (chosen === curQ.correct) {
+        if (optBtns[chosen]) optBtns[chosen].classList.add('correct');
+      } else {
+        if (optBtns[chosen]) optBtns[chosen].classList.add('wrong');
+        if (optBtns[curQ.correct]) optBtns[curQ.correct].classList.add('correct');
+      }
+      expBox.style.display = 'block';
+      nextBtn.style.display = 'inline-flex';
+    }
+
+    optBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (qs.answered) return;
+        qs.answered = true;
+        const chosen = parseInt(btn.dataset.idx, 10);
+        qs.selectedOption = chosen;
+
+        optBtns.forEach(b => b.setAttribute('disabled', 'true'));
+
+        if (chosen === curQ.correct) {
+          synth.success();
+          btn.classList.add('correct');
+          qs.score.correct++;
+        } else {
+          synth.error();
+          btn.classList.add('wrong');
+          if (optBtns[curQ.correct]) optBtns[curQ.correct].classList.add('correct');
+          qs.score.wrong++;
+        }
+
+        expBox.style.display = 'block';
+        nextBtn.style.display = 'inline-flex';
+
+        const d = this.getModuleProgressData('anuchchhed');
+        d.quizCorrect = Math.max(d.quizCorrect || 0, qs.score.correct);
+        d.quizTotalSolved = Math.max(d.quizTotalSolved || 0, qs.qIndex + 1);
+        this.evaluateAndAwardStars('anuchchhed');
+        this.saveAppState();
+      });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      synth.tap();
+      qs.qIndex++;
+      qs.answered = false;
+      qs.selectedOption = null;
+      this.saveAppState();
+      this.renderAnuchchhedQuizMode();
+    });
+  }
+
+  // ============================================
   // CHITRA VARNAN METHODS (Original Engine Preserved)
   // ============================================
   renderSidebarTopics() {
@@ -4204,6 +5090,9 @@ function getHindiConversationItems(moduleId) {
   if (mod === 'kaal') {
     return _buildHindiQuizItems(typeof KAAL_QUIZ_POOL !== 'undefined' ? KAAL_QUIZ_POOL : [], 'kaal', 'काल के 3 भेद: भूतकाल (था/या), वर्तमानकाल (है/ता है), भविष्यत् काल (गा/गे/गी)।');
   }
+  if (mod === 'anuchchhed') {
+    return _buildHindiQuizItems(typeof ANUCHCHHED_QUIZ_POOL !== 'undefined' ? ANUCHCHHED_QUIZ_POOL : [], 'anuchchhed', 'अनुच्छेद हमेशा 1 ही पैराग्राफ में 70–90 शब्दों में संकेत-बिंदुओं के अनुसार लिखें।');
+  }
   if (mod === 'chitra') {
     const scenes = typeof SCENE_DATA !== 'undefined' ? SCENE_DATA : [];
     let adapted = (typeof window !== 'undefined' && window.VisualAdapter && typeof window.VisualAdapter.adaptHindiChitraScenes === 'function')
@@ -4252,6 +5141,19 @@ function onHindiVoiceResult({ id, correct }) {
     app.evaluateAndAwardStars('kaal');
     app.saveAppState();
     app.renderKaalQuizMode();
+  } else if (id.indexOf('anuchchhed_q_') === 0) {
+    const qs = app.state.anuchchhedQuizState;
+    const curQ = (typeof ANUCHCHHED_QUIZ_POOL !== 'undefined') ? ANUCHCHHED_QUIZ_POOL[qs.qIndex] : null;
+    if (!curQ || qs.answered) return;
+    qs.answered = true;
+    qs.selectedOption = correct ? curQ.correct : (curQ.correct === 0 ? 1 : 0);
+    if (correct) { qs.score.correct++; synth.success(); } else { qs.score.wrong++; synth.error(); }
+    const d = app.getModuleProgressData('anuchchhed');
+    d.quizCorrect = Math.max(d.quizCorrect || 0, qs.score.correct);
+    d.quizTotalSolved = Math.max(d.quizTotalSolved || 0, qs.qIndex + 1);
+    app.evaluateAndAwardStars('anuchchhed');
+    app.saveAppState();
+    app.renderAnuchchhedQuizMode();
   } else if (id.indexOf('vakyansh_q_') === 0) {
     const qs = app.state.quizState;
     const curQ = (typeof VAKYANSH_QUIZ_POOL !== 'undefined') ? VAKYANSH_QUIZ_POOL[qs.qIndex] : null;
@@ -4268,7 +5170,7 @@ function onHindiVoiceResult({ id, correct }) {
   }
 }
 
-const _convHindiTally = { sangya: {}, kaal: {}, vakyansh: {} };
+const _convHindiTally = { sangya: {}, kaal: {}, anuchchhed: {}, vakyansh: {} };
 
 function onHindiConversationResult({ id, verdict }) {
   const app = typeof window !== 'undefined' ? window.chitraApp : null;
@@ -4288,6 +5190,13 @@ function onHindiConversationResult({ id, verdict }) {
     d.quizTotalSolved = Math.max(d.quizTotalSolved || 0, Object.keys(_convHindiTally.kaal).length);
     d.quizCorrect = Math.max(d.quizCorrect || 0, Object.values(_convHindiTally.kaal).filter(Boolean).length);
     app.evaluateAndAwardStars('kaal', true);
+    app.saveAppState();
+  } else if (id.indexOf('anuchchhed_q_') === 0) {
+    _convHindiTally.anuchchhed[id] = isCorrect;
+    const d = app.getModuleProgressData('anuchchhed');
+    d.quizTotalSolved = Math.max(d.quizTotalSolved || 0, Object.keys(_convHindiTally.anuchchhed).length);
+    d.quizCorrect = Math.max(d.quizCorrect || 0, Object.values(_convHindiTally.anuchchhed).filter(Boolean).length);
+    app.evaluateAndAwardStars('anuchchhed', true);
     app.saveAppState();
   } else if (id.indexOf('vakyansh_q_') === 0) {
     _convHindiTally.vakyansh[id] = isCorrect;
@@ -4314,6 +5223,7 @@ function launchHindiConversationMode(overrideModuleId) {
     vakyansh: 'वाक्यांश के लिए एक शब्द',
     sangya: 'संज्ञा व पाँच भेद',
     kaal: 'काल व उसके भेद (Tenses)',
+    anuchchhed: 'अनुच्छेद लेखन (Paragraph Writing)',
     chitra: 'चित्र वर्णन (Picture Description)'
   };
   window.ConversationUI.open({
@@ -4328,6 +5238,7 @@ function launchHindiConversationMode(overrideModuleId) {
         app.saveAppState();
         if (mod === 'sangya') app.renderSangyaQuizMode();
         else if (mod === 'kaal') app.renderKaalQuizMode();
+        else if (mod === 'anuchchhed') app.renderAnuchchhedQuizMode();
         else if (mod === 'vakyansh') app.renderVakyanshQuizMode();
       }
     }

@@ -1,6 +1,6 @@
 # Community 96
 
-> 33 nodes
+> 28 nodes
 
 ## Key Concepts
 
@@ -16,9 +16,7 @@
 - **.checkpointGroupInfo()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.curRoundRuntimeStatsText()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.resolveKVCheckpointFuncs()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.asyncLoadWebGPUPipelines()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.copyTensorRawBytes()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- **.dispose()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.getCurRoundCompletionTotalTokens()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.getCurRoundDecodingTokensPerSec()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.getCurRoundDecodingTotalTime()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
@@ -29,22 +27,24 @@
 - **.getCurRoundPrefillTokensPerSec()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.getCurRoundPrefillTotalTime()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.getCurRoundPrefillTotalTokens()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
-- *... and 8 more nodes in this community*
+- **.getTokenLogprobArray()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.getMessage()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- *... and 3 more nodes in this community*
 
 ## Relationships
 
-- [Community 101](Community_101.md) (22 shared connections)
-- [Community 106](Community_106.md) (16 shared connections)
-- [Community 27](Community_27.md) (12 shared connections)
-- [Community 98](Community_98.md) (10 shared connections)
-- [Community 108](Community_108.md) (8 shared connections)
+- [Community 101](Community_101.md) (21 shared connections)
+- [Community 106](Community_106.md) (15 shared connections)
+- [Community 100](Community_100.md) (9 shared connections)
+- [Community 47](Community_47.md) (6 shared connections)
+- [Community 27](Community_27.md) (6 shared connections)
 - [Community 75](Community_75.md) (6 shared connections)
-- [Community 47](Community_47.md) (5 shared connections)
+- [Community 129](Community_129.md) (6 shared connections)
+- [Community 108](Community_108.md) (5 shared connections)
 - [Community 113](Community_113.md) (5 shared connections)
+- [Community 143](Community_143.md) (5 shared connections)
 - [Community 88](Community_88.md) (4 shared connections)
 - [Community 28](Community_28.md) (1 shared connections)
-- [Community 123](Community_123.md) (1 shared connections)
-- [Community 105](Community_105.md) (1 shared connections)
 
 ## Source Files
 
@@ -52,7 +52,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 144 (100%)
+- EXTRACTED: 139 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

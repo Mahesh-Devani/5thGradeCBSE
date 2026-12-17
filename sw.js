@@ -2,7 +2,7 @@
    5th Grade CBSE — Service Worker (Offline & Auto-Update Engine)
    ========================================================== */
 
-const CACHE_NAME = 'cbse5-app-v2.13.7';
+const CACHE_NAME = 'cbse5-app-v2.13.8';
 
 // Core App Shell assets to pre-cache immediately on install
 const PRECACHE_ASSETS = [
@@ -80,6 +80,7 @@ const PRECACHE_ASSETS = [
   './hindi_vyakaran/data/vakyansh.js',
   './hindi_vyakaran/data/sangya.js',
   './hindi_vyakaran/data/kaal.js',
+  './hindi_vyakaran/data/anuchchhed.js',
   './hindi_vyakaran/data/milestones.js',
   './hindi_vyakaran/app.js',
   // SST Chapters

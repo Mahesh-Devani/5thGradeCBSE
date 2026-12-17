@@ -1,6 +1,6 @@
 # Community 116
 
-> 14 nodes
+> 15 nodes
 
 ## Key Concepts
 
@@ -11,6 +11,7 @@
 - **Lo** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.asyncLoadWebGPUPipelines()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.constructor()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **.sync()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 - **.constructor()** (1 connections) — `shared/vendor/web-llm-0.2.89.mjs`
@@ -21,8 +22,8 @@
 
 ## Relationships
 
+- [Community 100](Community_100.md) (4 shared connections)
 - [Community 28](Community_28.md) (4 shared connections)
-- [Community 98](Community_98.md) (3 shared connections)
 - [Community 47](Community_47.md) (3 shared connections)
 - [Community 101](Community_101.md) (2 shared connections)
 - [Community 105](Community_105.md) (1 shared connections)
@@ -35,7 +36,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 29 (100%)
+- EXTRACTED: 31 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

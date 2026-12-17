@@ -25,6 +25,7 @@ The curriculum datasets, question pools, and milestones are modularized in `hind
 - `data/vakyansh.js` (`VAKYANSH_DATA` + `VAKYANSH_QUIZ_POOL`)
 - `data/sangya.js` (`SANGYA_TYPES_DATA`, `BHAVVACHAK_NIRMAN_DATA`, `SANGYA_COMPARISON_DATA`, `SANGYA_SORT_ITEMS`, `SANGYA_QUIZ_POOL`, `SANGYA_CHALLENGE_POOL`)
 - `data/kaal.js` (`KAAL_TYPES_DATA`, `KAAL_TRANSFORM_DATA`, `KAAL_COMPARISON_DATA`, `KAAL_SORT_ITEMS`, `KAAL_QUIZ_POOL`, `KAAL_CHALLENGE_POOL`)
+- `data/anuchchhed.js` (`ANUCHCHHED_RULES_DATA`, `ANUCHCHHED_TOPICS`, `ANUCHCHHED_QUIZ_POOL`)
 - `data/milestones.js` (`HINDI_EXAM_TRAPS`, `createChitraSceneMilestones`, `HINDI_MILESTONES`)
 
 > [!IMPORTANT]
@@ -141,20 +142,22 @@ Whenever adding or modifying interactive modes, subtabs, or filters in `hindi_vy
   - `cbse5_hindi_module_progress`: Detailed progression metrics across all 8 units (typesRead, cardsRead, hotspotsViewed, trapsDiagnosed, quizScores, challengeHighScores).
   - `cbse5_hindi_sangya_stars`: 0-10 integer.
   - `cbse5_hindi_kaal_stars`: 0-10 integer.
+  - `cbse5_hindi_anuchchhed_stars`: 0-10 integer.
   - `cbse5_hindi_vakyansh_stars`: 0-10 integer.
   - `cbse5_chitra_varnan_stars`: `{ [sceneId]: 0-10 }` JSON map.
-- Total Curriculum Stars: **90 Stars** ($10 + 10 + 10 + 6 \times 10$).
+- Total Curriculum Stars: **100 Stars** ($10 + 10 + 10 + 10 + 6 \times 10$).
 - **Future Scope (User Accounts)**: Maintain clean, structured JSON schemas to support upcoming Google Sign-In / account profile sync.
 
 ---
 
 ## 🌟 4.5. 10-Star Milestone Architecture & Learning Passport
 
-The app features an integrated 90-Star progression system across 9 units:
+The app features an integrated 100-Star progression system across 10 units:
 1. `sangya` (संज्ञा व पाँच भेद): 10 Stars
 2. `kaal` (काल व उसके भेद — भूत, वर्तमान, भविष्यत्): 10 Stars
-3. `vakyansh` (वाक्यांश के लिए एक शब्द): 10 Stars
-4. `chitra_park`, `chitra_rain`, `chitra_sports`, `chitra_birthday`, `chitra_village`, `chitra_zoo`: 10 Stars each (60 Stars)
+3. `anuchchhed` (अनुच्छेद लेखन — एकल पैराग्राफ रचना): 10 Stars
+4. `vakyansh` (वाक्यांश के लिए एक शब्द): 10 Stars
+5. `chitra_park`, `chitra_rain`, `chitra_sports`, `chitra_birthday`, `chitra_village`, `chitra_zoo`: 10 Stars each (60 Stars)
 
 ### Milestone Schema
 Defined in `HINDI_MILESTONES[unitKey]`:

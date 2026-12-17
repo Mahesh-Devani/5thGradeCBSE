@@ -285,6 +285,7 @@ class TestSubjectVoiceHooks(unittest.TestCase):
             PROJECT_ROOT / 'hindi_vyakaran' / 'data' / 'vakyansh.js',
             PROJECT_ROOT / 'hindi_vyakaran' / 'data' / 'sangya.js',
             PROJECT_ROOT / 'hindi_vyakaran' / 'data' / 'kaal.js',
+            PROJECT_ROOT / 'hindi_vyakaran' / 'data' / 'anuchchhed.js',
             PROJECT_ROOT / 'hindi_vyakaran' / 'data' / 'milestones.js',
             PROJECT_ROOT / 'hindi_vyakaran' / 'app.js',
         ]

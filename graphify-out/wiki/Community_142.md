@@ -1,26 +1,31 @@
 # Community 142
 
-> 3 nodes
+> 7 nodes
 
 ## Key Concepts
 
-- **renderPuzzleBoard()** (5 connections) — `maths/app.js`
-- **renderMissingDigitModule()** (3 connections) — `maths/app.js`
-- **updateFeedback()** (3 connections) — `maths/app.js`
+- **zB()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **eA()** (4 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **cg()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **oI()** (3 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **rA()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **fA()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
+- **rA()** (2 connections) — `shared/vendor/web-llm-0.2.89.mjs`
 
 ## Relationships
 
-- [Community 11](Community_11.md) (2 shared connections)
-- [Community 3](Community_3.md) (1 shared connections)
+- [Community 94](Community_94.md) (4 shared connections)
+- [Community 95](Community_95.md) (3 shared connections)
+- [Community 87](Community_87.md) (1 shared connections)
 
 ## Source Files
 
-- `maths/app.js`
+- `shared/vendor/web-llm-0.2.89.mjs`
 
 ## Audit Trail
 
-- EXTRACTED: 7 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 9 (64%)
+- INFERRED: 5 (36%)
 - AMBIGUOUS: 0 (0%)
 
 ---
