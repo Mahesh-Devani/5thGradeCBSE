@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "hindi_vyakaran/app.js": {
-    "mtime": 1797010234.3330197,
-    "seen": 1797011105.534842,
-    "ast_hash": "1fd0f15fa12872673821cdaffc7a1c43",
+    "mtime": 1797520666.531449,
+    "seen": 1797520709.412161,
+    "ast_hash": "187c67ff36133d1de026367a066b0ad4",
     "semantic_hash": ""
   },
   "hub.js": {
@@ -102,9 +102,9 @@
     "semantic_hash": ""
   },
   "run-regressions.py": {
-    "mtime": 1797420485.9170034,
-    "seen": 1797420514.83075,
-    "ast_hash": "1357a855d64240a26fcbc2a90aabac94",
+    "mtime": 1797520500.6590595,
+    "seen": 1797520709.4121768,
+    "ast_hash": "e44de57e5dc8a320ca9247327ec50f26",
     "semantic_hash": ""
   },
   "science/app.js": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "shared/js/curriculum.js": {
-    "mtime": 1797420492.231212,
-    "seen": 1797420514.830761,
-    "ast_hash": "ca096d7be04d58b8011caacd0b2d9e37",
+    "mtime": 1797520677.612029,
+    "seen": 1797520709.4121869,
+    "ast_hash": "c5dd7d22cf97d4112a7aa6bee884b83d",
     "semantic_hash": ""
   },
   "shared/js/drawer.js": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "sw.js": {
-    "mtime": 1797420485.9015284,
-    "seen": 1797420514.830776,
-    "ast_hash": "d8ac058edbd8e2f3962453a644f04d0c",
+    "mtime": 1797520677.5960498,
+    "seen": 1797520709.412201,
+    "ast_hash": "481f313ff72e78421269403136f9ee1e",
     "semantic_hash": ""
   },
   "tests/__init__.py": {
@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797420485.9128869,
-    "seen": 1797420514.830784,
-    "ast_hash": "1d13785c4b587c6cf181e1dea57a2e38",
+    "mtime": 1797520677.6373813,
+    "seen": 1797520709.41221,
+    "ast_hash": "851338241e5a57c2f4b43b9a0b1e9641",
     "semantic_hash": ""
   },
   "SCHEMAS.md": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "hindi_vyakaran/AGENTS.md": {
-    "mtime": 1797010290.548723,
-    "seen": 1797011105.534899,
-    "ast_hash": "615d990e363caee71d0bd2912d285240",
+    "mtime": 1797520677.625607,
+    "seen": 1797520709.412215,
+    "ast_hash": "5e350f6aa571f3ca703949138d30d8c7",
     "semantic_hash": ""
   },
   "hindi_vyakaran/README.md": {
@@ -312,9 +312,9 @@
     "semantic_hash": ""
   },
   "hindi_vyakaran/index.html": {
-    "mtime": 1797010208.1719863,
-    "seen": 1797011105.5349,
-    "ast_hash": "7c02eaf98965d8f8e3099df3fcc14ced",
+    "mtime": 1797520584.0150104,
+    "seen": 1797520709.412216,
+    "ast_hash": "79c5b2eb105ae1b582234bb4c3ab7611",
     "semantic_hash": ""
   },
   "index.html": {
@@ -978,9 +978,9 @@
     "semantic_hash": ""
   },
   "hindi_vyakaran/data/milestones.js": {
-    "mtime": 1795285469.7254355,
-    "seen": 1795285995.061446,
-    "ast_hash": "f4559da0f4aed285c867d224d7223749",
+    "mtime": 1797520564.7513633,
+    "seen": 1797520709.4121652,
+    "ast_hash": "bee8efd556f4cae3bd35e46e22742c4a",
     "semantic_hash": ""
   },
   "hindi_vyakaran/data/sangya.js": {
@@ -1098,9 +1098,9 @@
     "semantic_hash": ""
   },
   "tests/test_subject_voice_hooks.py": {
-    "mtime": 1797055516.570684,
-    "seen": 1797055525.390444,
-    "ast_hash": "0151e0c93714dcd580ba846f37f1a3e8",
+    "mtime": 1797520677.6495235,
+    "seen": 1797520709.4122071,
+    "ast_hash": "a0be0449bc98897dee9420876d9a49c5",
     "semantic_hash": ""
   },
   "tests/test_visual_adapter.py": {
@@ -1119,6 +1119,18 @@
     "mtime": 1797420351.114287,
     "seen": 1797420514.8307781,
     "ast_hash": "f8666611254c8f8914e995692feb1f09",
+    "semantic_hash": ""
+  },
+  "hindi_vyakaran/data/kaal.js": {
+    "mtime": 1797520539.6697497,
+    "seen": 1797520709.4121642,
+    "ast_hash": "ab2b5be3829fddafaefa640046598ba0",
+    "semantic_hash": ""
+  },
+  "tests/test_hindi_kaal.py": {
+    "mtime": 1797520500.6474743,
+    "seen": 1797520709.412204,
+    "ast_hash": "3e7f863f31602790d07ec33f82b5e528",
     "semantic_hash": ""
   }
 }

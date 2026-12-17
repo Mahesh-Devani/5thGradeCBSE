@@ -69,6 +69,15 @@
           <span class="topic-nav-stars" id="stars-nav-sangya">☆☆☆</span>
         </button>
 
+        <button class="curriculum-item" id="nav-item-kaal" data-module="kaal">
+          <span class="topic-nav-icon">⏳</span>
+          <div class="topic-nav-info">
+            <div class="topic-nav-title">काल व उसके भेद</div>
+            <div class="topic-nav-subtitle">Tenses — भूत, वर्तमान व भविष्यत्</div>
+          </div>
+          <span class="topic-nav-stars" id="stars-nav-kaal">0/10 ⭐</span>
+        </button>
+
         <button class="curriculum-item" id="nav-item-chitra" data-module="chitra">
           <span class="topic-nav-icon">🖼️</span>
           <div class="topic-nav-info">
@@ -294,6 +303,33 @@
         </div>
       </div>
 
+      <!-- ==================== KAAL WORKSPACE AREA ==================== -->
+      <div class="sangya-area" id="kaal-area" style="display: none;">
+        <!-- Kaal Hero Banner -->
+        <div class="sangya-hero-banner" id="kaal-hero-banner">
+          <div class="sangya-hero-content">
+            <div class="sangya-badge">हिंदी व्याकरण — समय का विज्ञान</div>
+            <h3>⏳ काल व उसके तीन भेद (Tenses)</h3>
+            <p id="kaal-hero-desc">क्रिया के जिस रूप से काम के होने के समय का पता चले, उसे काल कहते हैं — भूतकाल, वर्तमानकाल और भविष्यत् काल को टाइम-मशीन ट्रिक से समझें!</p>
+          </div>
+          <div class="sangya-stats-card">
+            <div class="sangya-stat-item">
+              <span class="sangya-stat-val">3</span>
+              <span class="sangya-stat-lbl">मुख्य भेद</span>
+            </div>
+            <div class="sangya-stat-item">
+              <span class="sangya-stat-val" id="kaal-earned-stars">0 / 10</span>
+              <span class="sangya-stat-lbl">सितारे ⭐</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Workspace Container for Kaal (rendered dynamically) -->
+        <div class="sangya-workspace" id="kaal-workspace">
+          <!-- Populated by app.js based on active mode: learn, sort, quiz, challenge -->
+        </div>
+      </div>
+
     </main>
   </div>
 
@@ -373,12 +409,13 @@
   <script src="../shared/js/classic-voice.js"></script>
 
   <!-- Modular Topic Curriculum Datasets -->
-  <script src="data/chitra_varnan.js?v=2.7.0"></script>
-  <script src="data/vakyansh.js?v=2.7.0"></script>
-  <script src="data/sangya.js?v=2.7.0"></script>
-  <script src="data/milestones.js?v=2.7.0"></script>
+  <script src="data/chitra_varnan.js?v=2.13.7"></script>
+  <script src="data/vakyansh.js?v=2.13.7"></script>
+  <script src="data/sangya.js?v=2.13.7"></script>
+  <script src="data/kaal.js?v=2.13.7"></script>
+  <script src="data/milestones.js?v=2.13.7"></script>
 
-  <script src="app.js?v=2.7.0"></script>
-  <script src="../pwa.js?v=2.7.0"></script>
+  <script src="app.js?v=2.13.7"></script>
+  <script src="../pwa.js?v=2.13.7"></script>
 </body>
 </html>

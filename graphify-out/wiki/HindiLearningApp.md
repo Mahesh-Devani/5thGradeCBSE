@@ -1,6 +1,6 @@
 # HindiLearningApp
 
-> God node · 70 connections · `hindi_vyakaran/app.js`
+> God node · 85 connections · `hindi_vyakaran/app.js`
 
 **Community:** [Community 0](Community_0.md)
 
@@ -15,22 +15,22 @@
 - .bindEvents() `EXTRACTED`
 - .saveAppState() `EXTRACTED`
 - .constructor() `EXTRACTED`
+- .switchModule() `EXTRACTED`
 - .renderSangyaQuizMode() `EXTRACTED`
+- .renderKaalQuizMode() `EXTRACTED`
 - .renderVakyanshLearnMode() `EXTRACTED`
 - .renderVakyanshQuizMode() `EXTRACTED`
 - .renderSangyaLearnMode() `EXTRACTED`
-- .switchModule() `EXTRACTED`
+- .renderKaalLearnMode() `EXTRACTED`
 - .loadScene() `EXTRACTED`
+- .guideToNextMilestone() `EXTRACTED`
+- .updateModeTabsUI() `EXTRACTED`
 - .renderPuzzleMode() `EXTRACTED`
 - .renderWriteMode() `EXTRACTED`
-- .guideToNextMilestone() `EXTRACTED`
 - .renderVakyanshWorkspace() `EXTRACTED`
 - .renderSangyaWorkspace() `EXTRACTED`
-- .renderCurrentMode() `EXTRACTED`
-- .renderSangyaSortMode() `EXTRACTED`
-- .setImageMode() `EXTRACTED`
-- .toggleBWMode() `EXTRACTED`
-- *…and 48 more `method` connection(s) not listed (lowest-degree first to go)*
+- .renderKaalWorkspace() `EXTRACTED`
+- *…and 63 more `method` connection(s) not listed (lowest-degree first to go)*
 
 ### references
 - 📌 1. Project Overview `INFERRED`

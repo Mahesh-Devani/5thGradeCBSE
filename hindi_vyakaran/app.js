@@ -43,9 +43,34 @@ class HindiLearningApp {
       stars: this.loadStars(),
       vakyanshStars: this.loadVakyanshStars(),
       sangyaStars: this.loadSangyaStars(),
+      kaalStars: this.loadKaalStars(),
       sangyaMode: 'learn', // 'learn' | 'sort' | 'quiz' | 'challenge'
       sangyaSubtab: 'types', // 'types' | 'mirror' | 'lab'
       sangyaLabFilter: 'all', // 'all' | 'jati' | 'visheshan' | 'kriya'
+      kaalMode: 'learn', // 'learn' | 'sort' | 'quiz' | 'challenge'
+      kaalSubtab: 'types', // 'types' | 'transform' | 'mirror'
+      kaalLabFilter: 'all', // 'all' | 'school' | 'home' | 'nature'
+      kaalSortState: {
+        items: [],
+        currentIndex: 0,
+        score: 0,
+        streak: 0,
+        answered: false
+      },
+      kaalQuizState: {
+        qIndex: 0,
+        score: { correct: 0, wrong: 0 },
+        answered: false,
+        selectedOption: null
+      },
+      kaalChallengeState: {
+        timer: 60,
+        timerInterval: null,
+        qIndex: 0,
+        score: 0,
+        streak: 0,
+        answered: false
+      },
       sangyaSortState: {
         items: [],
         currentIndex: 0,
@@ -94,6 +119,7 @@ class HindiLearningApp {
       chitraDrafts: {},
       moduleProgress: {
         sangya: {},
+        kaal: {},
         vakyansh: {},
         chitra: {}
       }
@@ -105,7 +131,7 @@ class HindiLearningApp {
     this.initElements();
     this.loadAppState();
     this.bindEvents();
-    ['sangya', 'vakyansh', 'chitra_park', 'chitra_rain', 'chitra_sports', 'chitra_birthday', 'chitra_village', 'chitra_zoo'].forEach(unitKey => {
+    ['sangya', 'kaal', 'vakyansh', 'chitra_park', 'chitra_rain', 'chitra_sports', 'chitra_birthday', 'chitra_village', 'chitra_zoo'].forEach(unitKey => {
       this.evaluateAndAwardStars(unitKey, true);
     });
     this.updateCurriculumNavUI();
@@ -130,7 +156,7 @@ class HindiLearningApp {
       const saved = localStorage.getItem('cbse5_hindi_active_state');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (['vakyansh', 'sangya', 'chitra'].includes(parsed.activeModule)) {
+        if (['vakyansh', 'sangya', 'kaal', 'chitra'].includes(parsed.activeModule)) {
           this.state.activeModule = parsed.activeModule;
         }
         if (parsed.currentSceneId && SCENE_DATA.some(s => s.id === parsed.currentSceneId)) {
@@ -150,6 +176,15 @@ class HindiLearningApp {
         }
         if (['all', 'jati', 'visheshan', 'kriya'].includes(parsed.sangyaLabFilter)) {
           this.state.sangyaLabFilter = parsed.sangyaLabFilter;
+        }
+        if (['learn', 'sort', 'quiz', 'challenge'].includes(parsed.kaalMode)) {
+          this.state.kaalMode = parsed.kaalMode;
+        }
+        if (['types', 'transform', 'mirror'].includes(parsed.kaalSubtab)) {
+          this.state.kaalSubtab = parsed.kaalSubtab;
+        }
+        if (['all', 'school', 'home', 'nature'].includes(parsed.kaalLabFilter)) {
+          this.state.kaalLabFilter = parsed.kaalLabFilter;
         }
         if (['all', 'behavior', 'action', 'nature'].includes(parsed.vakyanshFilter)) {
           this.state.vakyanshFilter = parsed.vakyanshFilter;
@@ -182,6 +217,14 @@ class HindiLearningApp {
             selectedOption: parsed.sangyaQuizSession.selectedOption !== undefined ? parsed.sangyaQuizSession.selectedOption : null
           };
         }
+        if (parsed.kaalQuizSession && typeof parsed.kaalQuizSession === 'object') {
+          this.state.kaalQuizState = {
+            qIndex: parsed.kaalQuizSession.qIndex || 0,
+            score: parsed.kaalQuizSession.score || { correct: 0, wrong: 0 },
+            answered: !!parsed.kaalQuizSession.answered,
+            selectedOption: parsed.kaalQuizSession.selectedOption !== undefined ? parsed.kaalQuizSession.selectedOption : null
+          };
+        }
         if (parsed.chitraDrafts && typeof parsed.chitraDrafts === 'object') {
           this.state.chitraDrafts = parsed.chitraDrafts;
         }
@@ -193,6 +236,7 @@ class HindiLearningApp {
         if (parsedProg && typeof parsedProg === 'object') {
           this.state.moduleProgress = {
             sangya: parsedProg.sangya || {},
+            kaal: parsedProg.kaal || {},
             vakyansh: parsedProg.vakyansh || {},
             chitra: parsedProg.chitra || {}
           };
@@ -213,6 +257,9 @@ class HindiLearningApp {
         sangyaMode: this.state.sangyaMode,
         sangyaSubtab: this.state.sangyaSubtab,
         sangyaLabFilter: this.state.sangyaLabFilter,
+        kaalMode: this.state.kaalMode,
+        kaalSubtab: this.state.kaalSubtab,
+        kaalLabFilter: this.state.kaalLabFilter,
         vakyanshFilter: this.state.vakyanshFilter,
         showEnglish: this.state.showEnglish,
         voiceMode: Boolean(this.state.voiceMode),
@@ -234,6 +281,14 @@ class HindiLearningApp {
           score: this.state.sangyaQuizState.score,
           answered: this.state.sangyaQuizState.answered,
           selectedOption: this.state.sangyaQuizState.selectedOption !== undefined ? this.state.sangyaQuizState.selectedOption : null
+        };
+      }
+      if (this.state.kaalQuizState && (this.state.kaalQuizState.qIndex > 0 || this.state.kaalQuizState.score.correct > 0 || this.state.kaalQuizState.score.wrong > 0 || this.state.kaalQuizState.answered)) {
+        toSave.kaalQuizSession = {
+          qIndex: this.state.kaalQuizState.qIndex,
+          score: this.state.kaalQuizState.score,
+          answered: this.state.kaalQuizState.answered,
+          selectedOption: this.state.kaalQuizState.selectedOption !== undefined ? this.state.kaalQuizState.selectedOption : null
         };
       }
       localStorage.setItem('cbse5_hindi_active_state', JSON.stringify(toSave));
@@ -296,11 +351,30 @@ class HindiLearningApp {
     }
   }
 
+  loadKaalStars() {
+    try {
+      const saved = localStorage.getItem('cbse5_hindi_kaal_stars');
+      return saved ? parseInt(saved, 10) : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  saveKaalStars(stars) {
+    this.state.kaalStars = Math.min(10, Math.max(this.state.kaalStars, stars));
+    try {
+      localStorage.setItem('cbse5_hindi_kaal_stars', String(this.state.kaalStars));
+    } catch (e) {
+      console.warn('Storage save failed:', e);
+    }
+  }
+
   // ============================================
   // 10-STAR MASTERY & LEARNING PASSPORT HELPERS
   // ============================================
   getActiveUnitKey() {
     if (this.state.activeModule === 'sangya') return 'sangya';
+    if (this.state.activeModule === 'kaal') return 'kaal';
     if (this.state.activeModule === 'vakyansh') return 'vakyansh';
     if (this.state.activeModule === 'chitra') return 'chitra_' + (this.state.currentSceneId || 'park');
     return 'vakyansh';
@@ -308,6 +382,7 @@ class HindiLearningApp {
 
   getModuleStars(unitKey) {
     if (unitKey === 'sangya') return this.state.sangyaStars || 0;
+    if (unitKey === 'kaal') return this.state.kaalStars || 0;
     if (unitKey === 'vakyansh') return this.state.vakyanshStars || 0;
     if (unitKey && unitKey.startsWith('chitra_')) {
       const sceneId = unitKey.replace('chitra_', '');
@@ -321,6 +396,13 @@ class HindiLearningApp {
     if (unitKey === 'sangya') {
       this.state.sangyaStars = capped;
       this.saveSangyaStars(capped);
+    } else if (unitKey === 'kaal') {
+      this.state.kaalStars = capped;
+      try {
+        localStorage.setItem('cbse5_hindi_kaal_stars', String(capped));
+      } catch (e) {
+        console.warn('Storage save failed:', e);
+      }
     } else if (unitKey === 'vakyansh') {
       this.state.vakyanshStars = capped;
       this.saveVakyanshStars(capped);
@@ -333,11 +415,15 @@ class HindiLearningApp {
 
   getModuleProgressData(unitKey) {
     if (!this.state.moduleProgress) {
-      this.state.moduleProgress = { sangya: {}, vakyansh: {}, chitra: {} };
+      this.state.moduleProgress = { sangya: {}, kaal: {}, vakyansh: {}, chitra: {} };
     }
     if (unitKey === 'sangya') {
       if (!this.state.moduleProgress.sangya) this.state.moduleProgress.sangya = {};
       return this.state.moduleProgress.sangya;
+    }
+    if (unitKey === 'kaal') {
+      if (!this.state.moduleProgress.kaal) this.state.moduleProgress.kaal = {};
+      return this.state.moduleProgress.kaal;
     }
     if (unitKey === 'vakyansh') {
       if (!this.state.moduleProgress.vakyansh) this.state.moduleProgress.vakyansh = {};
@@ -404,6 +490,7 @@ class HindiLearningApp {
     const pct = Math.round((stars / 10) * 100);
     let title = '';
     if (unitKey === 'sangya') title = 'संज्ञा व पाँच भेद';
+    else if (unitKey === 'kaal') title = 'काल व उसके भेद (Tenses)';
     else if (unitKey === 'vakyansh') title = 'वाक्यांश के लिए एक शब्द';
     else if (unitKey && unitKey.startsWith('chitra_')) {
       const sceneId = unitKey.replace('chitra_', '');
@@ -450,6 +537,10 @@ class HindiLearningApp {
       icon = '🏷️';
       title = 'लर्निंग पासपोर्ट: संज्ञा व पाँच भेद';
       subtitle = 'Nouns & 5 Types — 10-Star Pedagogical Mastery Progression';
+    } else if (unitKey === 'kaal') {
+      icon = '⏳';
+      title = 'लर्निंग पासपोर्ट: काल व उसके भेद';
+      subtitle = 'Tenses (Past, Present, Future) — 10-Star Pedagogical Mastery Progression';
     } else if (unitKey === 'vakyansh') {
       icon = '📜';
       title = 'लर्निंग पासपोर्ट: वाक्यांश के लिए एक शब्द';
@@ -573,6 +664,28 @@ class HindiLearningApp {
       }
       this.updateModeTabsUI();
       this.renderSangyaWorkspace();
+    } else if (unitKey === 'kaal') {
+      this.switchModule('kaal');
+      if (nextIdx === 0 || nextIdx === 1) {
+        this.state.kaalMode = 'learn';
+        this.state.kaalSubtab = 'types';
+      } else if (nextIdx === 2) {
+        this.state.kaalMode = 'learn';
+        this.state.kaalSubtab = 'transform';
+      } else if (nextIdx === 3) {
+        this.state.kaalMode = 'learn';
+        this.state.kaalSubtab = 'mirror';
+      } else if (nextIdx === 4) {
+        this.state.kaalMode = 'learn';
+      } else if (nextIdx === 5 || nextIdx === 6) {
+        this.state.kaalMode = 'sort';
+      } else if (nextIdx === 7 || nextIdx === 8) {
+        this.state.kaalMode = 'quiz';
+      } else if (nextIdx === 9) {
+        this.state.kaalMode = 'challenge';
+      }
+      this.updateModeTabsUI();
+      this.renderKaalWorkspace();
     } else if (unitKey === 'vakyansh') {
       this.switchModule('vakyansh');
       if (nextIdx < 5) {
@@ -621,6 +734,8 @@ class HindiLearningApp {
       this.flash('🎉 सही निदान! आपने परीक्षा जाल को सफलता से समझ लिया!', 'success');
       if (moduleKey === 'sangya') {
         this.renderSangyaLearnMode();
+      } else if (moduleKey === 'kaal') {
+        this.renderKaalLearnMode();
       } else if (moduleKey === 'vakyansh') {
         this.renderVakyanshLearnMode();
       }
@@ -639,6 +754,15 @@ class HindiLearningApp {
     this.renderSangyaLearnMode();
   }
 
+  toggleKaalTypeRead(typeIdx) {
+    synth.tap();
+    const d = this.getModuleProgressData('kaal');
+    if (!d.typesRead) d.typesRead = {};
+    d.typesRead[typeIdx] = !d.typesRead[typeIdx];
+    this.evaluateAndAwardStars('kaal');
+    this.renderKaalLearnMode();
+  }
+
   toggleVakyanshCardRead(cardIdx) {
     synth.tap();
     const d = this.getModuleProgressData('vakyansh');
@@ -655,9 +779,11 @@ class HindiLearningApp {
     this.sidebarCloseBtn = document.getElementById('sidebar-close-btn');
     this.navItemVakyansh = document.getElementById('nav-item-vakyansh');
     this.navItemSangya = document.getElementById('nav-item-sangya');
+    this.navItemKaal = document.getElementById('nav-item-kaal');
     this.navItemChitra = document.getElementById('nav-item-chitra');
     this.starsNavVakyansh = document.getElementById('stars-nav-vakyansh');
     this.starsNavSangya = document.getElementById('stars-nav-sangya');
+    this.starsNavKaal = document.getElementById('stars-nav-kaal');
     this.starsNavChitra = document.getElementById('stars-nav-chitra');
     this.sidebarScenesContainer = document.getElementById('sidebar-scenes-container');
     this.sidebarTopics = document.getElementById('sidebar-topics');
@@ -683,6 +809,9 @@ class HindiLearningApp {
     this.sangyaArea = document.getElementById('sangya-area');
     this.sangyaWorkspace = document.getElementById('sangya-workspace');
     this.sangyaEarnedStars = document.getElementById('sangya-earned-stars');
+    this.kaalArea = document.getElementById('kaal-area');
+    this.kaalWorkspace = document.getElementById('kaal-workspace');
+    this.kaalEarnedStars = document.getElementById('kaal-earned-stars');
 
     // Picture components (Chitra Varnan)
     this.pictureHeading = document.getElementById('picture-heading');
@@ -723,6 +852,12 @@ class HindiLearningApp {
     if (this.navItemSangya) {
       this.navItemSangya.addEventListener('click', () => {
         this.switchModule('sangya');
+        if (window.innerWidth <= 860) this.toggleSidebar(false);
+      });
+    }
+    if (this.navItemKaal) {
+      this.navItemKaal.addEventListener('click', () => {
+        this.switchModule('kaal');
         if (window.innerWidth <= 860) this.toggleSidebar(false);
       });
     }
@@ -772,6 +907,8 @@ class HindiLearningApp {
         this.renderVakyanshWorkspace();
       } else if (this.state.activeModule === 'sangya') {
         this.renderSangyaWorkspace();
+      } else if (this.state.activeModule === 'kaal') {
+        this.renderKaalWorkspace();
       }
     });
 
@@ -789,6 +926,9 @@ class HindiLearningApp {
       } else if (this.state.activeModule === 'sangya') {
         this.resetSangyaMode();
         this.flash('संज्ञा अभ्यास रीसेट किया गया (Reset done)', 'info');
+      } else if (this.state.activeModule === 'kaal') {
+        this.resetKaalMode();
+        this.flash('काल अभ्यास रीसेट किया गया (Reset done)', 'info');
       }
     });
 
@@ -810,6 +950,10 @@ class HindiLearningApp {
         this.state.sangyaMode = mode;
         this.updateModeTabsUI();
         this.renderSangyaWorkspace();
+      } else if (this.state.activeModule === 'kaal') {
+        this.state.kaalMode = mode;
+        this.updateModeTabsUI();
+        this.renderKaalWorkspace();
       }
       this.saveAppState();
     });
@@ -832,6 +976,10 @@ class HindiLearningApp {
         this.state.sangyaMode = 'learn';
         this.updateModeTabsUI();
         this.renderSangyaWorkspace();
+      } else if (this.state.activeModule === 'kaal') {
+        this.state.kaalMode = 'learn';
+        this.updateModeTabsUI();
+        this.renderKaalWorkspace();
       }
     });
 
@@ -900,6 +1048,9 @@ class HindiLearningApp {
     if (this.navItemSangya) {
       this.navItemSangya.classList.toggle('active', this.state.activeModule === 'sangya');
     }
+    if (this.navItemKaal) {
+      this.navItemKaal.classList.toggle('active', this.state.activeModule === 'kaal');
+    }
 
     // Chitra stars
     let chitraStars = 0;
@@ -921,6 +1072,15 @@ class HindiLearningApp {
     if (this.sangyaEarnedStars) {
       this.sangyaEarnedStars.textContent = `${sStars} / 10`;
     }
+
+    // Kaal stars
+    const kStars = this.state.kaalStars || 0;
+    if (this.starsNavKaal) {
+      this.starsNavKaal.textContent = `${kStars}/10 ⭐`;
+    }
+    if (this.kaalEarnedStars) {
+      this.kaalEarnedStars.textContent = `${kStars} / 10`;
+    }
   }
 
   updateProgressUI() {
@@ -929,8 +1089,8 @@ class HindiLearningApp {
     let earnedChitra = 0;
     Object.values(this.state.stars).forEach(s => earnedChitra += (s || 0));
 
-    const totalPossible = chitraTotal + 10 + 10; // 60 + 10 (Vakyansh) + 10 (Sangya) = 80
-    const totalEarned = earnedChitra + (this.state.vakyanshStars || 0) + (this.state.sangyaStars || 0);
+    const totalPossible = chitraTotal + 10 + 10 + 10; // 60 + 10 (Vakyansh) + 10 (Sangya) + 10 (Kaal) = 90
+    const totalEarned = earnedChitra + (this.state.vakyanshStars || 0) + (this.state.sangyaStars || 0) + (this.state.kaalStars || 0);
     const pct = Math.round((totalEarned / totalPossible) * 100);
 
     this.progressFill.style.width = `${pct}%`;
@@ -952,6 +1112,7 @@ class HindiLearningApp {
       this.sidebarScenesContainer.style.display = 'block';
       this.vakyanshArea.style.display = 'none';
       if (this.sangyaArea) this.sangyaArea.style.display = 'none';
+      if (this.kaalArea) this.kaalArea.style.display = 'none';
       this.sceneArea.style.display = 'flex';
       this.loadScene(this.state.currentSceneId);
       this.evaluateAndAwardStars('chitra_' + this.state.currentSceneId, true);
@@ -959,6 +1120,7 @@ class HindiLearningApp {
       this.sidebarScenesContainer.style.display = 'none';
       this.sceneArea.style.display = 'none';
       if (this.sangyaArea) this.sangyaArea.style.display = 'none';
+      if (this.kaalArea) this.kaalArea.style.display = 'none';
       this.vakyanshArea.style.display = 'flex';
 
       this.topBarTitle.textContent = 'वाक्यांश के लिए एक शब्द';
@@ -973,6 +1135,7 @@ class HindiLearningApp {
       this.sidebarScenesContainer.style.display = 'none';
       this.sceneArea.style.display = 'none';
       this.vakyanshArea.style.display = 'none';
+      if (this.kaalArea) this.kaalArea.style.display = 'none';
       if (this.sangyaArea) this.sangyaArea.style.display = 'flex';
 
       this.topBarTitle.textContent = 'संज्ञा व संज्ञा के पाँच भेद';
@@ -982,6 +1145,21 @@ class HindiLearningApp {
 
       this.evaluateAndAwardStars('sangya', true);
       this.renderSangyaWorkspace();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (moduleName === 'kaal') {
+      this.sidebarScenesContainer.style.display = 'none';
+      this.sceneArea.style.display = 'none';
+      this.vakyanshArea.style.display = 'none';
+      if (this.sangyaArea) this.sangyaArea.style.display = 'none';
+      if (this.kaalArea) this.kaalArea.style.display = 'flex';
+
+      this.topBarTitle.textContent = 'काल व उसके तीन भेद';
+      this.topBarSubtitle.textContent = this.state.showEnglish
+        ? 'Hindi Tenses — भूतकाल (Past), वर्तमानकाल (Present), भविष्यत् काल (Future)'
+        : 'समय की पहचान, काल परिवर्तन प्रयोगशाला, खेल व अभ्यास क्विज़';
+
+      this.evaluateAndAwardStars('kaal', true);
+      this.renderKaalWorkspace();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     this.saveAppState();
@@ -1027,6 +1205,20 @@ class HindiLearningApp {
       tabs.forEach(t => {
         const btn = document.createElement('button');
         btn.className = `mode-tab ${this.state.sangyaMode === t.mode ? 'active' : ''}`;
+        btn.dataset.mode = t.mode;
+        btn.textContent = t.label;
+        this.modeTabs.appendChild(btn);
+      });
+    } else if (this.state.activeModule === 'kaal') {
+      const tabs = [
+        { mode: 'learn', label: '📖 सीखें व समझें' },
+        { mode: 'sort', label: '⏳ काल पहचानो (खेल)' },
+        { mode: 'quiz', label: '❓ अभ्यास क्विज़' },
+        { mode: 'challenge', label: '⚡ 60s स्पीड चैलेंज' }
+      ];
+      tabs.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = `mode-tab ${this.state.kaalMode === t.mode ? 'active' : ''}`;
         btn.dataset.mode = t.mode;
         btn.textContent = t.label;
         this.modeTabs.appendChild(btn);
@@ -2522,6 +2714,791 @@ class HindiLearningApp {
   }
 
   // ============================================
+  // KAAL WORKSPACE ENGINE (काल व उसके भेद / Tenses)
+  // ============================================
+  renderKaalWorkspace() {
+    if (this.state.kaalChallengeState && this.state.kaalChallengeState.timerInterval) {
+      clearInterval(this.state.kaalChallengeState.timerInterval);
+      this.state.kaalChallengeState.timerInterval = null;
+    }
+
+    switch (this.state.kaalMode) {
+      case 'learn':
+        this.renderKaalLearnMode();
+        break;
+      case 'sort':
+        this.renderKaalSortMode();
+        break;
+      case 'quiz':
+        this.renderKaalQuizMode();
+        break;
+      case 'challenge':
+        this.renderKaalChallengeMode();
+        break;
+    }
+  }
+
+  resetKaalMode() {
+    if (this.state.kaalMode === 'sort') {
+      this.initKaalSortGame();
+    } else if (this.state.kaalMode === 'quiz') {
+      this.state.kaalQuizState = { qIndex: 0, score: { correct: 0, wrong: 0 }, answered: false, selectedOption: null };
+      this.renderKaalQuizMode();
+    } else if (this.state.kaalMode === 'challenge') {
+      this.startKaalChallenge();
+    } else {
+      this.state.kaalSubtab = 'types';
+      this.state.kaalLabFilter = 'all';
+      this.renderKaalLearnMode();
+    }
+  }
+
+  renderKaalLearnMode() {
+    if (!this.kaalWorkspace) return;
+    const subtab = this.state.kaalSubtab || 'types';
+    const d = this.getModuleProgressData('kaal');
+
+    if (subtab === 'transform') {
+      d.transformExplored = true;
+      this.evaluateAndAwardStars('kaal', true);
+    } else if (subtab === 'mirror') {
+      d.mirrorExplored = true;
+      this.evaluateAndAwardStars('kaal', true);
+    }
+
+    let subtabHtml = '';
+    if (subtab === 'types') {
+      subtabHtml = `
+        <div class="sangya-type-cards-grid">
+          ${KAAL_TYPES_DATA.map(t => this.getKaalTypeCardHtml(t)).join('')}
+        </div>
+      `;
+    } else if (subtab === 'transform') {
+      const filter = this.state.kaalLabFilter || 'all';
+      const filtered = filter === 'all'
+        ? KAAL_TRANSFORM_DATA
+        : KAAL_TRANSFORM_DATA.filter(item => item.category === filter);
+
+      subtabHtml = `
+        <div class="sangya-lab-section">
+          <div class="mirror-intro-card" style="margin-bottom:12px;">
+            🔄 <strong>टाइम-मशीन प्रयोगशाला (Time-Machine Lab):</strong> देखें कि एक ही क्रिया कैसे बीता हुआ समय, अभी का समय और आने वाला समय दिखाती है!
+          </div>
+          <div class="lab-origin-filters">
+            <button class="lab-origin-btn ${filter === 'all' ? 'active' : ''}" data-filter="all">सभी 9 वाक्य</button>
+            <button class="lab-origin-btn ${filter === 'school' ? 'active' : ''}" data-filter="school">🏫 विद्यालय (School)</button>
+            <button class="lab-origin-btn ${filter === 'home' ? 'active' : ''}" data-filter="home">🏠 घर व परिवार (Home)</button>
+            <button class="lab-origin-btn ${filter === 'nature' ? 'active' : ''}" data-filter="nature">🌦️ प्रकृति (Nature)</button>
+          </div>
+          <div class="lab-cards-grid">
+            ${filtered.map(item => `
+              <div class="lab-card">
+                <div class="lab-formula-row">
+                  <span class="lab-base-word">क्रिया: ${item.root}</span>
+                </div>
+                ${this.state.showEnglish ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">🌐 ${item.en}</div>` : ''}
+                <div class="kaal-transform-tenses">
+                  <div class="kaal-tense-pill">
+                    <span class="tense-lbl">🕰️ भूतकाल (Past)</span>
+                    ${item.past}
+                  </div>
+                  <div class="kaal-tense-pill">
+                    <span class="tense-lbl">⏱️ वर्तमानकाल (Present)</span>
+                    ${item.present}
+                  </div>
+                  <div class="kaal-tense-pill">
+                    <span class="tense-lbl">🚀 भविष्यत् काल (Future)</span>
+                    ${item.future}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    } else if (subtab === 'mirror') {
+      subtabHtml = `
+        <div class="sangya-mirror-section">
+          <div class="mirror-intro-card">
+            🔍 <strong>सूक्ष्म भेद दर्पण (Subtle Clues Mirror):</strong> कक्षा 5 परीक्षा में अक्सर <em>‘कल’</em> और <em>‘रहा था / रहा है’</em> वाले प्रश्न आते हैं। इन्हें ध्यान से देखें:
+          </div>
+          <div class="mirror-cards-grid">
+            ${KAAL_COMPARISON_DATA.map(pair => `
+              <div class="mirror-pair-card">
+                <div class="mirror-vs-row">
+                  <div class="mirror-side side-a">
+                    <div class="mirror-side-word">${pair.wordA}</div>
+                    <span class="mirror-side-tag ${pair.tagA}">${pair.typeA}</span>
+                  </div>
+                  <div class="mirror-vs-circle">VS</div>
+                  <div class="mirror-side side-b">
+                    <div class="mirror-side-word">${pair.wordB}</div>
+                    <span class="mirror-side-tag ${pair.tagB}">${pair.typeB}</span>
+                  </div>
+                </div>
+                <div class="mirror-reason-box">
+                  💡 <strong>कारण:</strong> ${pair.reason}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    this.kaalWorkspace.innerHTML = `
+      <div class="sangya-learn-panel">
+        ${this.renderTopicMasteryBanner('kaal')}
+
+        <div class="sangya-def-card">
+          <div class="sangya-def-header">
+            <div class="sangya-def-icon">⏳</div>
+            <div>
+              <div class="sangya-def-title">काल की परिभाषा व टाइम-मशीन नियम (Definition of Kaal)</div>
+              ${this.state.showEnglish ? `<div class="sangya-def-title-en">Kaal (Tense): Tells whether an action happened in the Past, is happening Present, or will happen Future</div>` : ''}
+            </div>
+          </div>
+          <div class="sangya-def-body">
+            क्रिया के जिस रूप से काम के होने के <strong>समय</strong> तथा उसकी पूर्णता या अपूर्णता का बोध हो, उसे <strong>काल</strong> कहते हैं। पहचानने के लिए हमेशा वाक्य की <strong>आखिरी क्रिया (था / है / गा)</strong> देखें!
+          </div>
+          <div class="sangya-pillars-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+            <div class="sangya-pillar-item">
+              <div class="sangya-pillar-title">🕰️ भूतकाल (Past)</div>
+              <div class="sangya-pillar-examples">पहचान: था, थे, थी, -आ/-ई/-ए (पढ़ा, गया था)</div>
+            </div>
+            <div class="sangya-pillar-item">
+              <div class="sangya-pillar-title">⏱️ वर्तमानकाल (Present)</div>
+              <div class="sangya-pillar-examples">पहचान: है, हैं, हूँ, ता है, रहा है (खाता है)</div>
+            </div>
+            <div class="sangya-pillar-item">
+              <div class="sangya-pillar-title">🚀 भविष्यत् काल (Future)</div>
+              <div class="sangya-pillar-examples">पहचान: गा, गे, गी (पढ़ेगा, जाएँगे)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sangya-subnav-bar">
+          <button class="sangya-subnav-btn ${subtab === 'types' ? 'active' : ''}" data-subtab="types">
+            ⭐ 1. काल के तीन भेद (3 Types)
+          </button>
+          <button class="sangya-subnav-btn ${subtab === 'transform' ? 'active' : ''}" data-subtab="transform">
+            🔄 2. काल परिवर्तन प्रयोगशाला (Lab)
+          </button>
+          <button class="sangya-subnav-btn ${subtab === 'mirror' ? 'active' : ''}" data-subtab="mirror">
+            🔍 3. सूक्ष्म भेद दर्पण (Traps)
+          </button>
+        </div>
+
+        <div class="sangya-subtab-content">
+          ${subtabHtml}
+        </div>
+
+        <div class="exam-traps-section" style="margin-top:24px;">
+          <div class="exam-traps-title">🎯 परीक्षा सावधानी जासूस (CBSE Diagnostic Exam Traps)</div>
+          <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:12px;">विद्यार्थी अक्सर ‘कल’ और ‘रहा था / रहा है’ में भ्रमित हो जाते हैं। नीचे दिए 3 जालों का सही निदान करें:</p>
+          <div class="traps-grid">
+            ${(HINDI_EXAM_TRAPS.kaal || []).map((trap, tIdx) => {
+              const isDiagnosed = !!(d.trapsDiagnosed && d.trapsDiagnosed[tIdx]);
+              return `
+                <div class="trap-card ${isDiagnosed ? 'trap-completed' : ''}">
+                  <div class="trap-card-icon">${isDiagnosed ? '✅' : '⚠️'}</div>
+                  <div class="trap-card-content">
+                    <div class="trap-card-title">${trap.title}</div>
+                    <div class="trap-card-desc">${trap.desc}</div>
+                    <div class="trap-card-question"><strong>सवाल:</strong> ${trap.question}</div>
+                    <div class="trap-card-options">
+                      ${trap.options.map((opt, oIdx) => `
+                        <button class="trap-opt-btn ${isDiagnosed && oIdx === trap.correct ? 'opt-correct' : ''}"
+                          ${isDiagnosed ? 'disabled' : ''}
+                          onclick="window.chitraApp.diagnoseExamTrap('kaal', ${tIdx}, ${oIdx})">
+                          ${opt}
+                        </button>
+                      `).join('')}
+                    </div>
+                    ${isDiagnosed ? `<div style="margin-top:8px; font-size:0.85rem; color:#86efac;">💡 ${trap.exp}</div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    this.kaalWorkspace.querySelectorAll('.sangya-subnav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        synth.tap();
+        this.state.kaalSubtab = btn.dataset.subtab;
+        this.saveAppState();
+        this.renderKaalLearnMode();
+      });
+    });
+
+    this.kaalWorkspace.querySelectorAll('.lab-origin-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        synth.tap();
+        this.state.kaalLabFilter = btn.dataset.filter;
+        this.saveAppState();
+        this.renderKaalLearnMode();
+      });
+    });
+  }
+
+  getKaalTypeCardHtml(t) {
+    const d = this.getModuleProgressData('kaal');
+    const isRead = !!(d.typesRead && d.typesRead[t.num - 1]);
+    return `
+      <div class="sangya-type-card ${t.themeClass} ${isRead ? 'card-completed' : ''}">
+        <div class="sangya-card-top">
+          <div class="type-badge-group">
+            <div class="type-badge-icon">${t.icon}</div>
+            <div class="type-badge-texts">
+              <h4>${t.nameHi}</h4>
+              ${this.state.showEnglish ? `<span>${t.nameEn}</span>` : ''}
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="btn btn-sm ${isRead ? 'btn-success' : ''}" onclick="window.chitraApp.toggleKaalTypeRead(${t.num - 1})">
+              ${isRead ? '✓ समझा हुआ' : '📖 समझ लिया'}
+            </button>
+            <span class="type-num-badge">भेद #${t.num}</span>
+          </div>
+        </div>
+
+        <div class="sangya-card-def">
+          ${t.defHi}
+          ${this.state.showEnglish ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">🌐 ${t.defEn}</div>` : ''}
+        </div>
+
+        <div class="sangya-clue-box">
+          💡 <strong>पहचान सूत्र:</strong> ${t.clueHi}
+          ${this.state.showEnglish ? `<div style="font-size:0.75rem; color:#fef08a; margin-top:3px;">🌐 Clue: ${t.clueEn}</div>` : ''}
+        </div>
+
+        <div class="sangya-examples-wrap">
+          <div class="sangya-examples-label">📌 प्रमुख उदाहरण (Examples):</div>
+          <div class="sangya-chips-cloud">
+            ${t.examples.map(ex => `<span class="sangya-chip">${ex}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="sangya-trap-box">
+          ${t.trapHi}
+          ${this.state.showEnglish ? `<div style="font-size:0.75rem; margin-top:2px;">🌐 Trap: ${t.trapEn}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  initKaalSortGame() {
+    const shuffled = [...KAAL_SORT_ITEMS].sort(() => 0.5 - Math.random());
+    this.state.kaalSortState = {
+      items: shuffled,
+      currentIndex: 0,
+      score: 0,
+      streak: 0,
+      answered: false
+    };
+    this.renderKaalSortMode();
+  }
+
+  renderKaalSortMode() {
+    if (!this.kaalWorkspace) return;
+    if (!this.state.kaalSortState.items || this.state.kaalSortState.items.length === 0) {
+      this.initKaalSortGame();
+      return;
+    }
+
+    const st = this.state.kaalSortState;
+    const totalItems = st.items.length;
+
+    if (st.currentIndex >= totalItems) {
+      const pct = Math.round((st.score / totalItems) * 100);
+      const d = this.getModuleProgressData('kaal');
+      d.sortHighScore = Math.max(d.sortHighScore || 0, st.score);
+      const earnedStars = this.evaluateAndAwardStars('kaal');
+
+      this.kaalWorkspace.innerHTML = `
+        <div class="sangya-sort-panel">
+          <div class="sort-complete-card">
+            <div class="sort-complete-icon">🏆</div>
+            <h3>शानदार! काल वर्गीकरण खेल पूर्ण हुआ!</h3>
+            <div style="font-size:1.8rem; margin:6px 0;">${earnedStars}/10 ⭐</div>
+            <p>आपने ${totalItems} वाक्यों में से <strong>${st.score}</strong> वाक्य बिल्कुल सही पहचाने (${pct}% सटीकता)!</p>
+            <div style="display:flex; gap:12px; margin-top:8px; flex-wrap:wrap; justify-content:center;">
+              <button class="btn btn-primary" id="btn-kaal-sort-restart">🔄 दोबारा खेलें (Play Again)</button>
+              <button class="btn" id="btn-kaal-sort-goto-quiz">❓ अभ्यास क्विज़ हल करें →</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      this.kaalWorkspace.querySelector('#btn-kaal-sort-restart').addEventListener('click', () => {
+        synth.tap();
+        this.initKaalSortGame();
+      });
+      this.kaalWorkspace.querySelector('#btn-kaal-sort-goto-quiz').addEventListener('click', () => {
+        synth.tap();
+        this.state.kaalMode = 'quiz';
+        this.updateModeTabsUI();
+        this.renderKaalWorkspace();
+      });
+      return;
+    }
+
+    const curItem = st.items[st.currentIndex];
+
+    this.kaalWorkspace.innerHTML = `
+      <div class="sangya-sort-panel">
+        <div class="sort-header-row">
+          <div>
+            <h3 style="font-size:1.2rem; font-weight:800; color:var(--text-primary);">⏳ काल पहचानो: टाइम-मशीन खेल</h3>
+            <p style="font-size:0.82rem; color:var(--text-secondary);">वाक्य के अंतिम क्रिया शब्द को पढ़कर सही काल वाले घड़े पर टैप करें:</p>
+          </div>
+          <div class="sort-stats-wrap">
+            <div class="sort-stat-pill">शेष: <span>${totalItems - st.currentIndex} / ${totalItems}</span></div>
+            <div class="sort-stat-pill">स्कोर: <span>${st.score}</span></div>
+            <div class="sort-stat-pill">🔥 स्ट्रीक: <span>${st.streak}</span></div>
+          </div>
+        </div>
+
+        <div class="sort-active-card-container">
+          <div class="sort-target-word" style="font-size:1.45rem; line-height:1.45;">${curItem.sentence}</div>
+          ${this.state.showEnglish ? `<div class="sort-target-en" style="margin-top:6px;">🌐 ${curItem.en}</div>` : ''}
+        </div>
+
+        <div class="sort-feedback-card" id="kaal-sort-feedback-card"></div>
+
+        <div class="sort-buckets-grid kaal-buckets-grid">
+          <button class="sort-bucket-btn bucket-proper" data-type="past">
+            <span class="bucket-icon">🕰️</span>
+            <span class="bucket-title-hi">भूतकाल (बीता समय)</span>
+            ${this.state.showEnglish ? `<span class="bucket-title-en">Past Tense (था/या)</span>` : ''}
+          </button>
+          <button class="sort-bucket-btn bucket-common" data-type="present">
+            <span class="bucket-icon">⏱️</span>
+            <span class="bucket-title-hi">वर्तमानकाल (अभी / रोज़)</span>
+            ${this.state.showEnglish ? `<span class="bucket-title-en">Present Tense (है/ता है)</span>` : ''}
+          </button>
+          <button class="sort-bucket-btn bucket-material" data-type="future">
+            <span class="bucket-icon">🚀</span>
+            <span class="bucket-title-hi">भविष्यत् काल (आने वाला)</span>
+            ${this.state.showEnglish ? `<span class="bucket-title-en">Future Tense (गा/गे/गी)</span>` : ''}
+          </button>
+        </div>
+      </div>
+    `;
+
+    this.kaalWorkspace.querySelectorAll('.sort-bucket-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (st.answered) return;
+        this.handleKaalBucketClick(btn.dataset.type, curItem);
+      });
+    });
+  }
+
+  handleKaalBucketClick(chosenType, curItem) {
+    const st = this.state.kaalSortState;
+    st.answered = true;
+    const feedbackEl = this.kaalWorkspace.querySelector('#kaal-sort-feedback-card');
+
+    const typeNames = {
+      past: 'भूतकाल (Past Tense)',
+      present: 'वर्तमानकाल (Present Tense)',
+      future: 'भविष्यत् काल (Future Tense)'
+    };
+
+    if (chosenType === curItem.type) {
+      synth.success();
+      st.score++;
+      st.streak++;
+      if (feedbackEl) {
+        feedbackEl.className = 'sort-feedback-card correct';
+        feedbackEl.innerHTML = `✅ <strong>शाबाश!</strong> यह <strong>${typeNames[curItem.type]}</strong> है — संकेत: <em>${curItem.verbHint}</em>`;
+      }
+      const d = this.getModuleProgressData('kaal');
+      d.sortHighScore = Math.max(d.sortHighScore || 0, st.score);
+      this.evaluateAndAwardStars('kaal', true);
+    } else {
+      synth.error();
+      st.streak = 0;
+      if (feedbackEl) {
+        feedbackEl.className = 'sort-feedback-card wrong';
+        feedbackEl.innerHTML = `❌ <strong>ध्यान दें!</strong> सही उत्तर <strong>${typeNames[curItem.type]}</strong> है — संकेत: <em>${curItem.verbHint}</em>`;
+      }
+    }
+
+    setTimeout(() => {
+      st.currentIndex++;
+      st.answered = false;
+      this.renderKaalSortMode();
+    }, 1250);
+  }
+
+  renderKaalQuizMode() {
+    if (!this.kaalWorkspace) return;
+    const questions = KAAL_QUIZ_POOL;
+    const qs = this.state.kaalQuizState;
+
+    if (qs.qIndex >= questions.length) {
+      const totalQ = questions.length;
+      const score = qs.score.correct;
+      const pct = Math.round((score / totalQ) * 100);
+
+      const earnedStars = this.evaluateAndAwardStars('kaal');
+      if (earnedStars >= 8) {
+        this.confetti.burst(80);
+        synth.fanfare();
+      }
+
+      this.resultStars.textContent = `${earnedStars}/10 ⭐`;
+      this.resultScore.textContent = `${pct}% (${score}/${totalQ})`;
+      this.resultStarsCount.textContent = String(earnedStars);
+      this.resultsModal.classList.add('open');
+
+      this.kaalWorkspace.innerHTML = `
+        <div class="sangya-quiz-panel" style="text-align:center; padding:36px 20px; background:var(--bg-card); border-radius:var(--radius-xl); border:var(--border-glass);">
+          <div style="font-size:3.5rem;">🎉</div>
+          <h3 style="font-size:1.6rem; color:var(--accent-saffron-light); margin-top:8px;">काल अभ्यास क्विज़ पूर्ण हुआ!</h3>
+          <div style="font-size:2rem; margin:8px 0;">${earnedStars}/10 ⭐</div>
+          <p style="color:var(--text-secondary); margin-bottom:20px;">
+            आपने ${totalQ} में से <strong>${score}</strong> प्रश्नों के सही उत्तर दिए (${pct}% सटीकता)!
+          </p>
+          <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btn-kaal-quiz-retry">🔄 क्विज़ दोबारा दें (Retry Quiz)</button>
+            <button class="btn" id="btn-kaal-quiz-challenge">⚡ 60s स्पीड चैलेंज खेलें →</button>
+          </div>
+        </div>
+      `;
+
+      this.state.kaalQuizState = { qIndex: 0, score: { correct: 0, wrong: 0 }, answered: false, selectedOption: null };
+      this.saveAppState();
+
+      this.kaalWorkspace.querySelector('#btn-kaal-quiz-retry').addEventListener('click', () => {
+        synth.tap();
+        this.state.kaalQuizState = { qIndex: 0, score: { correct: 0, wrong: 0 }, answered: false, selectedOption: null };
+        this.saveAppState();
+        this.renderKaalQuizMode();
+      });
+      this.kaalWorkspace.querySelector('#btn-kaal-quiz-challenge').addEventListener('click', () => {
+        synth.tap();
+        this.state.kaalMode = 'challenge';
+        this.updateModeTabsUI();
+        this.renderKaalWorkspace();
+      });
+      return;
+    }
+
+    const curQ = questions[qs.qIndex];
+    const progressPct = Math.round((qs.qIndex / questions.length) * 100);
+
+    this.kaalWorkspace.innerHTML = `
+      <div class="vakyansh-quiz-panel">
+        <div class="quiz-header-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <span class="quiz-badge">प्रश्न ${qs.qIndex + 1} / ${questions.length}</span>
+            <div class="quiz-progress-track" style="margin-top:6px; width:160px; height:6px; background:rgba(255,255,255,0.1); border-radius:10px; overflow:hidden;">
+              <div style="width:${progressPct}%; height:100%; background:var(--gradient-saffron); transition:width 0.3s;"></div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="quiz-score-badge">
+              स्कोर: <strong style="color:var(--accent-saffron-light);">${qs.score.correct}</strong> / ${qs.qIndex}
+            </div>
+            <button class="btn btn-restart-quiz" id="btn-restart-kaal-quiz" style="padding:4px 10px; font-size:0.75rem; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); color:var(--text-secondary); border-radius:var(--radius-sm); cursor:pointer;">
+              🔄 पुनः आरंभ (Restart)
+            </button>
+          </div>
+        </div>
+
+        <div class="vakyansh-quiz-card">
+          <div id="voice-mode-mount"></div>
+          <div class="quiz-question-text">${curQ.qHi}</div>
+          ${this.state.showEnglish ? `<div class="quiz-question-en">🌐 ${curQ.qEn}</div>` : ''}
+
+          <div class="quiz-options-grid" id="kaal-quiz-options-grid">
+            ${curQ.options.map((opt, idx) => `
+              <button class="quiz-option-btn" data-idx="${idx}">
+                <span class="quiz-opt-letter">${String.fromCharCode(65 + idx)}</span>
+                <span class="quiz-opt-text">${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="quiz-explanation-box" id="kaal-quiz-explanation-box" style="display:none; margin-top:16px;">
+            💡 <strong>व्याख्या (Explanation):</strong> ${curQ.exp}
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+            <button class="btn btn-primary" id="btn-kaal-quiz-next" style="display:none;">अगला प्रश्न →</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const optBtns = this.kaalWorkspace.querySelectorAll('.quiz-option-btn');
+    const expBox = this.kaalWorkspace.querySelector('#kaal-quiz-explanation-box');
+    const nextBtn = this.kaalWorkspace.querySelector('#btn-kaal-quiz-next');
+
+    const kVoiceMount = this.kaalWorkspace.querySelector('#voice-mode-mount');
+    if (kVoiceMount && typeof window !== 'undefined' && window.ClassicVoiceDock) {
+      const kaalItems = getHindiConversationItems('kaal');
+      const curKQ = kaalItems[qs.qIndex] || kaalItems[0] || null;
+      window.ClassicVoiceDock.mount(kVoiceMount, {
+        lang: 'hi-IN',
+        voiceMode: Boolean(this.state.voiceMode),
+        isAnswered: Boolean(qs.answered),
+        question: curKQ,
+        onToggleVoiceMode: () => {
+          this.state.voiceMode = !this.state.voiceMode;
+          if (window.VoiceIO) { window.VoiceIO.stopSpeaking(); window.VoiceIO.stopListening(); }
+          this.saveAppState();
+          this.renderKaalQuizMode();
+          if (this.state.voiceMode && !qs.answered && curKQ) {
+            setTimeout(() => window.ClassicVoiceDock.speakPrompt(curKQ.spokenPrompt || curKQ.prompt, 'hi-IN'), 300);
+          }
+        },
+        onLaunchConversation: () => window.launchConversationMode && window.launchConversationMode('kaal'),
+        onAnswerEvaluated: (res) => window.onVoiceResult && window.onVoiceResult(res),
+        onSkip: () => {
+          qs.qIndex++;
+          qs.answered = false;
+          qs.selectedOption = null;
+          this.saveAppState();
+          this.renderKaalQuizMode();
+        }
+      });
+    }
+
+    this.kaalWorkspace.querySelector('#btn-restart-kaal-quiz')?.addEventListener('click', () => {
+      synth.tap();
+      this.state.kaalQuizState = { qIndex: 0, score: { correct: 0, wrong: 0 }, answered: false, selectedOption: null };
+      this.saveAppState();
+      this.renderKaalQuizMode();
+    });
+
+    if (qs.answered && qs.selectedOption !== null && qs.selectedOption !== undefined) {
+      optBtns.forEach(b => b.setAttribute('disabled', 'true'));
+      const chosen = qs.selectedOption;
+      if (chosen === curQ.correct) {
+        if (optBtns[chosen]) optBtns[chosen].classList.add('correct');
+      } else {
+        if (optBtns[chosen]) optBtns[chosen].classList.add('wrong');
+        if (optBtns[curQ.correct]) optBtns[curQ.correct].classList.add('correct');
+      }
+      expBox.style.display = 'block';
+      nextBtn.style.display = 'inline-flex';
+    }
+
+    optBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (qs.answered) return;
+        qs.answered = true;
+        const chosen = parseInt(btn.dataset.idx, 10);
+        qs.selectedOption = chosen;
+
+        optBtns.forEach(b => b.setAttribute('disabled', 'true'));
+
+        if (chosen === curQ.correct) {
+          synth.success();
+          btn.classList.add('correct');
+          qs.score.correct++;
+        } else {
+          synth.error();
+          btn.classList.add('wrong');
+          if (optBtns[curQ.correct]) optBtns[curQ.correct].classList.add('correct');
+          qs.score.wrong++;
+        }
+
+        expBox.style.display = 'block';
+        nextBtn.style.display = 'inline-flex';
+
+        const d = this.getModuleProgressData('kaal');
+        d.quizCorrect = Math.max(d.quizCorrect || 0, qs.score.correct);
+        d.quizTotalSolved = Math.max(d.quizTotalSolved || 0, qs.qIndex + 1);
+        this.evaluateAndAwardStars('kaal');
+        this.saveAppState();
+      });
+    });
+
+    nextBtn.addEventListener('click', () => {
+      synth.tap();
+      qs.qIndex++;
+      qs.answered = false;
+      qs.selectedOption = null;
+      this.saveAppState();
+      this.renderKaalQuizMode();
+    });
+  }
+
+  renderKaalChallengeMode() {
+    if (!this.kaalWorkspace) return;
+    this.kaalWorkspace.innerHTML = `
+      <div class="challenge-panel" style="text-align:center; padding:32px 18px;">
+        <div style="font-size:3.5rem;">⚡</div>
+        <h3 style="font-size:1.55rem; color:var(--accent-saffron-light); margin-top:6px;">काल: 60 सेकंड स्पीड चैलेंज!</h3>
+        <p style="color:var(--text-secondary); max-width:500px; margin:8px auto 20px; line-height:1.6;">
+          घड़ी चल रही है! 60 सेकंड में अधिक से अधिक वाक्यों का सही काल (भूत, वर्तमान या भविष्यत्) पहचानें और स्टार जीतें!
+        </p>
+        <div>
+          <button class="btn btn-primary" id="btn-start-kaal-challenge" style="font-size:1.05rem; padding:12px 28px;">
+            🚀 चैलेंज शुरू करें (Start 60s Challenge)
+          </button>
+        </div>
+      </div>
+    `;
+
+    this.kaalWorkspace.querySelector('#btn-start-kaal-challenge').addEventListener('click', () => {
+      synth.tap();
+      this.startKaalChallenge();
+    });
+  }
+
+  startKaalChallenge() {
+    const pool = [...KAAL_CHALLENGE_POOL].sort(() => 0.5 - Math.random());
+    this.state.kaalChallengeState = {
+      timer: 60,
+      timerInterval: null,
+      pool,
+      qIndex: 0,
+      score: 0,
+      streak: 0,
+      answered: false
+    };
+
+    const cs = this.state.kaalChallengeState;
+
+    cs.timerInterval = setInterval(() => {
+      cs.timer--;
+      const timerFill = this.kaalWorkspace.querySelector('#kaal-challenge-timer-fill');
+      const timerNum = this.kaalWorkspace.querySelector('#kaal-challenge-timer-num');
+      if (timerFill) {
+        const pct = (cs.timer / 60) * 100;
+        timerFill.style.width = `${pct}%`;
+        if (cs.timer <= 10) timerFill.classList.add('urgent');
+      }
+      if (timerNum) {
+        timerNum.textContent = `${cs.timer}s`;
+      }
+
+      if (cs.timer <= 0) {
+        clearInterval(cs.timerInterval);
+        cs.timerInterval = null;
+        this.finishKaalChallenge();
+      }
+    }, 1000);
+
+    this.renderNextKaalChallengeQuestion();
+  }
+
+  renderNextKaalChallengeQuestion() {
+    const cs = this.state.kaalChallengeState;
+    if (cs.timer <= 0) return;
+
+    if (cs.qIndex >= cs.pool.length) {
+      cs.pool = [...KAAL_CHALLENGE_POOL].sort(() => 0.5 - Math.random());
+      cs.qIndex = 0;
+    }
+
+    const item = cs.pool[cs.qIndex];
+    cs.answered = false;
+
+    this.kaalWorkspace.innerHTML = `
+      <div class="challenge-panel">
+        <div class="challenge-header-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="font-size:1.1rem; font-weight:800; color:var(--accent-saffron-light);">
+            ⚡ 60s स्पीड चैलेंज — स्कोर: <strong>${cs.score}</strong> | 🔥 स्ट्रीक: <strong>${cs.streak}</strong>
+          </div>
+          <div style="font-size:1.2rem; font-weight:800; color:#fff;" id="kaal-challenge-timer-num">${cs.timer}s</div>
+        </div>
+
+        <div class="challenge-timer-bar">
+          <div class="challenge-timer-fill ${cs.timer <= 10 ? 'urgent' : ''}" id="kaal-challenge-timer-fill" style="width:${(cs.timer / 60) * 100}%;"></div>
+        </div>
+
+        <div class="vakyansh-quiz-card" style="margin-top:12px;">
+          <div style="font-size:1.35rem; font-weight:800; text-align:center; color:#fff; margin-bottom:4px;">
+            “${item.sentence}”
+          </div>
+          ${this.state.showEnglish ? `<div style="text-align:center; font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">🌐 ${item.en}</div>` : ''}
+          <div class="quiz-question-text" style="text-align:center; font-size:1.05rem; margin-bottom:16px;">
+            ${item.question}
+          </div>
+
+          <div class="quiz-options-grid">
+            ${item.options.map((opt, idx) => `
+              <button class="quiz-option-btn challenge-opt-btn" data-idx="${idx}">
+                <span class="quiz-opt-letter">${idx + 1}</span>
+                <span class="quiz-opt-text">${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    const optBtns = this.kaalWorkspace.querySelectorAll('.challenge-opt-btn');
+    optBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (cs.answered) return;
+        cs.answered = true;
+        const chosen = parseInt(btn.dataset.idx, 10);
+
+        if (chosen === item.correct) {
+          synth.success();
+          btn.classList.add('correct');
+          cs.score++;
+          cs.streak++;
+        } else {
+          synth.error();
+          btn.classList.add('wrong');
+          if (optBtns[item.correct]) optBtns[item.correct].classList.add('correct');
+          cs.streak = 0;
+        }
+
+        setTimeout(() => {
+          if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+          }
+          cs.qIndex++;
+          this.renderNextKaalChallengeQuestion();
+        }, 450);
+      });
+    });
+  }
+
+  finishKaalChallenge() {
+    const cs = this.state.kaalChallengeState;
+    synth.fanfare();
+    this.confetti.burst(80);
+
+    const d = this.getModuleProgressData('kaal');
+    d.challengeHighScore = Math.max(d.challengeHighScore || 0, cs.score);
+    const earnedStars = this.evaluateAndAwardStars('kaal');
+
+    this.resultStars.textContent = `${earnedStars}/10 ⭐`;
+    this.resultScore.textContent = `${cs.score} सही उत्तर`;
+    this.resultStarsCount.textContent = String(earnedStars);
+    this.resultsModal.classList.add('open');
+
+    this.kaalWorkspace.innerHTML = `
+      <div style="text-align:center; padding:32px 16px; background:var(--bg-card); border-radius:var(--radius-xl); border:var(--border-glass);">
+        <div style="font-size:3.5rem; margin-bottom:12px;">🏆</div>
+        <h3 style="font-size:1.5rem; color:var(--accent-saffron-light); margin-bottom:6px;">समय समाप्त! (Time Up!)</h3>
+        <p style="color:var(--text-secondary); margin-bottom:18px;">
+          आपने 60 सेकंड में <strong>${cs.score}</strong> सही उत्तर दिए और आपका कुल स्तर <strong>${earnedStars}/10 ⭐</strong> है!
+        </p>
+        <button class="btn btn-primary" id="btn-kaal-challenge-retry">🚀 दोबारा खेलें (Try Again)</button>
+      </div>
+    `;
+
+    this.kaalWorkspace.querySelector('#btn-kaal-challenge-retry').addEventListener('click', () => {
+      synth.tap();
+      this.startKaalChallenge();
+    });
+  }
+
+  // ============================================
   // CHITRA VARNAN METHODS (Original Engine Preserved)
   // ============================================
   renderSidebarTopics() {
@@ -3224,6 +4201,9 @@ function getHindiConversationItems(moduleId) {
   if (mod === 'sangya') {
     return _buildHindiQuizItems(typeof SANGYA_QUIZ_POOL !== 'undefined' ? SANGYA_QUIZ_POOL : [], 'sangya', 'संज्ञा के 5 भेद: व्यक्तिवाचक, जातिवाचक, भाववाचक, द्रव्यवाचक, समुदायवाचक।');
   }
+  if (mod === 'kaal') {
+    return _buildHindiQuizItems(typeof KAAL_QUIZ_POOL !== 'undefined' ? KAAL_QUIZ_POOL : [], 'kaal', 'काल के 3 भेद: भूतकाल (था/या), वर्तमानकाल (है/ता है), भविष्यत् काल (गा/गे/गी)।');
+  }
   if (mod === 'chitra') {
     const scenes = typeof SCENE_DATA !== 'undefined' ? SCENE_DATA : [];
     let adapted = (typeof window !== 'undefined' && window.VisualAdapter && typeof window.VisualAdapter.adaptHindiChitraScenes === 'function')
@@ -3259,6 +4239,19 @@ function onHindiVoiceResult({ id, correct }) {
     app.evaluateAndAwardStars('sangya');
     app.saveAppState();
     app.renderSangyaQuizMode();
+  } else if (id.indexOf('kaal_q_') === 0) {
+    const qs = app.state.kaalQuizState;
+    const curQ = (typeof KAAL_QUIZ_POOL !== 'undefined') ? KAAL_QUIZ_POOL[qs.qIndex] : null;
+    if (!curQ || qs.answered) return;
+    qs.answered = true;
+    qs.selectedOption = correct ? curQ.correct : (curQ.correct === 0 ? 1 : 0);
+    if (correct) { qs.score.correct++; synth.success(); } else { qs.score.wrong++; synth.error(); }
+    const d = app.getModuleProgressData('kaal');
+    d.quizCorrect = Math.max(d.quizCorrect || 0, qs.score.correct);
+    d.quizTotalSolved = Math.max(d.quizTotalSolved || 0, qs.qIndex + 1);
+    app.evaluateAndAwardStars('kaal');
+    app.saveAppState();
+    app.renderKaalQuizMode();
   } else if (id.indexOf('vakyansh_q_') === 0) {
     const qs = app.state.quizState;
     const curQ = (typeof VAKYANSH_QUIZ_POOL !== 'undefined') ? VAKYANSH_QUIZ_POOL[qs.qIndex] : null;
@@ -3275,7 +4268,7 @@ function onHindiVoiceResult({ id, correct }) {
   }
 }
 
-const _convHindiTally = { sangya: {}, vakyansh: {} };
+const _convHindiTally = { sangya: {}, kaal: {}, vakyansh: {} };
 
 function onHindiConversationResult({ id, verdict }) {
   const app = typeof window !== 'undefined' ? window.chitraApp : null;
@@ -3288,6 +4281,13 @@ function onHindiConversationResult({ id, verdict }) {
     d.quizTotalSolved = Math.max(d.quizTotalSolved || 0, Object.keys(_convHindiTally.sangya).length);
     d.quizCorrect = Math.max(d.quizCorrect || 0, Object.values(_convHindiTally.sangya).filter(Boolean).length);
     app.evaluateAndAwardStars('sangya', true);
+    app.saveAppState();
+  } else if (id.indexOf('kaal_q_') === 0) {
+    _convHindiTally.kaal[id] = isCorrect;
+    const d = app.getModuleProgressData('kaal');
+    d.quizTotalSolved = Math.max(d.quizTotalSolved || 0, Object.keys(_convHindiTally.kaal).length);
+    d.quizCorrect = Math.max(d.quizCorrect || 0, Object.values(_convHindiTally.kaal).filter(Boolean).length);
+    app.evaluateAndAwardStars('kaal', true);
     app.saveAppState();
   } else if (id.indexOf('vakyansh_q_') === 0) {
     _convHindiTally.vakyansh[id] = isCorrect;
@@ -3313,6 +4313,7 @@ function launchHindiConversationMode(overrideModuleId) {
   const titleMap = {
     vakyansh: 'वाक्यांश के लिए एक शब्द',
     sangya: 'संज्ञा व पाँच भेद',
+    kaal: 'काल व उसके भेद (Tenses)',
     chitra: 'चित्र वर्णन (Picture Description)'
   };
   window.ConversationUI.open({
@@ -3326,6 +4327,7 @@ function launchHindiConversationMode(overrideModuleId) {
         app.state.voiceMode = true;
         app.saveAppState();
         if (mod === 'sangya') app.renderSangyaQuizMode();
+        else if (mod === 'kaal') app.renderKaalQuizMode();
         else if (mod === 'vakyansh') app.renderVakyanshQuizMode();
       }
     }

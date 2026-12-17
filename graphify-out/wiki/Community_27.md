@@ -28,10 +28,10 @@
 ## Relationships
 
 - [Community 96](Community_96.md) (12 shared connections)
-- [Community 100](Community_100.md) (4 shared connections)
 - [Community 28](Community_28.md) (4 shared connections)
+- [Community 98](Community_98.md) (3 shared connections)
+- [Community 99](Community_99.md) (3 shared connections)
 - [Community 101](Community_101.md) (3 shared connections)
-- [Community 99](Community_99.md) (2 shared connections)
 - [Community 113](Community_113.md) (2 shared connections)
 - [Community 88](Community_88.md) (2 shared connections)
 - [Community 114](Community_114.md) (1 shared connections)

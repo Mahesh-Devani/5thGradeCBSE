@@ -2748,6 +2748,30 @@ body::after {
   grid-template-columns: repeat(5, 1fr);
   gap: 12px;
 }
+.sort-buckets-grid.kaal-buckets-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+.kaal-transform-tenses {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.kaal-tense-pill {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.kaal-tense-pill .tense-lbl {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-saffron-light);
+  margin-bottom: 4px;
+}
 .sort-bucket-btn {
   background: rgba(255, 255, 255, 0.04);
   border: 2px dashed rgba(255, 255, 255, 0.15);
@@ -3279,6 +3303,13 @@ body::after {
   }
   .sort-buckets-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .sort-buckets-grid.kaal-buckets-grid,
+  .kaal-transform-tenses {
+    grid-template-columns: 1fr;
+  }
+  .sort-buckets-grid.kaal-buckets-grid .sort-bucket-btn:last-child {
+    grid-column: span 1;
   }
   .sort-bucket-btn:last-child {
     grid-column: span 2;

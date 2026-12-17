@@ -1,17 +1,17 @@
-# Graph Report - 5thGradeCBSE  (2026-12-16)
+# Graph Report - 5thGradeCBSE  (2026-12-17)
 
 ## Corpus Check
-- 101 files · ~1,164,493 words
+- 103 files · ~1,173,177 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .css 9, (none) 1, .webmanifest 1)
 
 ## Summary
-- 2418 nodes · 5340 edges · 143 communities (95 shown, 48 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 339 edges (avg confidence: 0.85)
+- 2445 nodes · 5420 edges · 143 communities (98 shown, 45 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 341 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `819191b4`
+- Built from commit: `42895735`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -132,31 +132,31 @@
 - create_bridge_server
 - oC
 - Dw
-- BQ
+- KI
 - 7. Voice Q&A & Pluggable AI Architecture
 - 5. Developer Recipes & Extension Guides
 - D. Mathematics Mini-App (`/maths/`)
 - open
-- build_app.py
+- ti
+- test_hindi_kaal.py
 - 🏛️ Technical Architecture & Developer Guide
 - classic-voice.js
 - grader.js
 - C. हिंदी व्याकरण व रचना (`/hindi_vyakaran/`)
 - renderTranslatorModule
-- JD
+- LD
 - E. Social Science (SST) Chapters Practice Mini-App (`/sst_chapters/`)
 - FakeOllamaHandler
 - TestOllamaBridge
 - A. English Grammar Master (`/english_grammer/`)
 - renderPuzzleBoard
-- oo
 
 ## God Nodes (most connected - your core abstractions)
 1. `z()` - 179 edges
 2. `OG()` - 100 edges
 3. `iQ` - 92 edges
-4. `gG()` - 81 edges
-5. `HindiLearningApp` - 70 edges
+4. `HindiLearningApp` - 85 edges
+5. `gG()` - 81 edges
 6. `SD()` - 45 edges
 7. `UN()` - 42 edges
 8. `IQ()` - 41 edges
@@ -178,10 +178,10 @@
 ## Import Cycles
 - None detected.
 
-## Communities (143 total, 48 thin omitted)
+## Communities (143 total, 45 thin omitted)
 
 ### Community 0 - "HindiLearningApp"
-Cohesion: 0.09
+Cohesion: 0.07
 Nodes (10): _buildHindiQuizItems(), ConfettiEngine, _convHindiTally, getHindiConversationItems(), getHindiVoiceQuestions(), HindiLearningApp, launchHindiConversationMode(), onHindiConversationResult() (+2 more)
 
 ### Community 1 - "science/app.js"
@@ -282,11 +282,11 @@ Nodes (4): Fo, qQ, so, Yo
 
 ### Community 28 - "web-llm-0.2.89.mjs"
 Cohesion: 0.05
-Nodes (43): AN, bD, BN(), Bw, ci(), CN(), dE, dG (+35 more)
+Nodes (38): AN, bi, BN(), BQ(), Bw, CN(), dE, dG (+30 more)
 
 ### Community 29 - "subprocess"
-Cohesion: 0.12
-Nodes (5): get_git_modified_files(), main(), resolve_tests_for_files(), run_test_suites(), ensure_ollama_ready()
+Cohesion: 0.13
+Nodes (4): get_git_modified_files(), main(), resolve_tests_for_files(), run_test_suites()
 
 ### Community 30 - "auth.js"
 Cohesion: 0.24
@@ -353,16 +353,16 @@ Cohesion: 0.29
 Nodes (6): 🛠️ Modes & Features, 📂 Modular Architecture & File Layout, 🎯 Pedagogical Philosophy: The 4 Thinking Pillars, 🔬 Science Master — Class 5 CBSE (EVS Curriculum), 📚 Syllabus & Worksheet Coverage, 📱 Technical Standards
 
 ### Community 47 - "SD"
-Cohesion: 0.07
-Nodes (9): ai(), Jg(), mE(), Q(), Oi(), SD(), uE, ww() (+1 more)
+Cohesion: 0.06
+Nodes (11): ai(), bD, Jg(), Oi(), oo, pD, SD(), SE (+3 more)
 
 ### Community 48 - "renderWorksheetViewRevision"
 Cohesion: 0.90
 Nodes (5): renderWorksheetViewRevision(), calculateMetrics(), getSelectedTopics(), updateMetricsUI(), updatePreviewHTML()
 
 ### Community 49 - "ollama_bridge.py"
-Cohesion: 0.07
-Nodes (14): _build_direct_opener(), check_ollama_tags(), create_dual_bridge_pair(), _default_tts_synthesize(), detect_remote_tunnel_tool(), _discover_tts_backend(), ensure_self_signed_cert(), find_ollama_binary() (+6 more)
+Cohesion: 0.06
+Nodes (17): _build_direct_opener(), check_ollama_tags(), create_dual_bridge_pair(), _default_tts_synthesize(), detect_remote_tunnel_tool(), _discover_tts_backend(), ensure_ollama_ready(), ensure_self_signed_cert() (+9 more)
 
 ### Community 51 - "initDrawer"
 Cohesion: 0.50
@@ -393,60 +393,64 @@ Cohesion: 0.21
 Nodes (12): 6. Voice Q&A & Live Conversation Mode, findMathsTopicAndQuestionById(), formatMathsSpokenText(), getConversationItems(), getFilteredPracticeQuestions(), getMathsPoolForTopic(), getMathsQuestionVoiceItem(), getVoiceQuestions() (+4 more)
 
 ### Community 75 - "UN"
-Cohesion: 0.09
-Nodes (10): aw(), GD(), PC(), Pw(), qw(), rN(), Tw(), UN() (+2 more)
+Cohesion: 0.11
+Nodes (8): aw(), GD(), PC(), qw(), rN(), Tw(), UN(), vw()
 
 ### Community 86 - "N"
 Cohesion: 0.15
-Nodes (24): e(), EI(), H(), JB(), kQ(), M(), N(), eA() (+16 more)
+Nodes (22): e(), H(), JB(), M(), N(), nA(), eA(), o() (+14 more)
 
 ### Community 87 - "IQ"
 Cohesion: 0.07
-Nodes (36): bA(), fB(), fQ(), WI(), IQ(), c(), dQ(), eI() (+28 more)
+Nodes (38): bA(), bI(), fB(), fQ(), WI(), IQ(), c(), dQ() (+30 more)
 
 ### Community 88 - "Q"
-Cohesion: 0.09
-Nodes (35): GC(), d(), F(), K(), m(), n(), t(), y() (+27 more)
+Cohesion: 0.10
+Nodes (33): GC(), d(), F(), K(), m(), n(), t(), y() (+25 more)
 
 ### Community 89 - "createEngine"
 Cohesion: 0.13
 Nodes (38): buildConversationMessages(), canTransition(), createEngine(), askCurrentItem(), emit(), ensureProviderReady(), evaluateTranscript(), formatSpokenOptions() (+30 more)
 
 ### Community 90 - "IG"
-Cohesion: 0.09
-Nodes (22): BG(), aI(), CI(), D(), k(), IG(), aA(), bQ() (+14 more)
+Cohesion: 0.08
+Nodes (27): aI(), CI(), D(), k(), qg(), IG(), aA(), bQ() (+19 more)
 
 ### Community 92 - "z"
-Cohesion: 0.20
-Nodes (5): hN(), ID(), wN(), ZB(), Zw()
+Cohesion: 0.16
+Nodes (6): hN(), ID(), Pw(), wN(), ZB(), Zw()
 
 ### Community 93 - "llm-providers.js"
 Cohesion: 0.16
 Nodes (31): buildSystemPrompt(), buildUserPrompt(), callAnthropic(), callGemini(), callOllama(), callOpenAI(), callWebLLM(), consumeNDJSONStream() (+23 more)
 
 ### Community 94 - "gG"
-Cohesion: 0.06
-Nodes (27): gG(), a(), bI(), cg(), eA(), Eg(), LA(), nA() (+19 more)
+Cohesion: 0.07
+Nodes (20): gG(), a(), cg(), eA(), Eg(), oI(), UE(), ug() (+12 more)
 
 ### Community 95 - "OG"
-Cohesion: 0.06
-Nodes (42): dI(), KI(), qg(), wC(), NQ(), SI(), WB(), wg() (+34 more)
+Cohesion: 0.08
+Nodes (28): dI(), LA(), SI(), WB(), OG(), AC(), dA(), tA() (+20 more)
 
 ### Community 97 - "createAudioController"
 Cohesion: 0.14
 Nodes (33): createAudioController(), abortAllPrefetches(), abortCurrentRecognition(), attachLifecycleGuards(), handlePageHide(), handleVisibility(), cleanup(), createIncrementalSpeaker() (+25 more)
 
 ### Community 98 - "xC"
-Cohesion: 0.15
-Nodes (3): Qs(), tE, xC
+Cohesion: 0.13
+Nodes (5): Qs(), tE, xC, xN(), z()
 
 ### Community 99 - "Yg"
-Cohesion: 0.18
-Nodes (20): AG(), BB(), Bo, _D(), lB(), Mw(), No, _o() (+12 more)
+Cohesion: 0.16
+Nodes (22): AG(), BB(), BG(), Bo, CG(), _D(), lB(), Mw() (+14 more)
 
 ### Community 100 - "z"
-Cohesion: 0.14
-Nodes (7): CG(), NE(), SE, vG(), WG(), xG(), z()
+Cohesion: 0.18
+Nodes (4): NE(), vG(), WG(), xG()
+
+### Community 101 - ".replayFromPromptCheckpoint"
+Cohesion: 0.16
+Nodes (4): aB, ho, rC, RG()
 
 ### Community 102 - "fw"
 Cohesion: 0.15
@@ -457,16 +461,16 @@ Cohesion: 0.36
 Nodes (9): completeTopicLearnCheckpoint(), endChallenge(), markModuleInteracted(), renderChallengeView(), renderLearnView(), renderTopicMasteryBanner(), renderViewport(), saveActiveState() (+1 more)
 
 ### Community 105 - "Nw"
-Cohesion: 0.11
-Nodes (12): EN(), fD, go, IN(), Io, nC, Nw(), Ro (+4 more)
+Cohesion: 0.10
+Nodes (13): EN(), fD, go, HE, IN(), Io, nC, Nw() (+5 more)
 
 ### Community 107 - ".postMessage"
 Cohesion: 0.11
 Nodes (10): As(), Bs, constructor(), dC, ko, Mo, $N, onmessage() (+2 more)
 
 ### Community 108 - ".preparePrefillInput"
-Cohesion: 0.22
-Nodes (4): Ao, gw(), rC, YC()
+Cohesion: 0.20
+Nodes (4): Ao, gw(), sG(), YC()
 
 ### Community 111 - "visual-adapter.js"
 Cohesion: 0.35
@@ -477,15 +481,15 @@ Cohesion: 0.22
 Nodes (4): eG(), ow(), qD, rE
 
 ### Community 114 - "OB"
-Cohesion: 0.13
-Nodes (22): aD(), dD(), di(), eC(), GA(), hi(), JE(), KC() (+14 more)
+Cohesion: 0.18
+Nodes (16): aD(), GA(), hi(), JE(), KC(), KE(), ki(), LE() (+8 more)
 
 ### Community 115 - "YD"
-Cohesion: 0.17
-Nodes (4): gs, _i, TD, YD
+Cohesion: 0.22
+Nodes (3): gs, _i, YD
 
 ### Community 116 - "Yw"
-Cohesion: 0.17
+Cohesion: 0.15
 Nodes (4): Jo, Lo, mC, Yw()
 
 ### Community 117 - "voice.js"
@@ -508,9 +512,9 @@ Nodes (4): oC, WD, Wi, xi()
 Cohesion: 0.22
 Nodes (5): bC, Co, Do, Dw(), Eo
 
-### Community 124 - "BQ"
-Cohesion: 0.28
-Nodes (8): bi, BQ(), fE(), FG(), hG(), Iw(), kG(), MG()
+### Community 124 - "KI"
+Cohesion: 0.18
+Nodes (15): EI(), KI(), kQ(), wC(), Q(), b(), oA(), wA() (+7 more)
 
 ### Community 125 - "7. Voice Q&A & Pluggable AI Architecture"
 Cohesion: 0.25
@@ -527,6 +531,10 @@ Nodes (4): D. Mathematics Mini-App (`/maths/`), Directory Structure, Math Engine
 ### Community 128 - "open"
 Cohesion: 0.33
 Nodes (5): escapeHtml(), highlightWordInHtml(), open(), appendBubble(), bindVisualCardEvents()
+
+### Community 129 - "ti"
+Cohesion: 0.14
+Nodes (10): ci(), eD(), ei(), hD(), Ji(), Ni(), si(), ti() (+2 more)
 
 ### Community 131 - "🏛️ Technical Architecture & Developer Guide"
 Cohesion: 0.29
@@ -548,6 +556,10 @@ Nodes (6): C. हिंदी व्याकरण व रचना (`/hindi_vy
 Cohesion: 0.83
 Nodes (4): renderTranslatorModule(), render(), renderMathToStmt(), renderStmtToMath()
 
+### Community 136 - "LD"
+Cohesion: 0.12
+Nodes (13): dD(), di(), eC(), Gi(), JD(), KD(), LD(), Li() (+5 more)
+
 ### Community 138 - "E. Social Science (SST) Chapters Practice Mini-App (`/sst_chapters/`)"
 Cohesion: 0.40
 Nodes (5): 10-Star Chapter Mastery Architecture & Learning Passport, Directory Structure, E. Social Science (SST) Chapters Practice Mini-App (`/sst_chapters/`), Long Answer Chunk & Conquer Engine, State Machine & Storage Keys (`app.js`)
@@ -561,22 +573,22 @@ Cohesion: 1.00
 Nodes (3): renderMissingDigitModule(), renderPuzzleBoard(), updateFeedback()
 
 ## Knowledge Gaps
-- **48 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **45 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `🤖 Agent Guidelines — Mathematics Master` connect `tables_lab.js` to `AGENTS.md`, `getFilteredPracticeQuestions`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **Are the 34 inferred relationships involving `OG()` (e.g. with `LA()` and `Ai()`) actually correct?**
   _`OG()` has 34 INFERRED edges - model-reasoned connections that need verification._
 - **Should `HindiLearningApp` be split into smaller, more focused modules?**
-  _Cohesion score 0.08580246913580247 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07390350877192982 - nodes in this community are weakly interconnected._
 - **Why does `6. Voice Q&A & Live Conversation Mode` connect `getFilteredPracticeQuestions` to `tables_lab.js`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `gG()` (e.g. with `bA()` and `e()`) actually correct?**
   _`gG()` has 13 INFERRED edges - model-reasoned connections that need verification._
 - **Should `science/app.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09399585921325052 - nodes in this community are weakly interconnected._
 - **Why does `formatMathsSpokenText()` connect `getFilteredPracticeQuestions` to `maths/app.js`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
